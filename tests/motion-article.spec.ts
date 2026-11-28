@@ -229,7 +229,7 @@ test('both frames play, pause in place, resume, scrub and restart after completi
 		await playback.press('Enter');
 		await expect(playback).toHaveAccessibleName(`${frame} 기준 일시 정지`);
 		await expect(playback).toHaveAttribute('aria-pressed', 'true');
-		await expect(playback.locator('svg path')).toHaveCount(1);
+		await expect(playback.locator('svg rect')).toHaveCount(1);
 		expect(await phase()).toBe(0);
 		await page.clock.runFor(1200);
 		const progressed = await phase();

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PlaybackIcon from './PlaybackIcon.svelte';
 	import { onMount } from 'svelte';
 	import ArticleDisclosure from './ArticleDisclosure.svelte';
 	import type { OrbitFrame } from '$lib/utils/orbit-model';
@@ -165,12 +166,7 @@
 			if (event.key === 'Escape') pausePlayback();
 		}}
 	>
-		<svg class="playback-icon" viewBox="0 0 12 12" aria-hidden="true">
-			{#if playing}<path d="M3 2v8M9 2v8" stroke="currentColor" stroke-width="2" />{:else}<polygon
-					points="3,2 10,6 3,10"
-					fill="currentColor"
-				/>{/if}
-		</svg>
+		<PlaybackIcon {playing} />
 		{playing ? '일시 정지' : '재생하기'}
 	</button>
 	<div class="drawing" id={`${uid}-drawing`}>{@render drawing(frame, phase)}</div>
@@ -264,11 +260,6 @@
 		gap: 9px;
 		margin-top: 16px;
 		min-width: 128px;
-	}
-	.playback-icon {
-		width: 14px;
-		height: 14px;
-		flex: none;
 	}
 	.drawing {
 		margin-top: 16px;

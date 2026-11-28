@@ -624,7 +624,7 @@ test('story toggles progress and pause without leaving the current chapter or re
 	await expect(story.locator('polygon')).toHaveCount(1);
 	await story.click();
 	await expect(story).toHaveAttribute('aria-pressed', 'true');
-	await expect(story.locator('rect')).toHaveCount(2);
+	await expect(story.locator('rect')).toHaveCount(1);
 	for (let chapter = 2; chapter <= 3; chapter++)
 		await page.getByRole('button', { name: '다음 이야기', exact: true }).click();
 	await expect(canvas).toHaveAttribute('data-preset', 'trail');
@@ -652,7 +652,7 @@ test('story toggles progress and pause without leaving the current chapter or re
 	expect(await canvas.getAttribute('data-earth-position')).not.toBe(earth);
 	await story.click();
 	await expect(story).toHaveAttribute('aria-pressed', 'true');
-	await expect(story.locator('rect')).toHaveCount(2);
+	await expect(story.locator('rect')).toHaveCount(1);
 	// Resume the remaining ~5.2 seconds instead of starting a fresh 9.2-second chapter.
 	await expect(page.locator('.story h2')).toHaveText('태양계의 다정한 동행', { timeout: 8500 });
 	await story.click();
@@ -715,7 +715,7 @@ test('all six story chapters advance automatically with moving geometry under re
 		}
 		if (index === 6) {
 			await expect(story).toHaveAttribute('aria-pressed', 'true');
-			await expect(story.locator('rect')).toHaveCount(2);
+			await expect(story.locator('rect')).toHaveCount(1);
 			const radius = Number((await canvas.getAttribute('data-earth-screen'))!.split(',')[2]);
 			expect(radius).toBeGreaterThan(85);
 			expect(radius).toBeLessThanOrEqual(145);
@@ -750,7 +750,7 @@ test('all six story chapters advance automatically with moving geometry under re
 	await expect(page.locator('.story h2')).toHaveText('우리의 집 지구');
 	await expect(story).toHaveAttribute('aria-pressed', 'true');
 	await expect(story).toHaveAttribute('title', '스토리 일시 중지');
-	await expect(story.locator('rect')).toHaveCount(2);
+	await expect(story.locator('rect')).toHaveCount(1);
 	await expect(canvas).toHaveAttribute('data-preset', 'focus-earth');
 	await expect(canvas).toHaveAttribute('data-transitioning', 'false');
 	await page.screenshot({
@@ -1361,7 +1361,7 @@ test('free story camera pauses the chapter, preserves its scene and resumes prog
 		path: `artifacts/orbit-earth-free-camera/${info.project.name}-free-paused.png`
 	});
 	await story.click();
-	await expect(story.locator('rect')).toHaveCount(2);
+	await expect(story.locator('rect')).toHaveCount(1);
 	await expect(page.locator('.story h2')).toHaveText('태양계의 다정한 동행', { timeout: 13000 });
 	for (let chapter = 5; chapter <= 6; chapter++)
 		await page.getByRole('button', { name: '다음 이야기', exact: true }).click();

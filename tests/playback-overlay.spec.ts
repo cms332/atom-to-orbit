@@ -20,9 +20,7 @@ test('larger playback overlays the extended SVG headroom and aligns with SCALE',
 			const heading = (await panel.locator('.instrument-top > span').first().boundingBox())!;
 			const icon = play.locator('.playback-icon');
 			const iconBox = (await icon.boundingBox())!;
-			const triangleInset = await icon.evaluate((element) =>
-				parseFloat(getComputedStyle(element, '::before').left)
-			);
+			const triangle = (await icon.locator('polygon').boundingBox())!;
 			const caption = (await panel.locator('.scene-caption').boundingBox())!;
 			expect(button.width).toBeGreaterThanOrEqual(44);
 			expect(button.height).toBeGreaterThanOrEqual(48);
@@ -31,7 +29,7 @@ test('larger playback overlays the extended SVG headroom and aligns with SCALE',
 			).toBeGreaterThanOrEqual(17);
 			expect(iconBox.width).toBeGreaterThanOrEqual(14);
 			expect(button.x).toBeGreaterThanOrEqual(instrument.x + 2);
-			expect(Math.abs(iconBox.x + triangleInset - heading.x - 2)).toBeLessThan(0.5);
+			expect(Math.abs(triangle.x - heading.x - 2)).toBeLessThan(0.5);
 			expect(button.x + button.width).toBeLessThanOrEqual(canvas.x + canvas.width);
 			expect(button.y).toBeGreaterThanOrEqual(canvas.y);
 			expect(button.y + button.height).toBeLessThanOrEqual(canvas.y + 64);

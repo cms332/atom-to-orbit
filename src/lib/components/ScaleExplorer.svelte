@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PlaybackIcon from './PlaybackIcon.svelte';
 	import ScaleScene from './ScaleScene.svelte';
 	import { trackEvent } from '$lib/analytics';
 	import LogAxis from './LogAxis.svelte';
@@ -132,7 +133,7 @@
 			if (event.key === 'Escape' && playing) stopPlayback(true, true);
 		}}
 	>
-		<span class="playback-icon" class:paused={playing} aria-hidden="true"></span>
+		<PlaybackIcon {playing} />
 		{playing ? '일시 정지' : '자동 재생'}
 	</button>
 {/snippet}
@@ -466,36 +467,6 @@
 	}
 	.playback-button:active {
 		color: #e6bb82;
-	}
-	.playback-icon {
-		width: 14px;
-		height: 16px;
-		flex-shrink: 0;
-		display: inline-block;
-		filter: drop-shadow(0 1px 2px var(--deep));
-		position: relative;
-	}
-	.playback-icon::before {
-		content: '';
-		position: absolute;
-		top: 1px;
-		left: 1px;
-		border-left: 12px solid currentColor;
-		border-top: 7px solid transparent;
-		border-bottom: 7px solid transparent;
-	}
-	.playback-icon.paused::before {
-		top: 0;
-		left: 0;
-		width: 14px;
-		height: 16px;
-		border: 0;
-		background: linear-gradient(
-			to right,
-			currentColor 0 4px,
-			transparent 4px 10px,
-			currentColor 10px
-		);
 	}
 	.object-stepper {
 		display: flex;

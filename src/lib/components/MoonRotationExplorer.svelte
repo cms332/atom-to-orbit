@@ -1,10 +1,10 @@
 <script lang="ts">
+	import PlaybackIcon from './PlaybackIcon.svelte';
 	import { onMount } from 'svelte';
 	import MoonOrbitPanel from './MoonOrbitPanel.svelte';
 	let turn = $state(0),
 		playing = $state(false),
-		ready = $state(false),
-		reduced = $state(false);
+		ready = $state(false);
 	let frame = 0;
 	const steps = ['출발', '¼바퀴', '반 바퀴', '¾바퀴', '한 바퀴'];
 	function stop() {
@@ -20,8 +20,8 @@
 			stop();
 			return;
 		}
-		if (turn >= 1) turn = 0;
-		const start = performance.now() - turn * 12000;
+		turn = 0;
+		const start = performance.now();
 		playing = true;
 		function tick(now: number) {
 			turn = Math.min(1, (now - start) / 12000);
@@ -33,15 +33,11 @@
 	onMount(() => {
 		ready = true;
 		const media = matchMedia('(prefers-reduced-motion: reduce)');
-		function preference() {
-			reduced = media.matches;
-			stop();
-		}
-		preference();
-		media.addEventListener('change', preference);
+
+		media.addEventListener('change', stop);
 		return () => {
 			stop();
-			media.removeEventListener('change', preference);
+			media.removeEventListener('change', stop);
 		};
 	});
 </script>
@@ -51,7 +47,7 @@
 		if (document.hidden) stop();
 	}}
 />
-<figure class="lab">
+<figure class="lab" id="moon-rotation">
 	<h3>달에 붙인 표식을 따라가요</h3>
 	<div class="panels">
 		{#each [true, false] as spinning (spinning)}
@@ -78,8 +74,7 @@
 			/></label
 		>
 		<div class="controls">
-			{#if !reduced}<button onclick={toggle}>{playing ? 'Ⅱ 일시정지' : '▶ 재생'}</button
-				>{/if}<button onclick={() => seek(0)}>처음으로</button>
+			<button onclick={toggle}><PlaybackIcon {playing} /> {playing ? '정지' : '재생'}</button>
 		</div>
 	{/if}
 	<p>
