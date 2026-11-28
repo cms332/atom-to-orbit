@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PlaybackIcon from './PlaybackIcon.svelte';
 	import { onMount } from 'svelte';
 	import ArticleDisclosure from './ArticleDisclosure.svelte';
 	import {
@@ -237,7 +238,7 @@
 	{/if}
 	<div class="playback">
 		<button type="button" data-testid="light-play" disabled={!mounted} onclick={play}
-			><span aria-hidden="true">{playing ? 'Ⅱ' : '▶'}</span>
+			><PlaybackIcon {playing} />
 			{playing
 				? '일시 정지'
 				: needsMotionOptIn

@@ -14,16 +14,16 @@ test('half orbit faces Earth only in the rotating model', async ({ page }) => {
 		})
 	);
 	expect(directions).toEqual([1, -1]);
-	await page.emulateMedia({ reducedMotion: 'no-preference' });
-	await page.getByRole('button', { name: '▶ 재생' }).click();
-	await expect(page.getByRole('button', { name: 'Ⅱ 일시정지' })).toBeVisible();
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.getByRole('button', { name: '재생', exact: true }).click();
+	await expect(page.getByRole('button', { name: '정지', exact: true })).toBeVisible();
 	await page.evaluate(() => {
 		Object.defineProperty(document, 'hidden', { value: true, configurable: true });
 		document.dispatchEvent(new Event('visibilitychange'));
 	});
-	await expect(page.getByRole('button', { name: '▶ 재생' })).toBeVisible();
+	await expect(page.getByRole('button', { name: '재생', exact: true })).toBeVisible();
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await expect(page.getByRole('button', { name: '▶ 재생' })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: '재생', exact: true })).toBeVisible();
 	for (const width of [320, 390, 768, 1440]) {
 		await page.setViewportSize({ width, height: 900 });
 		await half.click();
@@ -50,21 +50,24 @@ test('static comparison and quiz work without JavaScript', async ({ browser, bas
 });
 
 test('one orbit takes twelve seconds and ends at one revolution', async ({ page }) => {
-	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.goto(route);
 	await page.clock.install();
 	const slider = page.locator('.lab input');
-	await page.getByRole('button', { name: '▶ 재생' }).click();
+	await page.getByRole('button', { name: '¾바퀴' }).click();
+	await page.getByRole('button', { name: '재생', exact: true }).click();
 	await page.clock.runFor(6000);
 	expect(Number(await slider.inputValue())).toBeCloseTo(0.5, 1);
-	await page.getByRole('button', { name: 'Ⅱ 일시정지' }).click();
+	await page.getByRole('button', { name: '정지', exact: true }).click();
 	const paused = await slider.inputValue();
 	await page.clock.fastForward(1000);
 	expect(await slider.inputValue()).toBe(paused);
-	await page.getByRole('button', { name: '▶ 재생' }).click();
-	await page.clock.runFor(6100);
+	await page.getByRole('button', { name: '재생', exact: true }).click();
+	await page.clock.runFor(3000);
+	expect(Number(await slider.inputValue())).toBeCloseTo(0.25, 1);
+	await page.clock.runFor(9100);
 	await expect(slider).toHaveValue('1');
-	await expect(page.getByRole('button', { name: '▶ 재생' })).toBeVisible();
-	await page.getByRole('button', { name: '처음으로' }).click();
+	await expect(page.getByRole('button', { name: '재생', exact: true })).toBeVisible();
+	await page.getByRole('button', { name: '출발', exact: true }).click();
 	await expect(slider).toHaveValue('0');
 });

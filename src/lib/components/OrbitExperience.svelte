@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PlaybackIcon from './PlaybackIcon.svelte';
 	import { onMount, tick } from 'svelte';
 	import { trackEvent } from '$lib/analytics';
 	import { orbitPlanets, MAX_ORBIT_YEARS, EMPHASIZED_SPEED } from '$lib/data/orbits';
@@ -424,15 +425,7 @@
 							: '스토리 일시 중지'
 						: '스토리 시작'}
 				disabled={!ready}
-				onclick={toggleStory}
-				><svg class="story-icon" viewBox="0 0 12 12" aria-hidden="true"
-					>{#if storyPlaying}<rect x="3" y="2" width="2" height="8" /><rect
-							x="7"
-							y="2"
-							width="2"
-							height="8"
-						/>{:else}<polygon points="3,2 10,6 3,10" />{/if}</svg
-				>스토리</button
+				onclick={toggleStory}><PlaybackIcon playing={storyPlaying} />스토리</button
 			><button
 				type="button"
 				aria-pressed={!story && !following && frame === 'solar' && selected === 'sun'}
@@ -638,12 +631,6 @@
 		align-items: center;
 		justify-content: center;
 		gap: 6px;
-	}
-	.story-icon {
-		width: 12px;
-		height: 12px;
-		fill: currentColor;
-		flex: none;
 	}
 	.scale-note {
 		color: #b7c7ca;
