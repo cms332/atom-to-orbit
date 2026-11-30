@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { articles } from '../src/lib/content/articles';
 
 const route = '/articles/why-earth-feels-still/';
 const title = '태양은 움직이는데, 왜 우리는 제자리에 있다고 느낄까?';
@@ -93,7 +94,9 @@ test('motion article is discoverable, sourced and has valid article metadata', a
 	).toHaveAttribute('href', '/orbit/');
 	expect(await (await request.get('/sitemap.xml')).text()).toContain(`https://a2o.kr${route}`);
 	await page.goto('/articles/?topic=cosmos');
-	await expect(page.locator('.article-card')).toHaveCount(5);
+	await expect(page.locator('.article-card')).toHaveCount(
+		articles.filter((article) => article.categoryId === 'cosmos').length
+	);
 	await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible();
 });
 
