@@ -1,4 +1,5 @@
 <script lang="ts">
+	import FloatingThumbnail from './FloatingThumbnail.svelte';
 	import type { Article } from '$lib/content/articles';
 	import MoonOrbitPanel from './MoonOrbitPanel.svelte';
 	import Diagram from './Diagram.svelte';
@@ -15,7 +16,8 @@
 		aria-labelledby={`article-title-${article.slug}`}
 		aria-describedby={`article-intro-${article.slug}`}
 		><div class="article-art">
-			{#if article.diagram === 'moon-face'}<MoonOrbitPanel
+			{#if article.diagram === 'floating'}<FloatingThumbnail
+				/>{:else if article.diagram === 'moon-face'}<MoonOrbitPanel
 					turn={0.42}
 				/>{:else if article.diagram === 'sky-colors'}<SkyColorThumbnail
 				/>{:else if article.diagram === 'starlight'}<StarlightThumbnail

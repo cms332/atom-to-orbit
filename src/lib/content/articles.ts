@@ -1,3 +1,4 @@
+import { floatingArticle } from './floating-article';
 import { moonFaceArticle } from './moon-face-article';
 import { motionArticle } from './motion-article';
 import { atomicSpaceArticle } from './atomic-space-article';
@@ -14,7 +15,15 @@ export interface Article {
 	intro: string;
 	date?: string;
 	sourceIds: string[];
-	diagram: 'moon' | 'atom' | 'motion' | 'atomic-space' | 'starlight' | 'sky-colors' | 'moon-face';
+	diagram:
+		| 'moon'
+		| 'atom'
+		| 'motion'
+		| 'atomic-space'
+		| 'starlight'
+		| 'sky-colors'
+		| 'moon-face'
+		| 'floating';
 	opening?: string[];
 	sourceNote?: string;
 	closing?: { title: string; paragraphs: string[]; keyPoint?: string };
@@ -40,11 +49,14 @@ export interface Article {
 			| 'earth-moon-balls'
 			| 'log-steps'
 			| 'moon-rotation'
-			| 'moon-lighting';
+			| 'moon-lighting'
+			| 'falling-rooms'
+			| 'station-orbit';
 	}[];
 	takeaway: string;
 }
 export const articles: Article[] = [
+	floatingArticle,
 	moonFaceArticle,
 	skyColorsArticle,
 	starlightArticle,
