@@ -5,9 +5,11 @@
 	import Analytics from '$lib/components/Analytics.svelte';
 	import { page } from '$app/state';
 	const shareImage = $derived(
-		page.params.slug === 'why-moon-shows-same-face'
-			? 'https://a2o.kr/og-moon-face.png'
-			: 'https://a2o.kr/og-default.png'
+		page.params.slug === 'why-astronauts-float'
+			? 'https://a2o.kr/og-floating.png'
+			: page.params.slug === 'why-moon-shows-same-face'
+				? 'https://a2o.kr/og-moon-face.png'
+				: 'https://a2o.kr/og-default.png'
 	);
 	let { children } = $props();
 </script>

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import FallingRooms from '$lib/components/FallingRooms.svelte';
+	import StationOrbit from '$lib/components/StationOrbit.svelte';
 	import MoonRotationExplorer from '$lib/components/MoonRotationExplorer.svelte';
 	import MoonLighting from '$lib/components/MoonLighting.svelte';
 	import MoonQuiz from '$lib/components/MoonQuiz.svelte';
@@ -124,8 +126,9 @@
 					{#if section.details}<ArticleDisclosure label={section.details.title}>
 							{#each section.details.paragraphs as paragraph (paragraph)}<p>{paragraph}</p>{/each}
 						</ArticleDisclosure>{/if}
-					{#if article.diagram === 'starlight' || article.diagram === 'sky-colors'}<div
+					{#if (section.sourceIds?.length ?? 0) > 0 && ['starlight', 'sky-colors', 'floating'].includes(article.diagram)}<div
 							class="section-references"
+							role="group"
 							aria-label="이 내용의 근거"
 						>
 							{#each section.sourceIds ?? [] as id (id)}<a
@@ -134,6 +137,8 @@
 									>[{article.sourceIds.indexOf(id) + 1}]</a
 								>{/each}
 						</div>{/if}
+					{#if section.visual === 'falling-rooms'}<FallingRooms />{/if}
+					{#if section.visual === 'station-orbit'}<StationOrbit />{/if}
 					{#if section.visual === 'moon-rotation'}<MoonRotationExplorer />{/if}
 					{#if section.visual === 'moon-lighting'}<MoonLighting />{/if}
 					{#if section.visual === 'light-travel'}<LightTravelExplorer />{/if}
@@ -174,9 +179,37 @@
 				</ArticleDisclosure>
 				<SkyQuiz />
 			{/if}
+			{#if article.diagram === 'floating'}
+				<ArticleDisclosure label="몸의 질량도 사라질까요?"
+					><p>
+						우주정거장에 갔다고 몸을 이루는 물질의 양이 사라지지는 않아요. 지구가 몸을 끌어당기는
+						힘도 여전히 작용해요. 함께 자유낙하할 때 거의 사라지는 것은 바닥이 몸을 받쳐 주는
+						힘이에요.
+					</p></ArticleDisclosure
+				>
+				<ArticleDisclosure label="‘미세중력 환경’이란 무엇일까요?"
+					><p>
+						우주정거장처럼 물체가 거의 무게를 느끼지 않는 환경을 이렇게 불러요. 그 높이에서도 지구의
+						중력은 강하게 작용해요. 실제 정거장에는 공기 흐름, 장비의 진동, 사람의 움직임도 있어
+						물건이 언제나 제자리에 머물지는 않아요. <a href="#source-float-environment"
+							>설명의 근거 ↗</a
+						>
+					</p></ArticleDisclosure
+				>
+			{/if}
 			<aside class="explorer-invitation">
 				<h2>직접 탐험해 보세요.</h2>
-				{#if article.diagram === 'moon-face'}<p>
+				{#if article.diagram === 'floating'}<p>
+						태양과 행성들이 그리는 길도 궤도 탐험기에서 살펴보세요.
+					</p>
+					<a class="primary" href="/orbit/">궤도 탐험하기 ↗</a>
+					<p>
+						<a href="/articles/why-earth-feels-still/"
+							>태양은 움직이는데, 왜 우리는 제자리에 있다고 느낄까?</a
+						>
+					</p>
+					<p><a href="/articles/why-moon-shows-same-face/">달은 왜 늘 같은 얼굴을 보여줄까?</a></p>
+				{:else if article.diagram === 'moon-face'}<p>
 						달이 한 바퀴 도는 길은 얼마나 클까요? 지구와 달 사이의 거리를 같은 눈금으로 살펴보세요.
 					</p>
 					<a class="primary" href="/articles/earth-moon/">지구와 달 사이 거리 보기 ↗</a>
