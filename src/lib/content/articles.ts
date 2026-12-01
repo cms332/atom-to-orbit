@@ -1,3 +1,7 @@
+import { gravityJumpArticle } from './gravity-jump-article';
+import { meltingIceArticle } from './melting-ice-article';
+import { thunderArticle } from './thunder-article';
+import { winterDaysArticle } from './winter-days-article';
 import { floatingArticle } from './floating-article';
 import { moonFaceArticle } from './moon-face-article';
 import { motionArticle } from './motion-article';
@@ -23,7 +27,11 @@ export interface Article {
 		| 'starlight'
 		| 'sky-colors'
 		| 'moon-face'
-		| 'floating';
+		| 'floating'
+		| 'winter-days'
+		| 'thunder'
+		| 'melting-ice'
+		| 'gravity-jump';
 	opening?: string[];
 	sourceNote?: string;
 	closing?: { title: string; paragraphs: string[]; keyPoint?: string };
@@ -51,11 +59,20 @@ export interface Article {
 			| 'moon-rotation'
 			| 'moon-lighting'
 			| 'falling-rooms'
-			| 'station-orbit';
+			| 'station-orbit'
+			| 'season-tilt'
+			| 'daylight-comparison'
+			| 'thunder-travel'
+			| 'ice-volume'
+			| 'gravity-jump';
 	}[];
 	takeaway: string;
 }
 export const articles: Article[] = [
+	gravityJumpArticle,
+	meltingIceArticle,
+	thunderArticle,
+	winterDaysArticle,
 	floatingArticle,
 	moonFaceArticle,
 	skyColorsArticle,

@@ -1,4 +1,8 @@
 <script lang="ts">
+	import JumpScene from './JumpScene.svelte';
+	import { jumpTrajectories } from '$lib/data/gravity-jump';
+	import IceCupDrawing from './IceCupDrawing.svelte';
+	import WinterDaysThumbnail from './WinterDaysThumbnail.svelte';
 	import FloatingThumbnail from './FloatingThumbnail.svelte';
 	import type { Article } from '$lib/content/articles';
 	import MoonOrbitPanel from './MoonOrbitPanel.svelte';
@@ -16,7 +20,19 @@
 		aria-labelledby={`article-title-${article.slug}`}
 		aria-describedby={`article-intro-${article.slug}`}
 		><div class="article-art">
-			{#if article.diagram === 'floating'}<FloatingThumbnail
+			{#if article.diagram === 'gravity-jump'}<div class="jump-thumbnail">
+					<JumpScene paths={jumpTrajectories(30)} time={1.2} compact />
+				</div>
+			{:else if article.diagram === 'melting-ice'}<div class="ice-thumbnail">
+					<IceCupDrawing thumbnail />
+				</div>
+			{:else if article.diagram === 'thunder'}<img
+					src="/thunder-distance.svg"
+					alt="번개가 친 곳에서 관찰 지점으로 퍼지는 소리"
+					width="440"
+					height="200"
+				/>{:else if article.diagram === 'winter-days'}<WinterDaysThumbnail
+				/>{:else if article.diagram === 'floating'}<FloatingThumbnail
 				/>{:else if article.diagram === 'moon-face'}<MoonOrbitPanel
 					turn={0.42}
 				/>{:else if article.diagram === 'sky-colors'}<SkyColorThumbnail
@@ -60,6 +76,23 @@
 </article>
 
 <style>
+	.jump-thumbnail {
+		background: #102d35;
+		border-radius: inherit;
+		height: 100%;
+		display: grid;
+		align-content: center;
+		padding: 6px 14px;
+	}
+	.jump-thumbnail > :global(.scene) {
+		width: 100%;
+	}
+	.ice-thumbnail {
+		background: #102d35;
+		height: 100%;
+		padding: 8px;
+		border-radius: inherit;
+	}
 	.article-card {
 		min-width: 0;
 		border-top: 1px solid #afc5c3;
@@ -75,6 +108,7 @@
 		margin-bottom: 23px;
 		border-radius: 7px;
 	}
+	.article-art img,
 	.article-art :global(svg) {
 		width: 100%;
 		height: 100%;

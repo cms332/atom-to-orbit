@@ -1,3 +1,7 @@
+import { jumpSources } from './gravity-jump';
+import { iceSources } from './melting-ice';
+import { thunderSources } from './thunder';
+import { winterDaySources } from './winter-days';
 import { freeFallSources } from './free-fall';
 import { moonFaceSources } from '../content/moon-face-article';
 import { additionalObjects, additionalSources } from './science-expansion';
@@ -35,6 +39,10 @@ export interface ScaleObject {
 }
 const nasa = 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/';
 export const sources: ScienceSource[] = [
+	...thunderSources,
+	...iceSources,
+	...jumpSources,
+	...winterDaySources,
 	...moonFaceSources,
 	...freeFallSources,
 	...skySources,
