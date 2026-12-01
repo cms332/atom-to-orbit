@@ -48,3 +48,5 @@ jobs:
         run: bun run test:e2e -- tests/floating.spec.ts tests/moon-face.spec.ts tests/canonical.spec.ts tests/site.spec.ts tests/motion-article.spec.ts tests/article-format.spec.ts tests/analytics.spec.ts tests/orbit-finale.spec.ts tests/atomic-space.spec.ts tests/atomic-scale.spec.ts tests/earth-moon.spec.ts tests/starlight.spec.ts tests/sky-colors.spec.ts
       - name: Orbit story scene regression
         run: bun run test:e2e -- tests/orbit.spec.ts --grep "chapter three reuses|story framing adapts"
+      - name: Winter days, thunder, melting ice and gravity jump interactions
+        run: bun run test:e2e -- tests/winter-days.spec.ts tests/thunder.spec.ts tests/melting-ice.spec.ts tests/gravity-jump.spec.ts

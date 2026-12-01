@@ -4,12 +4,16 @@
 	import Footer from '$lib/components/Footer.svelte';
 	import Analytics from '$lib/components/Analytics.svelte';
 	import { page } from '$app/state';
+	const articleShareImages: Record<string, string> = {
+		'how-high-can-you-jump-on-the-moon': 'og-gravity-jump.png',
+		'will-melting-ice-overflow': 'og-melting-ice.png',
+		'why-thunder-comes-after-lightning': 'og-thunder.png',
+		'why-winter-days-are-shorter': 'og-winter-days.png',
+		'why-astronauts-float': 'og-floating.png',
+		'why-moon-shows-same-face': 'og-moon-face.png'
+	};
 	const shareImage = $derived(
-		page.params.slug === 'why-astronauts-float'
-			? 'https://a2o.kr/og-floating.png'
-			: page.params.slug === 'why-moon-shows-same-face'
-				? 'https://a2o.kr/og-moon-face.png'
-				: 'https://a2o.kr/og-default.png'
+		'https://a2o.kr/' + (articleShareImages[page.params.slug ?? ''] ?? 'og-default.png')
 	);
 	let { children } = $props();
 </script>

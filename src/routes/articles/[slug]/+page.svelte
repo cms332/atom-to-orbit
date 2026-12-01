@@ -1,4 +1,11 @@
 <script lang="ts">
+	import GravityJump from '$lib/components/GravityJump.svelte';
+	import IceMeltCup from '$lib/components/IceMeltCup.svelte';
+	import IceVolumeBar from '$lib/components/IceVolumeBar.svelte';
+	import { IceExperiment } from '$lib/components/ice-experiment.svelte';
+	import ThunderTravel from '$lib/components/ThunderTravel.svelte';
+	import SeasonTilt from '$lib/components/SeasonTilt.svelte';
+	import DaylightComparison from '$lib/components/DaylightComparison.svelte';
 	import FallingRooms from '$lib/components/FallingRooms.svelte';
 	import StationOrbit from '$lib/components/StationOrbit.svelte';
 	import MoonRotationExplorer from '$lib/components/MoonRotationExplorer.svelte';
@@ -26,6 +33,9 @@
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 	let article = $derived(data.article);
+	const iceExperiment = $derived(
+		article.diagram === 'melting-ice' ? new IceExperiment() : undefined
+	);
 	function revealSourceReferences(node: HTMLElement) {
 		const revealHash = (hash: string) => {
 			if (!hash.startsWith('#source-')) return;
@@ -103,6 +113,7 @@
 		<div class="reading article-body">
 			{#each article.opening ?? [] as paragraph (paragraph)}<p>{paragraph}</p>{/each}
 			<p class="lead">{article.takeaway}</p>
+			{#if iceExperiment}<IceMeltCup experiment={iceExperiment} />{/if}
 			{#if article.diagram === 'motion'}<MotionSpeeds sourceIds={article.sourceIds} />{/if}
 			<nav class="article-nav" aria-label="이 글의 순서">
 				<span class="contents-label">이 글의 순서</span>
@@ -126,7 +137,7 @@
 					{#if section.details}<ArticleDisclosure label={section.details.title}>
 							{#each section.details.paragraphs as paragraph (paragraph)}<p>{paragraph}</p>{/each}
 						</ArticleDisclosure>{/if}
-					{#if (section.sourceIds?.length ?? 0) > 0 && ['starlight', 'sky-colors', 'floating'].includes(article.diagram)}<div
+					{#if (section.sourceIds?.length ?? 0) > 0 && ['starlight', 'sky-colors', 'floating', 'winter-days', 'thunder', 'melting-ice', 'gravity-jump'].includes(article.diagram)}<div
 							class="section-references"
 							role="group"
 							aria-label="이 내용의 근거"
@@ -137,6 +148,17 @@
 									>[{article.sourceIds.indexOf(id) + 1}]</a
 								>{/each}
 						</div>{/if}
+					{#if section.visual === 'thunder-travel'}<ThunderTravel />{/if}
+					{#if section.visual === 'gravity-jump'}<GravityJump />{/if}
+					{#if article.diagram === 'gravity-jump' && section.sourceIds?.includes('jump-apollo')}<a
+							class="text-link"
+							href={sourceById('jump-apollo').url}>NASA 영상에서 존 영의 점프 보기 ↗</a
+						>{/if}
+					{#if section.visual === 'ice-volume' && iceExperiment}<IceVolumeBar
+							experiment={iceExperiment}
+						/>{/if}
+					{#if section.visual === 'season-tilt'}<SeasonTilt />{/if}
+					{#if section.visual === 'daylight-comparison'}<DaylightComparison />{/if}
 					{#if section.visual === 'falling-rooms'}<FallingRooms />{/if}
 					{#if section.visual === 'station-orbit'}<StationOrbit />{/if}
 					{#if section.visual === 'moon-rotation'}<MoonRotationExplorer />{/if}
@@ -197,9 +219,67 @@
 					</p></ArticleDisclosure
 				>
 			{/if}
+			{#if article.diagram === 'winter-days'}
+				<ArticleDisclosure label="태양에서 멀어져서 겨울이 되는 걸까요?">
+					<p>계절이 바뀌는 주된 까닭은 지구의 자전축이 기울어져 있기 때문이에요.</p>
+					<p>
+						우리나라가 겨울일 때, 남반구에서는 여름을 보내요. 같은 지구에 있으면서도 서로 다른
+						계절을 맞는 것이지요.
+					</p>
+					<p>
+						지구와 태양 사이의 거리는 조금씩 달라지지만, 우리나라의 여름과 겨울을 만드는 주된 이유는
+						이 기울기예요. <a href="#source-winter-seasons">설명의 근거 ↗</a>
+					</p>
+				</ArticleDisclosure>
+				<ArticleDisclosure label="동지에 해가 가장 일찍 지나요?">
+					<p>동지는 우리나라에서 낮이 가장 짧은 날이에요.</p>
+					<p>
+						하지만 해가 가장 일찍 지는 날과 꼭 같지는 않아요. 낮이 얼마나 긴지와, 시계로 몇 시에
+						해가 지는지는 조금 다른 문제이기 때문이에요.
+					</p>
+					<p>
+						그래서 ‘낮이 가장 짧은 날’과 ‘해가 가장 일찍 지는 날’은 구별해서 말해요. <a
+							href="#source-winter-daylight">설명의 근거 ↗</a
+						>
+					</p>
+				</ArticleDisclosure>
+			{/if}
 			<aside class="explorer-invitation">
 				<h2>직접 탐험해 보세요.</h2>
-				{#if article.diagram === 'floating'}<p>
+				{#if article.diagram === 'gravity-jump'}
+					<p>
+						달에선 폴짝 뛰어도 다시 바닥에 닿아요. 우주정거장 안에서는 왜 두 발이 바닥에서 둥둥
+						뜰까요?
+					</p>
+					<a class="primary" href="/articles/why-astronauts-float/">우주정거장에서 떠 보기 ↗</a>
+				{:else if article.diagram === 'melting-ice'}
+					<p>
+						컵에서는 물이 얼음을 받쳐 줘요. 그럼 우주정거장에서 우주인이 둥둥 뜨는 까닭은
+						무엇일까요?
+					</p>
+					<a class="primary" href="/articles/why-astronauts-float/">우주정거장에서 떠 보기 ↗</a>
+				{:else if article.diagram === 'thunder'}
+					<p>
+						번개가 친 곳에서 오는 빛은 눈 깜짝할 사이에 도착해요. 멀리 있는 별에서 오는 빛은 얼마나
+						걸릴까요?
+					</p>
+					<a class="primary" href="/articles/how-old-is-starlight/">별빛의 여행 따라가기 ↗</a>
+					<p>
+						<a href="/articles/why-sky-blue-sunset-red/">하늘은 왜 파랗고, 노을은 왜 붉을까?</a>
+					</p>
+				{:else if article.diagram === 'winter-days'}
+					<p>
+						해가 질 무렵에는 하늘빛도 달라져요. 낮의 파란 하늘과 붉은 노을에는 어떤 비밀이 있을까요?
+					</p>
+					<a class="primary" href="/articles/why-sky-blue-sunset-red/"
+						>하늘과 노을 이야기 이어보기 ↗</a
+					>
+					<p>
+						<a href="/articles/why-earth-feels-still/"
+							>태양은 움직이는데, 왜 우리는 제자리에 있다고 느낄까?</a
+						>
+					</p>
+				{:else if article.diagram === 'floating'}<p>
 						태양과 행성들이 그리는 길도 궤도 탐험기에서 살펴보세요.
 					</p>
 					<a class="primary" href="/orbit/">궤도 탐험하기 ↗</a>

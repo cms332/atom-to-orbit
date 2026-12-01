@@ -5,6 +5,8 @@ import { articles } from '../src/lib/content/articles';
 test('article format and source disclosures are consistent across all articles', async ({
 	page
 }, info) => {
+	// This test visits every article and captures several figures on each page.
+	test.setTimeout(articles.length * 10_000);
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	for (const article of articles) {
@@ -22,9 +24,9 @@ test('article format and source disclosures are consistent across all articles',
 		await expect(page.locator('article summary')).toHaveCount(
 			article.diagram === 'floating'
 				? 6
-				: article.diagram === 'moon-face'
+				: ['moon-face', 'winter-days'].includes(article.diagram)
 					? 5
-					: article.diagram === 'sky-colors'
+					: ['sky-colors', 'thunder', 'melting-ice', 'gravity-jump'].includes(article.diagram)
 						? 4
 						: ['moon', 'starlight'].includes(article.diagram)
 							? 2
