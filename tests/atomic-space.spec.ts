@@ -50,7 +50,7 @@ test('atomic story connects the catalogue, sources, scale explorer and truthful 
 	).toBeVisible();
 	for (const art of await page.locator('.stories-band .article-art').all()) {
 		const frame = (await art.boundingBox())!;
-		const graphic = (await art.locator('svg').first().boundingBox())!;
+		const graphic = (await art.locator('svg, img').first().boundingBox())!;
 		expect(graphic.height).toBeLessThanOrEqual(frame.height + 1);
 		expect(graphic.width).toBeLessThanOrEqual(frame.width + 1);
 	}
