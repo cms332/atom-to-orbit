@@ -7,7 +7,11 @@ test('prediction, measured ice geometry and linked bar at five stages', async ({
 	const cup = page.locator('#ice-cup'),
 		bar = page.locator('#ice-volume');
 	const slider = cup.getByRole('slider');
+	const outline = cup.locator('[data-initial-ice]');
+	const bounds = (rect: Element) =>
+		['x', 'y', 'width', 'height'].map((attr) => rect.getAttribute(attr));
 	await expect(slider).toHaveValue('0');
+	const startingBounds = await cup.locator('[data-ice] rect').first().evaluate(bounds);
 	await cup.getByRole('button', { name: '넘칠 것 같아요' }).click();
 	await expect(cup).toContainText('이제 얼음을 녹여서 확인해 보세요.');
 	await expect(cup.getByRole('status')).toHaveText('처음 물높이를 기억해 두세요.');
@@ -26,6 +30,7 @@ test('prediction, measured ice geometry and linked bar at five stages', async ({
 		expect(surface).toBe(Number(await cup.locator('[data-initial]').getAttribute('y1')));
 		const cube = cup.locator('[data-ice] rect').first();
 		if (stage < 100) {
+			await expect(outline).toHaveCount(0);
 			const box = await cube.evaluate((el) => {
 				const { x, y, width, height } = (el as SVGRectElement).getBBox();
 				return { x, y, width, height };
@@ -37,6 +42,7 @@ test('prediction, measured ice geometry and linked bar at five stages', async ({
 			expect(box.x).toBeGreaterThan(47);
 		} else {
 			await expect(cube).toHaveCount(0);
+			expect(await outline.evaluate(bounds)).toEqual(startingBounds);
 			await expect(cup.getByRole('status')).toContainText('물높이는 처음과 같아요');
 		}
 	}
@@ -46,12 +52,19 @@ test('prediction, measured ice geometry and linked bar at five stages', async ({
 		'false'
 	);
 	await expect(slider).toHaveValue('0');
+	await expect(outline).toBeVisible();
 	await slider.press('ArrowRight');
 	await expect(slider).toHaveValue('1');
 	await slider.press('Home');
 	await cup.screenshot({ path: 'artifacts/melting-ice/' + info.project.name + '-cup.png' });
 	await bar.getByRole('button', { name: '50%', exact: true }).click();
 	await bar.screenshot({ path: 'artifacts/melting-ice/' + info.project.name + '-volume.png' });
+	await cup
+		.locator('.drawing')
+		.screenshot({ path: 'artifacts/melting-ice/' + info.project.name + '-outline.png' });
+	await slider.fill('37');
+	await expect(bar.locator('.quantities strong')).toHaveText(['63 mL', '37 mL']);
+	expect(await outline.evaluate(bounds)).toEqual(startingBounds);
 	if (info.project.name === 'mobile') {
 		await page.setViewportSize({ width: 320, height: 800 });
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -97,4 +110,10 @@ test('six-second playback, pause and resume, manual interruption and reduced mot
 	await page.clock.runFor(4100);
 	await expect(cup.getByRole('status')).toContainText('물높이는 처음과 같아요');
 	await expect(play).toBeVisible();
+	await page.reload();
+	await expect(play).toBeVisible();
+	await expect(cup.locator('[data-initial-ice]')).toHaveCount(0);
+	await play.click();
+	await page.clock.runFor(6200);
+	await expect(cup.locator('[data-initial-ice]')).toBeVisible();
 });

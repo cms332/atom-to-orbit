@@ -1,13 +1,12 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import DaylightTimeControls from './DaylightTimeControls.svelte';
 	import {
 		daylightModel,
 		daylightSeasons,
 		daylightPhase,
 		formatNoonOffset
 	} from '$lib/data/winter-days';
-	let noonOffset = $state(0),
-		ready = $state(false);
+	let { noonOffset = $bindable() }: { noonOffset: number } = $props();
 	const position = $derived((noonOffset + 12) / 24);
 	const timeLabel = $derived(formatNoonOffset(noonOffset));
 	const phaseLabels = {
@@ -15,9 +14,6 @@
 		day: '아직 낮이에요',
 		'after-sunset': '해가 진 뒤예요'
 	};
-	onMount(() => {
-		ready = true;
-	});
 </script>
 
 <figure class="daylight-lab" id="daylight-comparison">
@@ -64,27 +60,7 @@
 			</article>
 		{/each}
 	</div>
-	{#if ready}
-		<div class="controls" aria-label="비교할 때 선택">
-			<button aria-pressed={noonOffset === 0} onclick={() => (noonOffset = 0)}>한낮</button>
-			<button aria-pressed={noonOffset === 5} onclick={() => (noonOffset = 5)}
-				>한낮에서 5시간 뒤</button
-			>
-		</div>
-		<label class="slider-label"
-			>하루 중 언제일까요?
-			<input
-				type="range"
-				min="-12"
-				max="12"
-				step="0.25"
-				value={noonOffset}
-				aria-valuetext={timeLabel}
-				aria-describedby="daylight-instructions daylight-clock-note"
-				oninput={(event) => (noonOffset = Number(event.currentTarget.value))}
-			/>
-		</label>
-	{/if}
+	<DaylightTimeControls bind:noonOffset describedBy="daylight-instructions daylight-clock-note" />
 	<p class="caption" id="daylight-clock-note">
 		계절마다 한낮을 가운데에 맞춘 비교 모형이에요. 실제 시계 시각을 나타내지는 않아요.
 	</p>
@@ -121,6 +97,8 @@
 
 <style>
 	.daylight-lab {
+		--control-accent: #edcda2;
+		--control-on-accent: #162a33;
 		margin: 32px 0;
 		padding: 28px;
 		border-radius: 14px;
@@ -270,36 +248,6 @@
 	}
 	.daylight-status[data-phase='after-sunset'] {
 		color: #f1d1a2;
-	}
-	.controls {
-		display: flex;
-		gap: 8px;
-		flex-wrap: wrap;
-		margin: 26px 0 16px;
-	}
-	button {
-		min-height: 44px;
-		padding: 8px 12px;
-		border: 1px solid #84a4a8;
-		border-radius: 5px;
-		background: transparent;
-		color: inherit;
-	}
-	button[aria-pressed='true'] {
-		background: #edcda2;
-		color: #162a33;
-	}
-	.slider-label {
-		display: block;
-		margin-top: 16px;
-		font-size: 14px;
-	}
-	input {
-		display: block;
-		width: 100%;
-		margin: 6px 0;
-		min-height: 44px;
-		accent-color: #edcda2;
 	}
 	.caption,
 	details {

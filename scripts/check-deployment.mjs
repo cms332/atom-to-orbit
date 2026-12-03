@@ -13,9 +13,12 @@ assert.match(info.release, /^\d{8}T\d{6}Z$/);
 if (process.env.A2O_EXPECTED_COMMIT) assert.equal(info.commit, process.env.A2O_EXPECTED_COMMIT);
 const responses = [];
 const articleSources = [
+	['how-fast-to-throw-a-ball-around-earth', 7],
+	['why-you-land-in-the-same-spot-on-a-train', 5],
+	['how-submarines-dive-and-surface', 4],
 	['how-high-can-you-jump-on-the-moon', 5],
 	['will-melting-ice-overflow', 5],
-	['why-thunder-comes-after-lightning', 7],
+	['why-thunder-comes-after-lightning', 8],
 	['why-winter-days-are-shorter', 4],
 	['why-astronauts-float', 5],
 	['why-moon-shows-same-face', 3],

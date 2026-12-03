@@ -50,12 +50,65 @@ test('compares the supplied 1.2-second scene on a single ruler and varies the la
 	await expect(height).toHaveValue('60');
 	await expect(clock).toHaveValue('0');
 	await expect(lab.locator('tbody td').nth(2)).toHaveText('3.63m');
+	await clock.fill('212'); // Nearest slider tick to the Moon's peak at the 60 cm setting.
+	for (const width of info.project.name === 'mobile' ? [320, 390] : [768, 1440]) {
+		await page.setViewportSize({ width, height: 900 });
+		const rows = await geometry();
+		expect(rows[1].meters).toBeCloseTo(3.63, 2);
+		for (const row of rows) expect(row.meter).toBeCloseTo(rows[0].meter, 2);
+		const moon = lab.locator('[data-world="moon"]');
+		const head = (await moon.locator('.jumper').boundingBox())!;
+		const arena = (await moon.locator('.arena').boundingBox())!;
+		const label = (await moon.locator('.phase').boundingBox())!;
+		expect(head.y).toBeGreaterThan(label.y + label.height);
+		expect(head.y + head.height).toBeLessThan(arena.y + arena.height);
+		expect(head.x).toBeGreaterThanOrEqual(arena.x);
+		expect(head.x + head.width).toBeLessThanOrEqual(arena.x + arena.width);
+		await lab
+			.locator('.scene')
+			.screenshot({ path: 'artifacts/gravity-jump/' + width + '-peak.png' });
+	}
 	await height.press('ArrowLeft');
 	await expect(height).toHaveValue('55');
 	await clock.press('End');
 	await expect(lab.locator('.phase')).toHaveText(['착지 완료', '착지 완료', '착지 완료']);
 	await lab.getByRole('button', { name: '처음으로' }).click();
 	await expect(height).toHaveValue('30');
+	await expect(clock).toHaveValue('0');
+});
+test('quarter speed changes only the shared playback clock, including mid-jump', async ({
+	page
+}) => {
+	await page.goto(route);
+	const lab = page.locator('#gravity-jump');
+	const speed = lab.getByRole('combobox', { name: '재생 속도' });
+	const clock = lab.getByLabel('점프한 뒤 지난 시간');
+	const results = await lab.locator('tbody td').allTextContents();
+	await expect(speed).toHaveValue('1');
+	await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+	await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
+	await speed.selectOption('0.25');
+	await lab.getByRole('button', { name: '동시에 점프!' }).click();
+	await page.clock.runFor(1600);
+	expect(Math.abs(Number(await clock.inputValue()) - 40)).toBeLessThanOrEqual(1);
+	await expect(lab.locator('.phase')).toHaveText(['내려오는 중', '올라가는 중', '올라가는 중']);
+	await speed.selectOption('1');
+	await page.clock.runFor(800);
+	expect(Math.abs(Number(await clock.inputValue()) - 120)).toBeLessThanOrEqual(2);
+	await expect(lab.locator('.phase')).toHaveText(['착지 완료', '올라가는 중', '내려오는 중']);
+	await speed.selectOption('0.25');
+	await page.clock.runFor(400);
+	await lab.getByRole('button', { name: '일시정지' }).click();
+	const paused = await clock.inputValue();
+	expect(Math.abs(Number(paused) - 130)).toBeLessThanOrEqual(1);
+	await page.clock.runFor(800);
+	await expect(clock).toHaveValue(paused);
+	await lab.getByRole('button', { name: '계속 보기' }).click();
+	await page.clock.runFor(7000);
+	await expect(lab.getByRole('status')).toContainText('모두 착지');
+	await expect(lab.locator('tbody td')).toHaveText(results);
+	await lab.getByRole('button', { name: '처음으로' }).click();
+	await expect(speed).toHaveValue('1');
 	await expect(clock).toHaveValue('0');
 });
 test('one real-time clock drives all landings, pause and resume, with accessible manual seeking', async ({

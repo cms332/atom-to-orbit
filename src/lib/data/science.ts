@@ -1,3 +1,6 @@
+import { ballOrbitSources } from '../content/ball-orbit-article';
+import { trainSources } from './train-jump';
+import { submarineSources } from './submarine';
 import { jumpSources } from './gravity-jump';
 import { iceSources } from './melting-ice';
 import { thunderSources } from './thunder';
@@ -39,6 +42,9 @@ export interface ScaleObject {
 }
 const nasa = 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/';
 export const sources: ScienceSource[] = [
+	...submarineSources,
+	...trainSources,
+	...ballOrbitSources,
 	...thunderSources,
 	...iceSources,
 	...jumpSources,

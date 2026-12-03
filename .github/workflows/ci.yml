@@ -50,3 +50,5 @@ jobs:
         run: bun run test:e2e -- tests/orbit.spec.ts --grep "chapter three reuses|story framing adapts"
       - name: Winter days, thunder, melting ice and gravity jump interactions
         run: bun run test:e2e -- tests/winter-days.spec.ts tests/thunder.spec.ts tests/melting-ice.spec.ts tests/gravity-jump.spec.ts
+      - name: Submarine, train jump and Earth orbit interactions
+        run: bun run test:e2e -- tests/submarine.spec.ts tests/train-jump.spec.ts tests/ball-orbit.spec.ts

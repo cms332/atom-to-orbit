@@ -28,7 +28,7 @@ test('article format and source disclosures are consistent across all articles',
 					? 5
 					: ['sky-colors', 'thunder', 'melting-ice', 'gravity-jump'].includes(article.diagram)
 						? 4
-						: ['moon', 'starlight'].includes(article.diagram)
+						: ['moon', 'starlight', 'submarine', 'ball-orbit'].includes(article.diagram)
 							? 2
 							: 3
 		);
@@ -86,7 +86,7 @@ test('article format and source disclosures are consistent across all articles',
 		});
 		await summary.press('Space');
 		await expect(sources).not.toHaveAttribute('open');
-		const notes = page.locator('article figure').first().locator('.model-notes');
+		const notes = page.locator('article figure .model-notes').first();
 		await notes.locator('summary').click();
 		const reference = notes.locator('a[href^="#source-"]').first();
 		const target = (await reference.getAttribute('href'))!;
@@ -151,7 +151,7 @@ test('article sources and figure references open without JavaScript', async ({ b
 			await expect(page.locator('.probability-result')).toContainText('10.8%');
 			await expect(page.locator('article')).toContainText('파울리 배타 원리');
 		}
-		const notes = page.locator('article figure').first().locator('.model-notes');
+		const notes = page.locator('article figure .model-notes').first();
 		await notes.locator('summary').click();
 		const reference = notes.locator('a[href^="#source-"]').first();
 		const target = (await reference.getAttribute('href'))!;

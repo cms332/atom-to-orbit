@@ -2,6 +2,7 @@ import { lightSpeed } from './earth-moon-sources';
 import type { ScienceSource } from './science';
 
 export const soundMetersPerSecond = 343;
+export const thunderDistancePresetsKm = [0.5, 1, 3, 5] as const;
 export function arrivalTimes(kilometers: number) {
 	const meters = kilometers * 1000;
 	const light = meters / lightSpeed.metersPerSecond;

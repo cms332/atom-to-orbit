@@ -5,9 +5,12 @@
 	import { jumpTrajectories } from '$lib/data/gravity-jump';
 	let earthCm = $state(30),
 		seconds = $state(0),
+		playbackRate = $state(1),
 		playing = $state(false),
 		ready = $state(false);
 	let frame = 0;
+	let modelStart = 0;
+	let clockStart = 0;
 	const paths = $derived(jumpTrajectories(earthCm));
 	const end = $derived(Math.max(...paths.map((path) => path.flightSeconds)));
 	const lastTick = $derived(Math.round(end * 100));
@@ -36,6 +39,17 @@
 		seek(0);
 		earthCm = value;
 	}
+	function modelTime(now: number) {
+		return modelStart + (Math.max(0, now - clockStart) / 1000) * playbackRate;
+	}
+	function changeRate(rate: number) {
+		if (playing) {
+			const now = performance.now();
+			modelStart = modelTime(now);
+			clockStart = now;
+		}
+		playbackRate = rate;
+	}
 	function toggle() {
 		if (playing) {
 			stop();
@@ -43,11 +57,12 @@
 		}
 		if (atEnd) seconds = 0;
 		const from = seconds;
-		const start = performance.now();
+		modelStart = from;
+		clockStart = performance.now();
 		const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 		playing = true;
 		function update(now: number) {
-			const time = from + (now - start) / 1000;
+			const time = modelTime(now);
 			if (time >= end) {
 				seconds = end;
 				stop();
@@ -93,7 +108,19 @@
 			/>
 			<div class="actions">
 				<button class="play" onclick={toggle}><PlaybackIcon {playing} />{action}</button>
-				<button onclick={() => selectHeight(30)}>처음으로</button>
+				<button
+					onclick={() => {
+						selectHeight(30);
+						changeRate(1);
+					}}>처음으로</button
+				>
+				<label class="speed-picker">
+					재생 속도
+					<select value={playbackRate} onchange={(e) => changeRate(Number(e.currentTarget.value))}>
+						<option value={1}>실제 속도 (1배속)</option>
+						<option value={0.25}>천천히 (0.25배속)</option>
+					</select>
+				</label>
 			</div>
 			<label for="jump-clock">점프한 뒤 지난 시간 <b>{seconds.toFixed(2)}초</b></label>
 			<input
@@ -143,10 +170,9 @@
 			속도 v = √(2 × 9.8 × H)를 구해요. 이 속도가 세 곳에서 같아요.
 		</p>
 		<p>
-			t초 뒤 높이는 vt − gt²/2, 최고 높이는 v²/(2g), 착지까지 걸리는 시간은 2v/g예요. 그림은 실제
-			시간 1배로 재생하고, 숫자를 보여줄 때만 반올림해요. <a href="#source-jump-physics"
-				>계산의 근거 ↗</a
-			>
+			t초 뒤 높이는 vt − gt²/2, 최고 높이는 v²/(2g), 착지까지 걸리는 시간은 2v/g예요. 천천히
+			보기에서는 점프의 1초를 화면에서 4초에 걸쳐 보여줘요. 어느 쪽으로 보아도 표의 높이와 시간은
+			같아요. 숫자는 보여줄 때만 반올림해요. <a href="#source-jump-physics">계산의 근거 ↗</a>
 		</p>
 	</details>
 </figure>
@@ -204,6 +230,19 @@
 		gap: 8px;
 		flex-wrap: wrap;
 		margin: 0 0 20px;
+	}
+	.speed-picker {
+		align-items: center;
+		font-size: 14px;
+	}
+	.speed-picker select {
+		min-height: 44px;
+		padding-inline: 8px;
+		border: 1px solid #84a5a7;
+		border-radius: 5px;
+		background: #102d35;
+		color: #eef5f1;
+		font: inherit;
 	}
 	button {
 		color: #eef5f1;

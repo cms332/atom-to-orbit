@@ -38,8 +38,11 @@ test('both Earth axes stay parallel and each sun-facing half is illuminated', as
 			})
 	);
 	expect(geometry).toHaveLength(2);
+	// Looking at the orbital plane from 30° above keeps the axes parallel but foreshortens vertical distances.
+	const projectedTilt =
+		(Math.atan(Math.tan((23.44 * Math.PI) / 180) / Math.cos(Math.PI / 6)) * 180) / Math.PI;
 	for (const earth of geometry) {
-		expect(earth.tilt).toBeCloseTo(23.44, 3);
+		expect(earth.tilt).toBeCloseTo(projectedTilt, 3);
 		expect(earth.leftLit).toBe(!earth.sunToRight);
 		expect(earth.rightLit).toBe(earth.sunToRight);
 		expect(earth.sunToRight).toBe(earth.season === 'summer');
@@ -58,6 +61,17 @@ test('one solar-time selection compares all three unrounded daylight intervals',
 	await lab.getByRole('button', { name: '한낮에서 5시간 뒤', exact: true }).click();
 	await expect(slider).toHaveValue('5');
 	await expect(slider).toHaveAttribute('aria-valuetext', '한낮에서 5시간 뒤');
+	const tilt = page.locator('#season-tilt');
+	await expect(tilt.getByRole('slider')).toHaveValue('5');
+	await expect(tilt.locator('[data-globe-phase]')).toHaveText(['여름 · 낮', '겨울 · 밤']);
+	const onLight = await tilt.locator('[data-earth]').evaluateAll((earths) =>
+		earths.map((earth) => {
+			const point = earth.querySelector('[data-location]') as SVGCircleElement;
+			const light = earth.querySelector('[data-lit-half]') as SVGPathElement;
+			return light.isPointInFill(new DOMPoint(point.cx.baseVal.value, point.cy.baseVal.value));
+		})
+	);
+	expect(onLight).toEqual([true, false]);
 	await expect(lab.locator('[data-daylight-status]')).toHaveText([
 		'아직 낮이에요',
 		'아직 낮이에요',
@@ -88,8 +102,9 @@ test('one solar-time selection compares all three unrounded daylight intervals',
 	await page.keyboard.press('ArrowLeft');
 	await expect(slider).toHaveValue('4.75');
 	await expect(slider).toHaveAttribute('aria-valuetext', /4시간 45분 뒤/);
-	await lab.getByRole('button', { name: '한낮', exact: true }).click();
+	await tilt.getByRole('button', { name: '한낮', exact: true }).click();
 	await expect(slider).toHaveValue('0');
+	await expect(tilt.locator('[data-globe-phase]')).toHaveText(['여름 · 낮', '겨울 · 낮']);
 });
 
 test('the article is discoverable and its figures keep the same scale at small widths', async ({
