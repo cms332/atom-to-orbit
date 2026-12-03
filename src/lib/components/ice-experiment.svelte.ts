@@ -1,6 +1,7 @@
 export class IceExperiment {
 	percent = $state(0);
 	playing = $state(false);
+	hasFinishedMelting = $state(false);
 	private frame = 0;
 
 	pause() {
@@ -10,7 +11,12 @@ export class IceExperiment {
 
 	seek(percent: number) {
 		this.pause();
+		this.updatePercent(percent);
+	}
+
+	private updatePercent(percent: number) {
 		this.percent = percent;
+		if (percent === 100) this.hasFinishedMelting = true;
 	}
 
 	play() {
@@ -22,7 +28,7 @@ export class IceExperiment {
 		this.playing = true;
 		const draw = (now: number) => {
 			const progress = from + ((now - start) / 6000) * 100;
-			this.percent = Math.max(from, Math.min(100, Math.floor(progress / step) * step));
+			this.updatePercent(Math.max(from, Math.min(100, Math.floor(progress / step) * step)));
 			if (this.percent === 100) this.pause();
 			else this.frame = requestAnimationFrame(draw);
 		};

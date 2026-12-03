@@ -55,7 +55,9 @@
 				: '예상을 건너뛰고 바로 녹여도 돼요.'}
 		</p>
 	{/if}
-	<div class="drawing"><IceCupDrawing percent={experiment.percent} /></div>
+	<div class="drawing">
+		<IceCupDrawing percent={experiment.percent} showInitialIce={experiment.hasFinishedMelting} />
+	</div>
 	{#if ready}
 		<label for="ice-melt-slider">얼음이 녹은 정도 <strong>{experiment.percent}%</strong></label>
 		<input
@@ -82,6 +84,9 @@
 		</div>
 	{/if}
 	<p class="observation" role="status" aria-atomic="true">{status}</p>
+	{#if experiment.hasFinishedMelting}
+		<p>컵 안의 점선 테두리는 처음 얼음의 크기예요. 슬라이더를 움직여 비교해 보세요.</p>
+	{/if}
 	{#if experiment.percent === 100}<p class="follow">
 			<a href="#ice-volume">물속에서 얼음이 차지하던 자리 살펴보기 ↓</a>
 		</p>{/if}

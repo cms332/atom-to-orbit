@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import PlaybackIcon from './PlaybackIcon.svelte';
-	import { arrivalTimes, soundMetersPerSecond } from '$lib/data/thunder';
+	import { arrivalTimes, soundMetersPerSecond, thunderDistancePresetsKm } from '$lib/data/thunder';
 	import { makeRumble } from '$lib/utils/thunder-audio';
 
 	let distance = $state(1),
@@ -212,7 +212,7 @@
 			oninput={(event) => changeDistance(Number(event.currentTarget.value))}
 		/>
 		<div class="presets">
-			{#each [0.5, 1, 3, 5] as km (km)}<button
+			{#each thunderDistancePresetsKm as km (km)}<button
 					aria-pressed={distance === km}
 					onclick={() => changeDistance(km)}>{km}km</button
 				>{/each}

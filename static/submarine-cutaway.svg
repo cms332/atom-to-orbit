@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 180" fill="none" role="img" aria-labelledby="title desc">
+<title id="title">잠수함의 물탱크와 사람이 지내는 공간</title>
+<desc id="desc">노란 몸체 양 끝에는 물과 공기가 드나드는 탱크가 있고, 가운데에는 벽으로 나뉜 마른 방이 있다.</desc>
+<defs><clipPath id="hull"><path d="M54 100C70 74 97 62 143 62H300Q358 62 387 100Q357 138 300 138H143C98 138 70 125 54 100Z"/></clipPath>
+<pattern id="deck" width="7" height="7" patternUnits="userSpaceOnUse"><path d="m0 7 7-7" stroke="#cba276" stroke-width="2"/></pattern></defs>
+<rect width="440" height="180" rx="8" fill="#e8f0ef"/>
+<g stroke="#afcbc9" stroke-linecap="round"><path d="M21 86H49m337 27h29M26 145h64m259 4h43M18 126h22m308-80h38"/></g>
+<path d="M176 63V47q0-6 7-6h29l16 21m-32-20V30h12" stroke="#193f47" stroke-width="4" fill="#c8935e"/>
+<path d="m72 94-28-16v18l19 10-19 15v9l35-16" fill="#c99c70" stroke="#193f47" stroke-width="3"/>
+<g clip-path="url(#hull)"><rect x="50" y="60" width="345" height="80" fill="#f3d4a5"/><path d="M49 95q17-7 35 0t36 0t38 0v43H48Zm252-3q18 7 35 0t36 0t29 0v50H301Z" fill="#428d99"/>
+<path d="M139 60q-13 39 0 80h159q15-40 0-80Z" fill="#fff0d7" stroke="#324f52" stroke-width="3"/>
+<path d="M135 122h169v10H135Z" fill="url(#deck)"/>
+<g fill="#204953"><circle cx="185" cy="85" r="5"/><path d="M179 95q6-5 12 0l2 11h11v4h-16l-3-9v18h-5Z"/><path d="M173 99h3v12h13v8h-3v-5h-13Z"/><path d="M214 102h29v4h-5v14h-3v-14h-17v14h-3v-14h-1Z"/><path d="m217 91 14 1 3 9h-16Z"/></g>
+<g fill="#bcdfdd" stroke="#294e55" stroke-width="2"><circle cx="254" cy="83" r="7"/><circle cx="275" cy="83" r="7"/></g>
+</g><path d="M54 100C70 74 97 62 143 62H300Q358 62 387 100Q357 138 300 138H143C98 138 70 125 54 100Z" stroke="#244952" stroke-width="4"/>
+<g stroke="#336571" stroke-width="1.5"><path d="M98 105v46h-19m240-50V43h17"/><path d="M208 111v37h20"/></g>
+<g fill="#193940" font-family="sans-serif" font-size="14" font-weight="600"><text x="40" y="162">물탱크</text><text x="339" y="47">물탱크</text><text x="231" y="155">사람이 지내는 방</text></g></svg>

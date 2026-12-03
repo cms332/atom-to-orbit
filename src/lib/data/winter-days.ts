@@ -37,6 +37,31 @@ export const winterDaySources: ScienceSource[] = [
 // Angles are degrees; durations and offsets are hours.
 export const daylightModel = { latitudeDegrees: 37.5, tiltDegrees: 23.44 } as const;
 
+// Look down on the orbital plane at 30° while keeping sunlight horizontal on screen.
+const radians = Math.PI / 180;
+const tilt = daylightModel.tiltDegrees * radians;
+const latitude = daylightModel.latitudeDegrees * radians;
+const viewElevation = 30 * radians;
+export const projectedNorth = {
+	x: Math.sin(tilt),
+	y: -Math.cos(tilt) * Math.cos(viewElevation)
+};
+
+/** Orthographic screen coordinates on a unit globe. Summer sunlight comes from +x. */
+export function latitudePosition(summer: boolean, noonOffset: number) {
+	const hourAngle = (noonOffset * Math.PI) / 12;
+	const equatorialRadius = (summer ? 1 : -1) * Math.cos(latitude);
+	const alongNoon = equatorialRadius * Math.cos(hourAngle);
+	const depth = -equatorialRadius * Math.sin(hourAngle);
+	return {
+		x: Math.sin(latitude) * projectedNorth.x + alongNoon * Math.cos(tilt),
+		y:
+			Math.sin(latitude) * projectedNorth.y +
+			alongNoon * Math.sin(tilt) * Math.cos(viewElevation) +
+			depth * Math.sin(viewElevation)
+	};
+}
+
 /** Time with the Sun's centre above a flat horizon; no refraction or solar radius. */
 export function daylightHours(latitudeDegrees: number, declinationDegrees: number): number {
 	if (
@@ -47,7 +72,6 @@ export function daylightHours(latitudeDegrees: number, declinationDegrees: numbe
 	) {
 		throw new RangeError('Angles must be finite and between -90 and 90 degrees');
 	}
-	const radians = Math.PI / 180;
 	const cosine = -Math.tan(latitudeDegrees * radians) * Math.tan(declinationDegrees * radians);
 	if (cosine < -1 || cosine > 1) {
 		throw new RangeError('This model requires a daily sunrise and sunset');

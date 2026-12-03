@@ -1,3 +1,6 @@
+import { ballOrbitArticle } from './ball-orbit-article';
+import { trainJumpArticle } from './train-jump-article';
+import { submarineArticle } from './submarine-article';
 import { gravityJumpArticle } from './gravity-jump-article';
 import { meltingIceArticle } from './melting-ice-article';
 import { thunderArticle } from './thunder-article';
@@ -31,6 +34,9 @@ export interface Article {
 		| 'winter-days'
 		| 'thunder'
 		| 'melting-ice'
+		| 'submarine'
+		| 'train-jump'
+		| 'ball-orbit'
 		| 'gravity-jump';
 	opening?: string[];
 	sourceNote?: string;
@@ -63,12 +69,21 @@ export interface Article {
 			| 'season-tilt'
 			| 'daylight-comparison'
 			| 'thunder-travel'
+			| 'thunder-speeds'
+			| 'thunder-waits'
 			| 'ice-volume'
+			| 'submarine-cutaway'
+			| 'submarine-lab'
+			| 'train-jump'
+			| 'ball-orbit'
 			| 'gravity-jump';
 	}[];
 	takeaway: string;
 }
 export const articles: Article[] = [
+	ballOrbitArticle,
+	trainJumpArticle,
+	submarineArticle,
 	gravityJumpArticle,
 	meltingIceArticle,
 	thunderArticle,

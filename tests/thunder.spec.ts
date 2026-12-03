@@ -40,15 +40,33 @@ test('fixed sound speed, silent arrivals, keyboard and reduced motion', async ({
 test('audio schedule, first audible samples and canceled runs', async ({ page }) => {
 	// Observe the real Web Audio output in Chromium's graph, without relying on a speaker.
 	await page.addInitScript(() => {
-		type Probe = { delay: number; onset: number | null; stopped: boolean; closed: boolean };
+		type Probe = {
+			delay: number;
+			onset: number | null;
+			shownAt: number | null;
+			stopped: boolean;
+			closed: boolean;
+		};
 		const runs: Probe[] = [];
 		Object.assign(window, { thunderRuns: runs });
 		const original = AudioBufferSourceNode.prototype.start;
 		AudioBufferSourceNode.prototype.start = function (when = 0, offset = 0) {
 			const ctx = this.context as AudioContext,
 				now = ctx.currentTime;
-			const run: Probe = { delay: when - now, onset: null, stopped: false, closed: false };
+			const run: Probe = {
+				delay: when - now,
+				onset: null,
+				shownAt: null,
+				stopped: false,
+				closed: false
+			};
 			runs.push(run);
+			const status = document.querySelector('#thunder-travel [role="status"]')!;
+			const observer = new MutationObserver(() => {
+				if (run.shownAt === null && status.textContent?.includes('천둥이 도착'))
+					run.shownAt = ctx.currentTime - now;
+			});
+			observer.observe(status, { childList: true, subtree: true, characterData: true });
 			const analyser = ctx.createAnalyser();
 			analyser.fftSize = 256;
 			this.connect(analyser);
@@ -59,6 +77,7 @@ test('audio schedule, first audible samples and canceled runs', async ({ page })
 					run.onset = ctx.currentTime - now;
 				if (ctx.state === 'closed') {
 					run.closed = true;
+					observer.disconnect();
 					clearInterval(probe);
 				}
 			}, 8);
@@ -81,6 +100,7 @@ test('audio schedule, first audible samples and canceled runs', async ({ page })
 						thunderRuns: {
 							delay: number;
 							onset: number | null;
+							shownAt: number | null;
 							stopped: boolean;
 							closed: boolean;
 						}[];
@@ -98,12 +118,19 @@ test('audio schedule, first audible samples and canceled runs', async ({ page })
 		await expect
 			.poll(async () => (await read())[index]?.onset, { timeout: 12_000, intervals: [80] })
 			.toBeGreaterThan(0);
+		await expect.poll(async () => (await read())[index]?.shownAt).toBeGreaterThan(0);
 		const run = (await read())[index],
 			expected = (km * 1000) / 343;
 		expect(Math.abs(run.delay - expected)).toBeLessThan(0.015);
 		expect(Math.abs(run.onset! - expected)).toBeLessThan(0.18);
+		expect(Math.abs(run.onset! - run.shownAt!)).toBeLessThan(0.18);
 		await expect(lab.getByRole('status')).toContainText('천둥이 도착');
-		console.log(km + 'km audio scheduled/first sample (s)', run.delay, run.onset);
+		console.log(
+			km + 'km scheduled / first sample / arrival display (s)',
+			run.delay,
+			run.onset,
+			run.shownAt
+		);
 	}
 	await sound.click();
 	await sound.click();
@@ -127,5 +154,45 @@ test('audio schedule, first audible samples and canceled runs', async ({ page })
 	for (const run of (await read()).slice(2)) {
 		expect(run.stopped).toBe(true);
 		expect(run.onset).toBe(null);
+	}
+});
+
+test('each half-kilometer uses the same ruler and wave speed as the reading figures', async ({
+	page
+}, info) => {
+	await page.goto(route);
+	const speeds = page.locator('#thunder-speeds');
+	await expect(speeds).toContainText('약 30만 km');
+	await expect(speeds).toContainText('약 343m');
+	await expect(speeds).toContainText('7.5배');
+	await expect(speeds).toContainText('87만 배');
+	const waits = page.locator('#thunder-waits');
+	await expect(waits.locator('strong')).toHaveText([
+		'약 1.5초',
+		'약 2.9초',
+		'약 8.7초',
+		'약 14.6초'
+	]);
+	const widths = await waits
+		.locator('li i')
+		.evaluateAll((bars) => bars.map((bar) => bar.getBoundingClientRect().width));
+	for (const [i, km] of [0.5, 1, 3, 5].entries())
+		expect(widths[i] / widths[3]).toBeCloseTo(km / 5, 3);
+	if (info.project.name === 'mobile') await page.setViewportSize({ width: 320, height: 800 });
+	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+	await speeds.screenshot({ path: 'artifacts/thunder/' + info.project.name + '-one-second.png' });
+	await waits.screenshot({ path: 'artifacts/thunder/' + info.project.name + '-waits.png' });
+
+	const lab = page.locator('#thunder-travel');
+	await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+	await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
+	for (let km = 0.5; km <= 5; km += 0.5) {
+		await lab.getByRole('slider').fill(String(km));
+		await lab.getByRole('button', { name: '소리 없이 시작' }).click();
+		await page.clock.runFor(1000);
+		expect(Number(await lab.locator('circle[cy="128"]').getAttribute('cx'))).toBe(36 + 104 * km);
+		expect(
+			Math.abs(Number(await lab.locator('[data-wave]').getAttribute('data-wave')) - 343 * 0.104)
+		).toBeLessThan(0.6);
 	}
 });

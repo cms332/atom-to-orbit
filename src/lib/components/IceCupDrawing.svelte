@@ -1,24 +1,31 @@
 <script lang="ts">
 	import { cupSideCm, meltingIce } from '$lib/data/melting-ice';
-	let { percent = 0, thumbnail = false }: { percent?: number; thumbnail?: boolean } = $props();
+	let {
+		percent = 0,
+		thumbnail = false,
+		showInitialIce = false
+	}: { percent?: number; thumbnail?: boolean; showInitialIce?: boolean } = $props();
 	const id = $props.id();
 	const scale = 22;
 	const left = 47;
 	const base = 204;
 	const width = cupSideCm * scale;
 	const y = (cm: number) => base - cm * scale;
-	const initialLine = y(meltingIce(0).heightCm);
+	const initial = meltingIce(0);
+	const initialLine = y(initial.heightCm);
+	const initialEdge = initial.edgeCm * scale;
+	const centeredX = (size: number) => left + (width - size) / 2;
 	const state = $derived(meltingIce(percent));
 	const surface = $derived(y(state.heightCm));
 	const edge = $derived(state.edgeCm * scale);
-	const iceX = $derived(left + (width - edge) / 2);
+	const iceX = $derived(centeredX(edge));
 </script>
 
 <svg
 	viewBox={thumbnail ? '0 0 272 226' : '0 0 340 226'}
 	role="img"
 	aria-label={percent === 100
-		? '얼음이 모두 녹은 컵. 수면이 처음 표시한 점선과 나란해요.'
+		? '얼음이 모두 녹은 컵. 수면이 컵 옆의 처음 물높이 표시와 나란해요.'
 		: '옆에서 본 컵. 얼음 꼭대기만 물 위로 조금 나와 있어요.'}
 >
 	<defs>
@@ -45,6 +52,19 @@
 				fill={'url(#' + id + '-hatch)'}
 			/>
 		</g>
+	{/if}
+	{#if showInitialIce}
+		<rect
+			data-initial-ice
+			x={centeredX(initialEdge)}
+			y={y(initial.topCm)}
+			width={initialEdge}
+			height={initialEdge}
+			fill="none"
+			stroke="#c4e4e2"
+			stroke-width="1.5"
+			stroke-dasharray="4 3"
+		/>
 	{/if}
 	<line
 		data-water

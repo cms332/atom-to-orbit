@@ -4,7 +4,8 @@ import {
 	daylightModel,
 	daylightPhase,
 	daylightSeasons,
-	formatNoonOffset
+	formatNoonOffset,
+	latitudePosition
 } from './winter-days';
 
 describe('seasonal daylight at 37.5 degrees north', () => {
@@ -35,6 +36,23 @@ describe('seasonal daylight at 37.5 degrees north', () => {
 		}
 		expect(daylightSeasons[0].sunriseFraction).toBeLessThan(daylightSeasons[2].sunriseFraction);
 		expect(daylightSeasons[0].sunsetFraction).toBeGreaterThan(daylightSeasons[2].sunsetFraction);
+	});
+
+	it('projects the latitude circle onto the sunlit half for exactly the hours marked as day', () => {
+		for (const season of daylightSeasons.filter((season) => season.id !== 'equinox')) {
+			const summer = season.id === 'summer';
+			const sunset = season.daylightHours / 2;
+			for (const crossing of [-sunset, sunset]) {
+				expect(latitudePosition(summer, crossing).x).toBeCloseTo(0, 12);
+			}
+			for (let offset = -12; offset <= 12; offset += 0.25) {
+				const { x, y } = latitudePosition(summer, offset);
+				expect(Math.hypot(x, y)).toBeLessThanOrEqual(1);
+				expect((summer ? x : -x) > 0).toBe(daylightPhase(season.daylightHours, offset) === 'day');
+			}
+			expect(latitudePosition(summer, -12).y).toBeCloseTo(latitudePosition(summer, 12).y, 12);
+			expect(latitudePosition(summer, -6).y).not.toBeCloseTo(latitudePosition(summer, 6).y);
+		}
 	});
 
 	it('shows only winter after sunset five hours after noon', () => {

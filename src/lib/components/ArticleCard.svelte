@@ -1,4 +1,5 @@
 <script lang="ts">
+	import TrainJumpScene from './TrainJumpScene.svelte';
 	import JumpScene from './JumpScene.svelte';
 	import { jumpTrajectories } from '$lib/data/gravity-jump';
 	import IceCupDrawing from './IceCupDrawing.svelte';
@@ -20,7 +21,20 @@
 		aria-labelledby={`article-title-${article.slug}`}
 		aria-describedby={`article-intro-${article.slug}`}
 		><div class="article-art">
-			{#if article.diagram === 'gravity-jump'}<div class="jump-thumbnail">
+			{#if article.diagram === 'ball-orbit'}<img
+					src="/ball-orbit.svg"
+					width="440"
+					height="294"
+					alt="같은 출발점에서 지구 둘레로 이어지는 원과 타원, 땅에 닿는 짧은 길"
+				/>
+			{:else if article.diagram === 'train-jump'}<TrainJumpScene />
+			{:else if article.diagram === 'submarine'}<img
+					src="/submarine-cutaway.svg"
+					alt="잠수함의 마른 방과 양쪽 물탱크 단면"
+					width="440"
+					height="180"
+				/>
+			{:else if article.diagram === 'gravity-jump'}<div class="jump-thumbnail">
 					<JumpScene paths={jumpTrajectories(30)} time={1.2} compact />
 				</div>
 			{:else if article.diagram === 'melting-ice'}<div class="ice-thumbnail">

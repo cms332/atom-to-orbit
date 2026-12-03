@@ -1,130 +1,155 @@
 <script lang="ts">
-	import { daylightModel } from '$lib/data/winter-days';
-	const angle = (daylightModel.tiltDegrees * Math.PI) / 180;
-	const axisX = 80 * Math.sin(angle),
-		axisY = 80 * Math.cos(angle);
-	const equatorX = 56 * Math.cos(angle),
-		equatorY = 56 * Math.sin(angle);
+	import {
+		daylightModel,
+		daylightPhase,
+		daylightSeasons,
+		formatNoonOffset,
+		latitudePosition,
+		projectedNorth
+	} from '$lib/data/winter-days';
+	import DaylightTimeControls from './DaylightTimeControls.svelte';
+
+	let { noonOffset = $bindable() }: { noonOffset: number } = $props();
+	const radius = 56;
+	const axisX = 76 * projectedNorth.x;
+	const axisY = 76 * projectedNorth.y;
+
+	function trackSegment(summer: boolean, from: number, to: number) {
+		return Array.from({ length: 49 }, (_, i) => {
+			const { x, y } = latitudePosition(summer, from + ((to - from) * i) / 48);
+			return `${i ? 'L' : 'M'}${(x * radius).toFixed(2)} ${(y * radius).toFixed(2)}`;
+		}).join(' ');
+	}
+
+	const globes = daylightSeasons
+		.filter((season) => season.id !== 'equinox')
+		.map((season) => {
+			const summer = season.id === 'summer';
+			const sunset = season.daylightHours / 2;
+			return {
+				...season,
+				summer,
+				dayPath: trackSegment(summer, -sunset, sunset),
+				nightPath: trackSegment(summer, sunset, 24 - sunset)
+			};
+		});
 </script>
 
-{#snippet earth(x: number, y: number, summer: boolean, largeLabels = false)}
-	<g data-earth data-season={summer ? 'summer' : 'winter'} transform={`translate(${x} ${y})`}>
-		<circle r="56" fill="#183944" stroke="#286875" stroke-width="1.5" />
-		<path
-			data-lit-half={summer ? 'right' : 'left'}
-			d={summer ? 'M0 -56A56 56 0 0 1 0 56Z' : 'M0 -56A56 56 0 0 0 0 56Z'}
-			fill="#8bbfba"
-		/>
-		<path
-			d={`M${-equatorX} ${-equatorY}L${equatorX} ${equatorY}`}
-			stroke="#e6efeb"
-			stroke-width="1.5"
-			stroke-dasharray="4 4"
-		/>
-		<line
-			data-axis
-			x1={-axisX}
-			y1={axisY}
-			x2={axisX}
-			y2={-axisY}
-			stroke="#a76132"
-			stroke-width="2.5"
-		/>
-		<text x={axisX + 8} y={-axisY + 5} font-size={largeLabels ? 18 : 16}>북극</text>
-		<text x={-axisX - 8} y={axisY + 5} text-anchor="end" font-size={largeLabels ? 18 : 16}
-			>남극</text
-		>
-		<circle cx="-19" cy="-26" r="3" fill="#f4e0b9" />
-		<path d={`M-22 -27L${largeLabels ? -50 : -63} -45`} fill="none" stroke="#507c84" />
-		<text x={largeLabels ? -50 : -63} y="-51" text-anchor="middle" font-size={largeLabels ? 18 : 15}
-			>북반구</text
-		>
-	</g>
-{/snippet}
-
-{#snippet sun(x: number, y: number)}
-	<g transform={`translate(${x} ${y})`}>
-		<circle data-sun cx="0" cy="0" r="26" fill="#e8bd80" stroke="#a76132" stroke-width="1.5" />
-		{#each [0, 45, 90, 135, 180, 225, 270, 315] as rotation (rotation)}
-			<path d="M0 -34V-41" transform={`rotate(${rotation})`} stroke="#a76132" stroke-width="2" />
-		{/each}
-		<text y="65" text-anchor="middle" font-size="18">태양</text>
-	</g>
-{/snippet}
-
 <figure class="season-tilt" id="season-tilt">
-	<figcaption><h3>기울기는 그대로, 태양을 향한 쪽은 달라져요</h3></figcaption>
-	<p>반년 차이가 나는 지구의 두 모습을 한 그림에 놓았어요.</p>
-	<svg
-		class="wide-scene"
-		viewBox="0 0 660 300"
-		role="img"
-		aria-label="가운데 태양, 왼쪽 여름의 지구, 오른쪽 겨울의 지구. 두 자전축은 모두 오른쪽 위를 향해 평행해요. 왼쪽 지구는 오른쪽이 밝고, 오른쪽 지구는 왼쪽이 밝아요."
-	>
-		<text x="150" y="28" text-anchor="middle" font-size="18" font-weight="700">우리나라의 여름</text
-		>
-		<text x="150" y="51" text-anchor="middle" font-size="14">6월 무렵</text>
-		<text x="510" y="28" text-anchor="middle" font-size="18" font-weight="700">우리나라의 겨울</text
-		>
-		<text x="510" y="51" text-anchor="middle" font-size="14">12월 무렵</text>
-		<path d="M286 160H222M374 160H438" stroke="#a76132" stroke-width="2" />
-		<path
-			d="M231 154L222 160L231 166M429 154L438 160L429 166"
-			fill="none"
-			stroke="#a76132"
-			stroke-width="2"
-		/>
-		{@render earth(150, 160, true)}
-		{@render sun(330, 160)}
-		{@render earth(510, 160, false)}
-		<text x="150" y="277" text-anchor="middle" font-size="15">북극 쪽이 태양을 향해요</text>
-		<text x="510" y="277" text-anchor="middle" font-size="15">북극 쪽이 태양 반대쪽을 향해요</text>
-	</svg>
-	<div class="small-scenes">
-		{#each [true, false] as summer (summer)}
-			<figure>
-				<figcaption>
-					<strong>우리나라의 {summer ? '여름' : '겨울'}</strong>
-					<span>{summer ? '6월 무렵' : '12월 무렵'}</span>
-				</figcaption>
-				<svg
-					viewBox="0 0 320 225"
-					role="img"
-					aria-label={summer
-						? '여름. 지구의 북극 쪽이 오른쪽 태양을 향해 기울어져요. 지구의 오른쪽 절반이 밝아요.'
-						: '겨울. 자전축은 그대로 오른쪽 위를 향해요. 북극 쪽은 왼쪽 태양의 반대쪽으로 기울어져요. 지구의 왼쪽 절반이 밝아요.'}
-				>
-					<path
-						d={summer
-							? 'M208 110H153M162 104L153 110L162 116'
-							: 'M112 110H167M158 104L167 110L158 116'}
-						fill="none"
-						stroke="#a76132"
-						stroke-width="2"
-					/>
-					{@render earth(summer ? 85 : 235, 110, summer, true)}
-					{@render sun(summer ? 250 : 70, 110)}
-				</svg>
-				<p>{summer ? '북극 쪽이 태양을 향해요.' : '북극 쪽이 태양 반대쪽을 향해요.'}</p>
-			</figure>
+	<figcaption><h3>우리나라가 하루 동안 지나가는 길</h3></figcaption>
+	<p>
+		반년 차이가 나는 두 지구예요. 점은 우리나라의 한 곳(북위 {daylightModel.latitudeDegrees}°)이에요.
+		지구가 한 바퀴 돌면 점도 선을 따라 한 바퀴 돌아요.
+	</p>
+	<div class="season-labels">
+		{#each globes as globe (globe.id)}
+			<div><strong>{globe.label}</strong><span>{globe.summer ? '하지' : '동지'} 무렵</span></div>
 		{/each}
 	</div>
-	<p class="key">두 자전축은 같은 방향을 가리켜요.</p>
-	<p>북극과 적도 사이가 우리나라가 있는 북쪽 절반, 북반구예요.</p>
-	<p class="caption">지구와 태양의 크기, 두 천체 사이의 거리는 설명하기 쉽게 조절했어요.</p>
+	<svg viewBox="0 0 404 163" role="img" aria-labelledby="tilt-title tilt-description">
+		<title id="tilt-title">태양 양쪽에 있는 여름과 겨울의 지구</title>
+		<desc id="tilt-description"
+			>두 자전축이 오른쪽 위로 나란히 기울어져 있어요. 여름 지구는 오른쪽, 겨울 지구는 왼쪽이 햇빛을
+			받아요. {formatNoonOffset(noonOffset)}에
+			{#each globes as globe (globe.id)}{globe.label}의 점은 {daylightPhase(
+					globe.daylightHours,
+					noonOffset
+				) === 'day'
+					? '밝은 쪽'
+					: '어두운 쪽'}에 있어요.
+			{/each}
+		</desc>
+		<g transform="translate(202 84)">
+			<circle data-sun cx="0" cy="0" r="15" fill="#e8bd80" stroke="#a76132" stroke-width="1.5" />
+			{#each [0, 45, 90, 135, 180, 225, 270, 315] as rotation (rotation)}
+				<path
+					d="M0 -19V-24"
+					transform={`rotate(${rotation})`}
+					stroke="#a76132"
+					stroke-width="1.6"
+				/>
+			{/each}
+			<path
+				d="M-29 0h-23l5 -4m-5 4l5 4 M29 0h23l-5 -4m5 4l-5 4"
+				fill="none"
+				stroke="#985726"
+				stroke-width="1.6"
+			/>
+			<text y="46" text-anchor="middle">태양</text>
+		</g>
+		{#each globes as globe (globe.id)}
+			{@const point = latitudePosition(globe.summer, noonOffset)}
+			<g data-earth data-season={globe.id} transform={`translate(${globe.summer ? 85 : 319} 84)`}>
+				<circle r={radius} fill="#183944" stroke="#286875" stroke-width="1.5" />
+				<path
+					data-lit-half={globe.summer ? 'right' : 'left'}
+					d={globe.summer ? 'M0 -56A56 56 0 0 1 0 56Z' : 'M0 -56A56 56 0 0 0 0 56Z'}
+					fill="#a6cac3"
+				/>
+				<line
+					data-axis
+					x1={-axisX}
+					y1={-axisY}
+					x2={axisX}
+					y2={axisY}
+					stroke="#a76132"
+					stroke-width="1.8"
+				/>
+				<text x={axisX + 4} y={axisY + 2}>북극</text>
+				<text x={-axisX - 4} y={-axisY + 8} text-anchor="end">남극</text>
+				<path data-track="day" d={globe.dayPath} fill="none" stroke="#85431d" stroke-width="3" />
+				<path
+					data-track="night"
+					d={globe.nightPath}
+					fill="none"
+					stroke="#d6e9ea"
+					stroke-width="2.5"
+					stroke-dasharray="3 2.5"
+				/>
+				<circle
+					data-location
+					cx={point.x * radius}
+					cy={point.y * radius}
+					r="4.6"
+					fill="#fffaf0"
+					stroke="#162a33"
+					stroke-width="2.3"
+				/>
+			</g>
+		{/each}
+	</svg>
+	<div class="season-labels status">
+		{#each globes as globe (globe.id)}
+			<span data-globe-phase={daylightPhase(globe.daylightHours, noonOffset)}>
+				{globe.label} · {daylightPhase(globe.daylightHours, noonOffset) === 'day' ? '낮' : '밤'}
+			</span>
+		{/each}
+	</div>
+	<p id="tilt-track-guide">
+		실선은 햇빛을 받는 길, 점선은 밤에 지나는 길이에요. 지구 뒤쪽의 길도 비쳐 보이게 그렸어요.
+	</p>
+	<DaylightTimeControls bind:noonOffset describedBy="tilt-track-guide tilt-time-note" />
+	<p class="caption" id="tilt-time-note">
+		비스듬히 보면 길의 일부가 짧아 보여요. 낮이 몇 시간인지는 아래의 <a href="#daylight-comparison"
+			>24시간 막대</a
+		>에서 비교해 보세요.
+	</p>
 	<details class="model-notes">
 		<summary>자전축의 기울기는 어떻게 읽나요?</summary>
 		<p>
-			지구의 자전축은 공전하는 평면에 수직인 방향에서 약 23.4° 기울어져 있어요. 이 그림에서는 위아래
-			방향을 그 기준으로 삼았어요. 지구가 태양 둘레를 도는 1년 동안 자전축은 거의 같은 방향을
-			유지해요. 두 지구는 반년 차이가 나는 위치를 함께 그린 것이에요.
-			<a href="#source-winter-axis">설명의 근거 ↗</a>
+			지구의 자전축은 공전하는 평면에 수직인 방향에서 약 23.4° 기울어져 있어요. 두 지구의 자전축은
+			같은 방향을 가리켜요. 북극 쪽이 태양을 향해 기울면 우리나라의 여름, 반대쪽으로 기울면
+			겨울이에요. 지구와 태양의 크기와 거리는 보기 쉽게 조절했어요. <a href="#source-winter-axis"
+				>설명의 근거 ↗</a
+			>
 		</p>
 	</details>
 </figure>
 
 <style>
 	.season-tilt {
+		--control-accent: var(--teal);
+		--control-on-accent: white;
 		margin: 32px 0;
 		padding: 28px;
 		border-radius: 14px;
@@ -137,23 +162,36 @@
 	}
 	p {
 		font-size: 14px;
-		line-height: 1.9;
+		line-height: 1.85;
+	}
+	.season-labels {
+		display: grid;
+		grid-template-columns: 42% 42%;
+		justify-content: space-between;
+		text-align: center;
+		margin-top: 24px;
+	}
+	.season-labels strong {
+		display: block;
+		font-size: 18px;
+	}
+	.season-labels div span {
+		font-size: 13px;
+		color: var(--muted);
 	}
 	svg {
 		display: block;
 		width: 100%;
 		fill: var(--ink);
 	}
-	.wide-scene {
-		margin: 28px 0 8px;
+	svg text {
+		font-size: 12px;
 	}
-	.small-scenes {
-		display: none;
-	}
-	.key {
+	.status {
+		margin: 0;
+		font-size: 14px;
 		font-weight: 700;
-		margin-bottom: 0;
-		color: var(--teal);
+		color: var(--ink);
 	}
 	.caption,
 	details {
@@ -161,7 +199,7 @@
 		font-size: 13px;
 	}
 	details {
-		margin-top: 12px;
+		margin: 12px 0 0;
 		border: 0;
 		padding: 0;
 	}
@@ -177,35 +215,8 @@
 		.season-tilt {
 			padding: 20px 16px;
 		}
-		.wide-scene {
-			display: none;
-		}
-		.small-scenes {
-			display: grid;
-			gap: 30px;
-			margin: 26px 0;
-		}
-		.small-scenes figure {
-			margin: 0;
-		}
-		.small-scenes figcaption {
-			display: flex;
-			justify-content: space-between;
-			align-items: baseline;
-			gap: 10px;
-			font-size: 16px;
-		}
-		.small-scenes figcaption span {
-			font-size: 13px;
-			color: var(--muted);
-		}
-		.small-scenes svg {
-			max-width: 380px;
-			margin: auto;
-		}
-		.small-scenes p {
-			margin: 0;
-			text-align: center;
+		svg text {
+			font-size: 18px;
 		}
 	}
 </style>

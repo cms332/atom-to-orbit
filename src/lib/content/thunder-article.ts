@@ -15,7 +15,7 @@ export const thunderArticle: Article = {
 		'비 오는 날, 방 안이 잠깐 환해졌어요. 밖에서 번개가 친 거예요. 그런데 하늘은 잠시 조용해요. 조금 뒤에야 “우르릉!” 소리가 들려요.'
 	],
 	takeaway: '번개와 천둥 사이의 짧은 기다림. 그동안 하늘에서는 무슨 일이 일어나고 있을까요?',
-	sourceIds: [...thunderSources.map((s) => s.id), lightSpeed.sourceId],
+	sourceIds: [...thunderSources.map((s) => s.id), lightSpeed.sourceId, 'float-earth'],
 	sourceNote: '그림 속 기다림은 빛과 소리의 빠르기로 계산한 시간이에요.',
 	sections: [
 		{
@@ -30,16 +30,18 @@ export const thunderArticle: Article = {
 			title: '빛이 먼저, 소리가 나중에',
 			text: '빛과 소리는 거의 같은 때에 생겨요. 둘 다 이동하는 데 시간이 걸리는데, 빛이 훨씬 빨라요.',
 			paragraphs: [
-				'1km 떨어진 곳에서 번개가 쳤다고 해 볼까요? 빛은 눈 깜짝할 사이에 도착해요. 소리는 같은 거리를 오는 데 약 3초가 걸려요.'
+				'1km 떨어진 곳에서 번개가 쳤다고 해 볼까요? 빛은 눈 깜짝할 사이에 도착해요. 소리는 같은 거리를 오는 데 약 3초가 걸려요.',
+				'번개를 본 뒤 하늘이 조용한 동안에도, 소리는 이미 우리 쪽으로 오고 있어요.'
 			],
-			keyPoint: '번개를 본 뒤 하늘이 조용한 동안에도, 소리는 이미 우리 쪽으로 오고 있어요.',
+			keyPoint: '천둥 소리는 번개가 칠 때 생겨요. 우리 귀에 도착하는 데 시간이 걸려요.',
+			visual: 'thunder-speeds',
 			details: {
 				title: '빛도 시간이 걸릴까요?',
 				paragraphs: [
 					'빛이 1km를 오는 데는 약 0.0000033초가 걸려요. 너무 짧아서 우리는 거의 바로 본 것처럼 느껴요.'
 				]
 			},
-			sourceIds: ['thunder-signals', lightSpeed.sourceId]
+			sourceIds: ['thunder-signals', 'thunder-speed', lightSpeed.sourceId, 'float-earth']
 		},
 		{
 			title: '직접 기다려 볼까요?',
@@ -52,14 +54,15 @@ export const thunderArticle: Article = {
 		},
 		{
 			title: '멀수록 더 오래 기다려요',
-			text: '이 그림에서 소리는 1초마다 같은 거리만큼 나아가요. 3km를 가려면 1km를 갈 때보다 세 배 긴 길을 지나야 해요.',
+			text: '이 그림에서 소리는 1초마다 같은 거리만큼 나아가요. 그래서 번개가 친 곳이 1km에서 3km로 세 배 멀어지면, 천둥을 기다리는 시간도 세 배가 돼요.',
 			paragraphs: [
-				'그래서 1km에서는 약 3초, 3km에서는 약 9초를 기다려요. 번개를 보고 나서 천둥이 들리기까지의 시간은 번개가 얼마나 멀리서 쳤는지 짐작하는 단서가 돼요.'
+				'번개를 보고 나서 천둥이 들리기까지의 시간은 번개가 얼마나 멀리서 쳤는지 짐작하는 단서가 돼요.'
 			],
+			visual: 'thunder-waits',
 			details: {
 				title: '천둥은 왜 ‘우르르’ 길게 들릴까요?',
 				paragraphs: [
-					'번개는 길고 구불구불한 길을 만들기도 해요. 그 길의 여러 곳에서 소리가 생겨요. 가까운 곳에서 생긴 소리가 먼저 오고, 먼 곳에서 생긴 소리는 나중에 와요. 그래서 한 번의 번개도 길게 들릴 수 있어요.'
+					'번개는 길고 구불구불한 길을 만들기도 해요. 그 길의 여러 곳에서 소리가 생겨요. 우리와 가까운 부분에서 난 소리는 먼저 도착하고, 더 먼 부분에서 난 소리는 나중에 도착해요. 그래서 한 번의 번개도 길게 들릴 수 있어요.'
 				]
 			},
 			sourceIds: ['thunder-rumble']

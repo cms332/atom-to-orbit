@@ -5,6 +5,9 @@
 	import Analytics from '$lib/components/Analytics.svelte';
 	import { page } from '$app/state';
 	const articleShareImages: Record<string, string> = {
+		'how-fast-to-throw-a-ball-around-earth': 'og-ball-orbit.png',
+		'why-you-land-in-the-same-spot-on-a-train': 'og-train-jump.png',
+		'how-submarines-dive-and-surface': 'og-submarine.png',
 		'how-high-can-you-jump-on-the-moon': 'og-gravity-jump.png',
 		'will-melting-ice-overflow': 'og-melting-ice.png',
 		'why-thunder-comes-after-lightning': 'og-thunder.png',

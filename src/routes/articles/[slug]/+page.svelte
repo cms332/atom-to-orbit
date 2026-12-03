@@ -1,9 +1,14 @@
 <script lang="ts">
+	import BallOrbitLab from '$lib/components/BallOrbitLab.svelte';
+	import TrainJumpLab from '$lib/components/TrainJumpLab.svelte';
+	import SubmarineLab from '$lib/components/SubmarineLab.svelte';
 	import GravityJump from '$lib/components/GravityJump.svelte';
 	import IceMeltCup from '$lib/components/IceMeltCup.svelte';
 	import IceVolumeBar from '$lib/components/IceVolumeBar.svelte';
 	import { IceExperiment } from '$lib/components/ice-experiment.svelte';
 	import ThunderTravel from '$lib/components/ThunderTravel.svelte';
+	import ThunderSpeeds from '$lib/components/ThunderSpeeds.svelte';
+	import ThunderWaits from '$lib/components/ThunderWaits.svelte';
 	import SeasonTilt from '$lib/components/SeasonTilt.svelte';
 	import DaylightComparison from '$lib/components/DaylightComparison.svelte';
 	import FallingRooms from '$lib/components/FallingRooms.svelte';
@@ -33,6 +38,7 @@
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 	let article = $derived(data.article);
+	let noonOffset = $state(0);
 	const iceExperiment = $derived(
 		article.diagram === 'melting-ice' ? new IceExperiment() : undefined
 	);
@@ -130,6 +136,8 @@
 					<p>{section.text}</p>
 					{#each section.paragraphs ?? [] as paragraph (paragraph)}<p>{paragraph}</p>{/each}
 					{#if section.keyPoint}<p class="key-point">{section.keyPoint}</p>{/if}
+					{#if section.visual === 'thunder-speeds'}<ThunderSpeeds />{/if}
+					{#if section.visual === 'thunder-waits'}<ThunderWaits />{/if}
 					{#if section.aside}<aside>
 							<h3>{section.aside.title}</h3>
 							{#each section.aside.paragraphs as paragraph (paragraph)}<p>{paragraph}</p>{/each}
@@ -137,7 +145,7 @@
 					{#if section.details}<ArticleDisclosure label={section.details.title}>
 							{#each section.details.paragraphs as paragraph (paragraph)}<p>{paragraph}</p>{/each}
 						</ArticleDisclosure>{/if}
-					{#if (section.sourceIds?.length ?? 0) > 0 && ['starlight', 'sky-colors', 'floating', 'winter-days', 'thunder', 'melting-ice', 'gravity-jump'].includes(article.diagram)}<div
+					{#if (section.sourceIds?.length ?? 0) > 0 && ['starlight', 'sky-colors', 'floating', 'winter-days', 'thunder', 'melting-ice', 'gravity-jump', 'submarine', 'train-jump', 'ball-orbit'].includes(article.diagram)}<div
 							class="section-references"
 							role="group"
 							aria-label="이 내용의 근거"
@@ -150,6 +158,20 @@
 						</div>{/if}
 					{#if section.visual === 'thunder-travel'}<ThunderTravel />{/if}
 					{#if section.visual === 'gravity-jump'}<GravityJump />{/if}
+					{#if section.visual === 'submarine-cutaway'}
+						<figure class="submarine-cutaway">
+							<img
+								src="/submarine-cutaway.svg"
+								alt="잠수함 단면. 물이 드나드는 양쪽 탱크 사이에는 벽으로 나눈 마른 방이 있어요."
+								width="440"
+								height="180"
+							/>
+							<figcaption>사람이 타는 잠수함의 안쪽을 보기 쉽게 그렸어요.</figcaption>
+						</figure>
+					{/if}
+					{#if section.visual === 'submarine-lab'}<SubmarineLab />{/if}
+					{#if section.visual === 'train-jump'}<TrainJumpLab />{/if}
+					{#if section.visual === 'ball-orbit'}<BallOrbitLab />{/if}
 					{#if article.diagram === 'gravity-jump' && section.sourceIds?.includes('jump-apollo')}<a
 							class="text-link"
 							href={sourceById('jump-apollo').url}>NASA 영상에서 존 영의 점프 보기 ↗</a
@@ -157,8 +179,8 @@
 					{#if section.visual === 'ice-volume' && iceExperiment}<IceVolumeBar
 							experiment={iceExperiment}
 						/>{/if}
-					{#if section.visual === 'season-tilt'}<SeasonTilt />{/if}
-					{#if section.visual === 'daylight-comparison'}<DaylightComparison />{/if}
+					{#if section.visual === 'season-tilt'}<SeasonTilt bind:noonOffset />{/if}
+					{#if section.visual === 'daylight-comparison'}<DaylightComparison bind:noonOffset />{/if}
 					{#if section.visual === 'falling-rooms'}<FallingRooms />{/if}
 					{#if section.visual === 'station-orbit'}<StationOrbit />{/if}
 					{#if section.visual === 'moon-rotation'}<MoonRotationExplorer />{/if}
@@ -246,7 +268,33 @@
 			{/if}
 			<aside class="explorer-invitation">
 				<h2>직접 탐험해 보세요.</h2>
-				{#if article.diagram === 'gravity-jump'}
+				{#if article.diagram === 'ball-orbit'}
+					<p>지구 둘레를 도는 우주정거장 안에서 공을 살며시 놓으면 어떻게 될까요?</p>
+					<a class="primary" href="/articles/why-astronauts-float/"
+						>우주정거장에서 공을 놓아 보기 ↗</a
+					>
+					<p>
+						<a href="/orbit/">궤도 탐험기</a>에서는 태양과 행성들이 함께 움직이는 모습도 볼 수
+						있어요.
+					</p>
+				{:else if article.diagram === 'train-jump'}
+					<p>
+						기차와 함께 움직일 때처럼, 우리는 지구와도 함께 움직여요. 그런데 왜 지구가 움직이는 건
+						느끼기 어려울까요?
+					</p>
+					<a class="primary" href="/articles/why-earth-feels-still/">움직이는 지구 이야기 읽기 ↗</a>
+					<p>
+						기차의 빠르기 대신 중력이 달라지면 어떨까요? <a
+							href="/articles/how-high-can-you-jump-on-the-moon/"
+							>달에서 같은 빠르기로 뛰어 보세요.</a
+						>
+					</p>
+				{:else if article.diagram === 'submarine'}
+					<p>
+						물은 잠수함도, 컵에 띄운 얼음도 떠받쳐요. 그 얼음이 다 녹으면 물높이는 어떻게 될까요?
+					</p>
+					<a class="primary" href="/articles/will-melting-ice-overflow/">컵 속 얼음 녹여 보기 ↗</a>
+				{:else if article.diagram === 'gravity-jump'}
 					<p>
 						달에선 폴짝 뛰어도 다시 바닥에 닿아요. 우주정거장 안에서는 왜 두 발이 바닥에서 둥둥
 						뜰까요?
@@ -369,6 +417,19 @@
 {/key}
 
 <style>
+	.submarine-cutaway {
+		margin: 24px 0;
+	}
+	.submarine-cutaway img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
+	.submarine-cutaway figcaption {
+		margin-top: 8px;
+		color: var(--muted);
+		font-size: 13px;
+	}
 	.section-references {
 		display: flex;
 		gap: 4px;
