@@ -4,7 +4,7 @@
 	import CoasterRail from './CoasterRail.svelte';
 	import PlaybackIcon from './PlaybackIcon.svelte';
 
-	const stages = ['달려보기', '언덕 바꾸기', '에너지 보기', '마찰 비교', '마지막 도전'] as const;
+	const stages = ['달려보기', '언덕 바꾸기', '에너지 보기', '마찰 비교', '출발 높이'] as const;
 	let { prompt }: { prompt: string } = $props();
 	let stageButtons = $state<HTMLDivElement>();
 	type Stage = (typeof stages)[number];
@@ -13,7 +13,8 @@
 			'오른쪽 손잡이를 깃발보다 높이 올려 보세요. 높이를 바꾸면 처음부터 다시 출발해요.',
 		'에너지 보기': '차를 다시 놓아 보세요. 두 부분이 바뀔 때 막대의 끝도 움직일까요?',
 		'마찰 비교': '출발은 4m, 언덕은 3m로 맞췄어요. 마찰만 바꿔 두 번 달려 보세요.',
-		'마지막 도전': '마찰을 켠 채로 3m 언덕을 넘어 보세요. 이번에는 출발점을 옮길 수 있어요.'
+		'출발 높이':
+			'출발 높이를 바꿔 보세요. 마찰이 있을 때 차가 어디까지 올라가는지 비교할 수 있어요.'
 	};
 	let ready = $state(false);
 	let stage = $state<Stage>(stages[0]);
@@ -30,7 +31,7 @@
 	const point = $derived(run.at(elapsed));
 	const ended = $derived(elapsed >= run.duration);
 	const showEnergy = $derived(stage !== '달려보기' && stage !== '언덕 바꾸기');
-	const challenge = $derived(stage === '마지막 도전');
+	const adjustingStart = $derived(stage === '출발 높이');
 	const comparison = $derived(stage === '마찰 비교');
 	const previous = $derived(comparison ? records[track.friction ? 'smooth' : 'rough'] : undefined);
 	const sections = $derived([
@@ -48,8 +49,8 @@
 			if (run.limit)
 				return '꼭대기를 넘어갈 속력이 남지 않았어요. 차는 꼭대기에 한없이 가까워져요. 마지막 그림은 그 한계예요.';
 			if (run.passed) {
-				if (challenge)
-					return '언덕을 넘었어요! 처음의 위치 에너지가 충분해서 열로 일부가 바뀌어도 달릴 수 있어요. 출발점을 조금 낮춰 볼까요?';
+				if (adjustingStart)
+					return '언덕을 넘었어요. 에너지 일부가 열로 바뀌고도 꼭대기에서 달릴 만큼 남았어요.';
 				if (comparison)
 					return '마찰 없이 3m 언덕을 넘었어요. ‘마찰 있음’을 고르고 같은 곳에서 다시 놓아 보세요.';
 				if (stage === '달려보기')
@@ -57,8 +58,8 @@
 				return '꼭대기에서도 달릴 만큼 빠르기가 남아 있었어요. 언덕을 넘어가는 순간을 보려고 그림을 멈췄어요.';
 			}
 			const reached = '여기까지 올라왔어요. ' + point.y.toFixed(2) + 'm에서 잠깐 멈춘 순간이에요. ';
-			if (challenge) return reached + '출발점을 조금 더 높여 보세요.';
-			if (comparison) return reached + '열로 바뀐 만큼 올라가는 데 쓸 수 있는 에너지가 줄었어요.';
+			if (adjustingStart || comparison)
+				return reached + '열로 바뀐 만큼 올라가는 데 쓸 수 있는 에너지가 줄었어요.';
 			return reached + '출발 깃발과 높이가 같지요?';
 		}
 		if (playing) return '차가 움직이는 동안 높이와 빠르기를 비교해 보세요.';
@@ -125,7 +126,7 @@
 			(stage === '에너지 보기' || stage === '언덕 바꾸기');
 		stage = next;
 		records = {};
-		configure(reuseHill ? track : { ...firstTrack, friction: next === '마지막 도전' });
+		configure(reuseHill ? track : { ...firstTrack, friction: next === '출발 높이' });
 	}
 
 	function adjustHill(value: number) {
@@ -209,25 +210,25 @@
 			</div>
 		{/if}
 
-		{#if stage === '언덕 바꾸기' || challenge}
+		{#if stage === '언덕 바꾸기' || adjustingStart}
 			<div class="adjust">
-				<label for="coaster-height">{challenge ? '출발 높이' : '다음 언덕 높이'}</label>
+				<label for="coaster-height">{adjustingStart ? '출발 높이' : '다음 언덕 높이'}</label>
 				<input
 					id="coaster-height"
 					type="range"
-					min={challenge ? 2 : 1}
-					max={challenge ? 6 : 5.5}
+					min={adjustingStart ? 2 : 1}
+					max={adjustingStart ? 6 : 5.5}
 					step="0.1"
-					value={challenge ? track.start : track.hill}
-					aria-valuetext={(challenge ? track.start : track.hill) + 'm'}
+					value={adjustingStart ? track.start : track.hill}
+					aria-valuetext={(adjustingStart ? track.start : track.hill) + 'm'}
 					oninput={(e) =>
-						challenge
+						adjustingStart
 							? configure({ ...track, start: e.currentTarget.valueAsNumber })
 							: adjustHill(e.currentTarget.valueAsNumber)}
 				/>
-				<b>{(challenge ? track.start : track.hill).toFixed(1)}m</b>
+				<b>{(adjustingStart ? track.start : track.hill).toFixed(1)}m</b>
 			</div>
-			{#if !challenge}
+			{#if !adjustingStart}
 				<div class="choices" role="group" aria-label="언덕 높이 선택">
 					{#each [3, 4, 4.5] as height (height)}
 						<button aria-pressed={track.hill === height} onclick={() => adjustHill(height)}
@@ -282,7 +283,7 @@
 			</div>
 		{/if}
 		<div class="feedback" role="status">{feedback}</div>
-		{#if ended && !challenge}
+		{#if ended && stage !== stages.at(-1)}
 			{@const next = stages[stages.indexOf(stage) + 1]}
 			<button
 				class="next-stage"

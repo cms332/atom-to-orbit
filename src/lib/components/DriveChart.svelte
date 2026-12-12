@@ -20,7 +20,6 @@
 		edit,
 		choose,
 		selected = -1,
-		compare = false,
 		compact = false
 	}: {
 		commands: Command[];
@@ -30,7 +29,6 @@
 		edit?: (index: number, value: number) => void;
 		choose?: (index: number) => void;
 		selected?: number;
-		compare?: boolean;
 		compact?: boolean;
 	} = $props();
 	const labels = ['0~4초', '4~8초', '8~12초'];
@@ -47,13 +45,13 @@
 <div class="chart" class:compact class:speed={!!plan}>
 	<div class="heading">
 		<strong>{title}</strong>
-		<span>{plan ? (edit ? '앞으로의 속력 계획' : '예시 속력') : '지금까지 간 거리'}</span>
+		<span>{plan ? (edit ? '4초씩 세 구간' : '예시 속력') : '지금까지 간 거리'}</span>
 	</div>
 	<div class="plot">
 		{#each windows as name, i (name)}
 			<div
 				class="band"
-				class:focus={selected === i || (compare && i !== 1)}
+				class:focus={selected === i}
 				style:left={t(i * interval)}
 				style:--band={bands[i]}
 			></div>
@@ -142,19 +140,13 @@
 			{#each labels as label, i (label)}
 				<button
 					class="region"
-					aria-label={label +
-						' 구간 선택' +
-						(compare && i !== 1 ? (i === 0 ? ' +8m' : ' +16m') : '')}
+					aria-label={label + ' 구간 보기'}
 					aria-pressed={selected === i}
 					onclick={() => choose?.(i)}
 					style:left={t(i * interval)}
 					style:--band={bands[i]}
 				>
-					{#if compare && i !== 1}
-						<span class="bracket">{i === 0 ? '+8m' : '+16m'}</span>
-					{:else}
-						<span>{label}</span>
-					{/if}
+					<span>{label}</span>
 				</button>
 			{/each}
 		{/if}
@@ -367,24 +359,6 @@
 		padding: 1px 6px;
 		background: #102e36;
 		white-space: nowrap;
-	}
-	.region .bracket {
-		border-bottom: 1px solid currentColor;
-		width: 80%;
-	}
-	.bracket:before,
-	.bracket:after {
-		content: '';
-		position: absolute;
-		bottom: -1px;
-		border-left: 1px solid;
-		height: 5px;
-	}
-	.bracket:before {
-		left: 0;
-	}
-	.bracket:after {
-		right: 0;
 	}
 	.region:focus-visible,
 	.stepper button:focus-visible {

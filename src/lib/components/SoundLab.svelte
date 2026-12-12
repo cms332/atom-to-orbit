@@ -4,9 +4,8 @@
 	import SoundTrace from './SoundTrace.svelte';
 	import PlaybackIcon from './PlaybackIcon.svelte';
 	import {
-		amplitudeChange,
 		baseTone,
-		challengeResult,
+		compareTones,
 		high,
 		loud,
 		low,
@@ -19,13 +18,7 @@
 	import { createTonePlayer, defaultOutput } from '$lib/utils/tone-player';
 
 	let { prompt }: { prompt: string } = $props();
-	const stages = [
-		'소리 만들기',
-		'크기 바꾸기',
-		'높낮이 바꾸기',
-		'바뀐 설정 찾기',
-		'마지막 도전'
-	] as const;
+	const stages = ['소리 만들기', '크기 바꾸기', '높낮이 바꾸기', '자유 실험'] as const;
 	type Stage = (typeof stages)[number];
 	type Playback = 'idle' | 'reference' | 'current' | 'air';
 	const player = createTonePlayer();
@@ -41,14 +34,17 @@
 	];
 
 	let stage = $state<Stage>('소리 만들기');
-	let task = $state(1);
-	let answer = $state<'amplitude' | 'period'>();
-	let current = $state.raw<Tone>(baseTone);
+	const tones = $state<Record<Stage, Tone>>({
+		'소리 만들기': baseTone,
+		'크기 바꾸기': loud,
+		'높낮이 바꾸기': high,
+		'자유 실험': baseTone
+	});
+	const current = $derived(tones[stage]);
 	let ready = $state(false);
 	let muted = $state(false);
 	let volume = $state(defaultOutput);
 	let numbers = $state(false);
-	let hidden = $state(false);
 	let playback = $state<Playback>('idle');
 	let notice = $state('');
 	let time = $state(0);
@@ -59,54 +55,23 @@
 	const air = $derived(stage === '소리 만들기');
 	const size = $derived(stage === '크기 바꾸기');
 	const pitch = $derived(stage === '높낮이 바꾸기');
-	const quiz = $derived(stage === '바뀐 설정 찾기');
-	const challenge = $derived(stage === '마지막 도전');
-	const reference = $derived(size || (quiz && task === 1) ? quiet : pitch || quiz ? low : baseTone);
-	const solved = $derived(quiz && answer === (task === 1 ? 'amplitude' : 'period'));
-	const result = $derived(challengeResult(task, current));
-	const highlight = $derived(
-		size
-			? 'amplitude'
-			: pitch
-				? 'period'
-				: solved || (challenge && result.success)
-					? task === 1
-						? 'amplitude'
-						: 'period'
-					: undefined
-	);
+	const reference = $derived(size ? quiet : pitch ? low : baseTone);
+	const highlight = $derived(size ? 'amplitude' : pitch ? 'period' : undefined);
 	const instruction = $derived(
 		air
 			? prompt
 			: size
-				? '같은 음을 작게, 크게 들어 보세요. 산꼭대기의 자리가 어떻게 달라지나요?'
+				? '같은 음을 작게, 크게 들어 보며 산의 높이를 비교해 보세요.'
 				: pitch
-					? '진폭은 같게 두었어요. 낮은 음과 높은 음 중 어느 쪽의 산이 더 촘촘할까요?'
-					: quiz
-						? '어느 조절기를 바꿨을까요? 두 소리를 차례로 듣거나 기록선만 보고 찾아보세요.'
-						: task === 1
-							? '높낮이는 그대로 두고 기준 소리보다 더 작은 소리를 만들어 보세요.'
-							: '진폭은 그대로 두고 기준 소리보다 높은 음을 만들어 보세요.'
+					? '낮은 음과 높은 음을 번갈아 들어 보며 산과 산 사이의 간격을 살펴보세요.'
+					: '두 조절기를 자유롭게 움직여 보세요. 바꾼 소리를 기준 소리와 비교할 수 있어요.'
 	);
 	const feedback = $derived.by(() => {
 		if (air)
 			return observing
 				? '주황색 점은 제자리 근처를 오가요. 점들이 모였다 벌어지는 무늬는 오른쪽으로 가요.'
 				: '';
-		if (size) return amplitudeChange(current.amplitude);
-		if (pitch)
-			return current.hz === reference.hz
-				? '두 기록선이 같아요. 더 높은 음도 골라 보세요.'
-				: '산의 높이는 같은데, 높은 음에서 더 촘촘하게 반복돼요.';
-		if (challenge) return result.message;
-		if (!answer) return '';
-		if (!solved)
-			return task === 1
-				? '산과 산 사이의 간격은 같아요. 가운데선에서 얼마나 멀리 벌어졌나요?'
-				: '산의 높이는 같아요. 같은 시간 안에서 몇 번 반복되나요?';
-		return task === 1
-			? '맞아요! 반복 간격은 같고, 가운데선에서 꼭대기까지의 높이인 진폭이 커졌어요.'
-			: '맞아요! 진폭은 같고, 같은 시간에 두 번에서 여덟 번으로 더 많이 반복돼요. 진동수가 커졌어요.';
+		return compareTones(reference, current);
 	});
 
 	function stop(immediate = false) {
@@ -122,19 +87,15 @@
 		observing = false;
 	}
 
-	function select(next: Stage, which = 1) {
+	function select(next: Stage) {
+		if (stage === next) return;
 		resetObservation();
 		stage = next;
-		task = which;
-		answer = undefined;
-		hidden = false;
-		numbers = false;
-		current = size || (quiz && task === 1) ? loud : pitch || quiz ? high : baseTone;
 	}
 
 	function adjust(tone: Tone) {
 		resetObservation();
-		current = tone;
+		tones[stage] = tone;
 	}
 
 	function listen(which: 'reference' | 'current') {
@@ -196,12 +157,10 @@
 	function setMute(value: boolean) {
 		if (playback !== 'air') stop();
 		muted = value;
-		hidden = false;
 	}
 
 	function setVolume(value: number) {
 		volume = value;
-		if (!volume) hidden = false;
 		if (!volume && playback !== 'air') stop();
 		else player.volume(volume);
 	}
@@ -309,23 +268,11 @@
 	{:else}
 		<div class="stages" role="group" aria-label="실험 장면">
 			{#each stages as label (label)}
-				{@const words = label.split(' ')}
-				<button aria-pressed={stage === label} aria-label={label} onclick={() => select(label)}>
-					{#if words.length === 3}<span class="long">{words[0] + ' '}</span>{/if}{words.at(-2)}<span
-						class="last">{' ' + words.at(-1)}</span
-					>
-				</button>
+				<button aria-pressed={stage === label} onclick={() => select(label)}
+					><span>{label}</span></button
+				>
 			{/each}
 		</div>
-		{#if quiz || challenge}
-			<div role="group" class="choice tasks" aria-label={quiz ? '문제 고르기' : '도전 고르기'}>
-				{#each [1, 2] as i (i)}
-					<button aria-pressed={task === i} onclick={() => select(stage, i)}
-						>{quiz ? '문제' : '도전'} {i}</button
-					>
-				{/each}
-			</div>
-		{/if}
 		<p class="instruction">{instruction}</p>
 		{#if air || observing}
 			<div class="air" bind:this={airPanel}><SoundAir tone={current} seconds={time} /></div>
@@ -342,11 +289,9 @@
 				{@render timeline()}
 			{/if}
 		{:else}
-			{#if !hidden}
-				{@render graphPair(reference, current)}
-			{/if}
+			{@render graphPair(reference, current)}
 			{#if observing}{@render timeline()}{/if}
-			{#if size || challenge}
+			{#if !pitch}
 				<div class="control">
 					<label class="range">
 						<span>크게·작게</span>
@@ -385,7 +330,7 @@
 					{/if}
 				</div>
 			{/if}
-			{#if pitch || challenge}
+			{#if !size}
 				<div class="control">
 					<label class="range"
 						><span>낮은 음·높은 음</span>
@@ -416,30 +361,12 @@
 			{/if}
 			<div class="buttons">
 				{@render soundButton('reference', '기준 소리 듣기')}
-				{@render soundButton('current', quiz ? '바꾼 소리 듣기' : '현재 소리 듣기')}
+				{@render soundButton('current', '현재 소리 듣기')}
 			</div>
-			{#if quiz}
-				<div class="choice answers" role="group" aria-label="바꾼 조절기 선택">
-					<button
-						onclick={() => {
-							answer = 'amplitude';
-							hidden = false;
-						}}
-						aria-pressed={answer === 'amplitude'}>크게·작게</button
-					>
-					<button
-						onclick={() => {
-							answer = 'period';
-							hidden = false;
-						}}
-						aria-pressed={answer === 'period'}>낮은 음·높은 음</button
-					>
-				</div>
-			{/if}
 		{/if}
 		<div class="feedback" role="status">
 			{#if notice}<p>{notice}</p>{/if}
-			{#if feedback}<p class:success={solved || (challenge && result.success)}>{feedback}</p>{/if}
+			{#if feedback}<p>{feedback}</p>{/if}
 			{#if volume === 0 && !muted}<p>
 					들을 음량이 0이에요. 아래 음량 설정에서 키울 수 있어요.
 				</p>{/if}
@@ -448,7 +375,7 @@
 		{#if pitch}<p class="note">
 				1초에 진동하는 횟수가 ‘진동수’예요. 기기에 따라 크기는 조금 다르게 들릴 수 있어요.
 			</p>{/if}
-		{#if !air && !quiz}
+		{#if !air}
 			<div class="extras">
 				<label><input type="checkbox" bind:checked={numbers} />숫자로 보기</label>
 				{#if current.amplitude}{@render airButton()}{/if}
@@ -465,9 +392,6 @@
 					onchange={(e) => setMute(e.currentTarget.checked)}
 				/>소리 없이 그림으로 보기</label
 			>
-			{#if quiz && !muted && volume > 0}<label
-					><input type="checkbox" bind:checked={hidden} />기록선 잠시 숨기기</label
-				>{/if}
 			<a href="#question-1">설명 읽기 ↓</a>
 		</div>
 	{/if}
@@ -563,11 +487,12 @@
 	}
 	.stages {
 		display: grid;
-		grid-template-columns: repeat(5, 1fr);
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 		margin: -6px 0 20px;
 	}
 	.stages button {
 		padding: 6px 0;
+		text-wrap: balance;
 		border: none;
 		border-radius: 0;
 		border-bottom: 1px solid #45676b;
@@ -653,10 +578,6 @@
 		background: #bde5df;
 		border-color: #bde5df;
 	}
-	.tasks {
-		margin-bottom: 12px;
-		max-width: 290px;
-	}
 	.buttons {
 		margin: 14px 0 10px;
 		flex-wrap: wrap;
@@ -682,10 +603,6 @@
 		justify-content: space-between;
 		flex-wrap: wrap;
 		gap: 0 12px;
-	}
-	.feedback .success {
-		color: #ffce98;
-		font-weight: 700;
 	}
 	.model-notes {
 		border: 0;
@@ -745,10 +662,6 @@
 		}
 	}
 	@media (max-width: 555px) {
-		.stages .long {
-			display: none;
-		}
-		.stages .last,
 		.choice button span {
 			display: block;
 		}
@@ -764,6 +677,12 @@
 		.extras button {
 			padding: 6px;
 			font-size: 13px;
+		}
+	}
+	@media (max-width: 380px) {
+		.stages button span {
+			display: inline-block;
+			max-width: 3.2em;
 		}
 	}
 	@media (max-width: 370px) {

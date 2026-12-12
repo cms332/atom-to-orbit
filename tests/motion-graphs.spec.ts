@@ -98,7 +98,7 @@ test('the car can stop while time and the horizontal trail keep going, separatel
 	await page.clock.fastForward(1000);
 	await click('관찰 일시정지');
 	await read(4.8, 6.5, 4);
-	await click('기록에서 찾기');
+	await click('예시 기록 보기');
 	await click('완성 기록 보기');
 	await read(12, 24, 4);
 	await click('내가 운전하기');
@@ -120,7 +120,7 @@ test('the example uses the new speed on each boundary and selecting a whole inte
 }) => {
 	await enter(page);
 	const { root, click, status, read, trace, review } = lab(page);
-	await click('기록에서 찾기');
+	await click('예시 기록 보기');
 	await click('완성 기록 보기');
 	await expect(root.locator('.track-dot')).toHaveCount(9);
 	for (const [time, metres, speed] of [
@@ -137,24 +137,23 @@ test('the example uses the new speed on each boundary and selecting a whole inte
 		await expect(trace).toHaveCount(3);
 		await expect(trace.last()).toHaveAttribute('x2', '12');
 	}
-	await click('0~4초 구간 선택');
-	await expect(status).toContainText('늘어요');
+	await click('0~4초 구간 보기');
+	await read(2, 4, 2);
+	await expect(status).toContainText('처음 4초에 8m');
 	await root
 		.locator('.region')
 		.nth(1)
 		.click({ position: { x: 12, y: 22 } });
 	await read(6, 8, 0);
-	await expect(status).toContainText('8m → 8m');
-	await click('빠른 구간 찾기');
-	await expect(root.locator('.bracket')).toHaveText(['+8m', '+16m']);
-	await click('8~12초 구간 선택 +16m');
-	await expect(status).toContainText('기울기');
+	await expect(status).toContainText('8m에서 멈춰 있어요');
+	await click('8~12초 구간 보기');
+	await read(10, 16, 4);
+	await expect(status).toContainText('마지막 4초에 16m');
 	await accessible(page);
-	await click('2초 보기');
-	await read(2, 4, 2);
-	await click('6초 보기');
-	await read(6, 8, 0);
+	await review.fill('6');
+	await expect(root.locator('.region').nth(1)).toHaveAttribute('aria-pressed', 'true');
 	await expect(status).toContainText('멈춰 있어요');
+	await expect(root).not.toContainText(/맞아요|구간 찾기|정답/);
 });
 
 test('plan controls drag, step and reset live records without drawing future distance', async ({
@@ -201,55 +200,44 @@ test('plan controls drag, step and reset live records without drawing future dis
 	await expect(root.locator('.cursor')).toHaveCount(2);
 	await page.clock.fastForward(6550);
 	await read(12, 24, 4);
-	await expect(status).toContainText('해냈어요');
+	await expect(status).toContainText('8m, 0m, 16m');
 	await expect(root.locator('.speed-line').last()).toHaveAttribute('y2', '0');
 });
 
-test('the mission accepts all five solutions only at 12s and does not brake at the sign', async ({
+test('any plan produces an ungraded record, even when passing or ending at 24m', async ({
 	page
 }) => {
 	await enter(page);
 	const { root, click, setPlan, read, status, trace } = lab(page);
-	await click('목표에 맞추기');
+	await expect(root.locator('.stages button')).toHaveText([
+		'내가 운전하기',
+		'예시 기록 보기',
+		'그래프로 운전하기'
+	]);
+	await click('그래프로 운전하기');
 	await freeze(page);
-	await click('내 계획대로 출발');
-	await page.clock.fastForward(13000);
-	await read(12, 16, 2);
-	await expect(status).toContainText('8m 남');
-	await setPlan([4, 0, 4]);
-	await click('내 계획대로 출발');
-	await page.clock.fastForward(10000);
-	await read(10, 24, 4);
-	await expect(status).not.toContainText('해냈어요');
-	await page.clock.fastForward(2100);
-	await read(12, 32, 4);
-	await expect(status).toContainText('8m 더');
-	await setPlan([2, 2, 2]);
-	await click('내 계획대로 출발');
-	await page.clock.fastForward(13000);
-	await read(12, 24, 2);
-	await expect(status).toContainText('가운데 4초에도');
-	for (const first of [2, 2.5, 3, 3.5, 4]) {
-		await setPlan([first, 0, 6 - first]);
+	for (const plan of [
+		[4, 1, 2],
+		[4, 0, 4],
+		[2, 0, 4],
+		[2, 2, 2],
+		[0, 0, 0],
+		[4, 4, 4]
+	]) {
+		await setPlan(plan);
 		await expect(trace).toHaveCount(0);
-		await expect(status).not.toContainText('해냈어요');
 		await click('내 계획대로 출발');
-		await page.clock.fastForward(12100);
-		await read(12, 24, 6 - first);
-		await expect(status).toContainText('해냈어요');
-		await click('다른 계획으로도 해보기');
+		await page.clock.fastForward(10000);
+		await read(10, plan[0] * 4 + plan[1] * 4 + plan[2] * 2, plan[2]);
+		await page.clock.fastForward(2100);
+		await read(12, (plan[0] + plan[1] + plan[2]) * 4, plan[2]);
+		await expect(status).toContainText(plan.map((speed) => speed * 4 + 'm').join(', '));
+		await expect(root).not.toContainText(/목표|힌트|해냈어요|성공|정답|다른 방법/);
 	}
-	await expect(root.locator('.method')).toHaveCount(5);
-	await setPlan([4, 4, 4]);
-	await click('내 계획대로 출발');
-	await page.clock.fastForward(12600);
-	await read(12, 48, 4);
 	await expect(trace.last()).toHaveAttribute('y2', '0');
 });
 
-test('stepping supports a stopped second, plus the entire mission without continuous motion', async ({
-	page
-}) => {
+test('stepping and graph editing work without continuous motion', async ({ page }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await enter(page);
 	const { root, click, read, step, status, command } = lab(page);
@@ -260,14 +248,13 @@ test('stepping supports a stopped second, plus the entire mission without contin
 	await click('빠르게');
 	await step(1);
 	await read(3, 6, 4);
-	await click('목표에 맞추기');
-	await click('힌트 보기');
-	await click('두 번째 힌트');
+	await click('그래프로 운전하기');
+	await command.nth(1).press('Home');
 	await command.last().press('End');
 	await step(12);
 	await read(12, 24, 4);
-	await expect(status).toContainText('해냈어요');
-	for (const stage of ['목표에 맞추기', '그래프로 운전하기', '기록에서 찾기', '내가 운전하기']) {
+	await expect(status).toContainText('8m, 0m, 16m');
+	for (const stage of ['그래프로 운전하기', '예시 기록 보기', '내가 운전하기']) {
 		await click(stage);
 		await page.setViewportSize({ width: 320, height: 730 });
 		expect(
@@ -284,7 +271,7 @@ test('half-speed viewing, hiding the tab and changing scenes preserve elapsed ti
 }) => {
 	await enter(page);
 	const { root, click, read, button } = lab(page);
-	await click('기록에서 찾기');
+	await click('예시 기록 보기');
 	await freeze(page);
 	await click('예시 달려보기');
 	await page.clock.fastForward(2000);
@@ -306,7 +293,7 @@ test('half-speed viewing, hiding the tab and changing scenes preserve elapsed ti
 	await page.clock.fastForward(8000);
 	await click('내가 운전하기');
 	await page.clock.fastForward(15000);
-	await click('기록에서 찾기');
+	await click('예시 기록 보기');
 	await read(8, 8, 4);
 	await click('이어서 보기');
 	await page.clock.fastForward(8000);

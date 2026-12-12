@@ -5,10 +5,8 @@ export const duration = 12;
 export const interval = 4;
 export const maxSpeed = 4;
 export const roadLength = maxSpeed * duration;
-export const target = 24;
 export const example: Plan = [2, 0, 4];
 export const steady: Plan = [2, 2, 2];
-export const firstTry: Plan = [2, 0, 2];
 export const windows = ['처음 4초', '가운데 4초', '마지막 4초'];
 export const times = [0, 4, 8, 12];
 
@@ -73,33 +71,6 @@ export function trail(commands: readonly Command[], end: number) {
 		else marks.push({ distance, first: time, last: time });
 	}
 	return marks;
-}
-
-export function checkPlan(plan: Plan, end: number, final: boolean) {
-	if (end < duration) return null;
-	const distance = readingAt(planned(plan), duration).distance;
-	const stopped = plan[1] === 0;
-	const onTarget = Math.abs(distance - target) <= 1e-6;
-	const success = stopped && (final ? onTarget : plan[0] > 0 && plan[2] > plan[0]);
-	let message: string;
-	if (!stopped) message = '가운데 4초에도 차가 움직였어요. 가운데 선을 0까지 내려 볼까요?';
-	else if (!final) {
-		message = success
-			? '해냈어요! 달리다가 4초를 쉬고, 처음보다 더 빠르게 달렸어요.'
-			: plan[0] === 0
-				? '처음 4초에는 차가 달리도록 첫 선을 올려 보세요.'
-				: '기다리는 데 성공했어요. 마지막 선을 첫 선보다 더 높여 보세요.';
-	} else if (success) message = '해냈어요! 가운데 4초를 기다리고 12초에 24m 지점에 있어요.';
-	else
-		message =
-			distance < target
-				? '기다리기는 성공! 목표까지 ' +
-					(target - distance) +
-					'm 남았어요. 처음이나 마지막에 더 빨리 달려 보세요.'
-				: '기다리기는 성공! 목표보다 ' +
-					(distance - target) +
-					'm 더 갔어요. 처음이나 마지막에 조금 천천히 달려 보세요.';
-	return { distance, stopped, onTarget, success, message };
 }
 
 export const rounded = (value: number) => Number(value.toFixed(1));

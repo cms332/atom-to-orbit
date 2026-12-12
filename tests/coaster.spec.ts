@@ -114,7 +114,7 @@ test('drag and keyboard adjustment share the same ruler and respect equal and ta
 	expect((await new AxeBuilder({ page }).include('#coaster').analyze()).violations).toEqual([]);
 });
 
-test('one energy scale, exact snapshots, two friction records and several successful starts', async ({
+test('one energy scale, exact snapshots, two friction records and adjustable starting heights', async ({
 	page
 }) => {
 	await page.goto(route);
@@ -161,7 +161,7 @@ test('one energy scale, exact snapshots, two friction records and several succes
 	await expect(figure.locator('.records')).toContainText('약 2.82m 도달');
 	await expect(legend).toContainText('11.61J');
 	expect(await total()).toBeCloseTo(first, 3);
-	await select('마지막 도전');
+	await select('출발 높이');
 	const slider = figure.getByRole('slider', { name: '출발 높이' });
 	await slider.fill('5');
 	expect(await total()).toBeCloseTo(49.05 / 60, 3);
@@ -174,7 +174,8 @@ test('one energy scale, exact snapshots, two friction records and several succes
 	await expect(message).toContainText('언덕을 넘었어요');
 	await slider.fill('2');
 	await select('다음 언덕');
-	await expect(message).toContainText('더 높여');
+	await expect(message).toContainText('열로 바뀐 만큼');
+	await expect(message).not.toContainText(/도전|다시 해|더 높여/);
 	await slider.fill('6');
 	await expect(height).toContainText('6.00');
 	await expect(legend).toContainText('열로 바뀐 에너지0.00J');
@@ -189,11 +190,11 @@ test('narrow screens, reduced motion, accessible controls and source links', asy
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.goto(route);
 	const { figure, select, numbers } = lab(page);
-	for (const name of ['달려보기', '언덕 바꾸기', '에너지 보기', '마찰 비교', '마지막 도전']) {
+	for (const name of ['달려보기', '언덕 바꾸기', '에너지 보기', '마찰 비교', '출발 높이']) {
 		await select(name);
 		if (name === '에너지 보기') await numbers.check();
 		if (name === '마찰 비교') await select('마찰 있음');
-		if (name === '마지막 도전') await figure.getByRole('slider').fill('6');
+		if (name === '출발 높이') await figure.getByRole('slider').fill('6');
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 			true
 		);
