@@ -2,9 +2,11 @@
 	import { trainJump, trainJumpAt } from '$lib/data/train-jump';
 	let {
 		inside = false,
+		showSpeed = false,
 		moment = trainJumpAt(18, trainJump.flightSeconds)
 	}: {
 		inside?: boolean;
+		showSpeed?: boolean;
 		moment?: ReturnType<typeof trainJumpAt>;
 	} = $props();
 	const originX = $derived(inside ? 160 : 59);
@@ -17,6 +19,8 @@
 	);
 	const y = $derived(waistY - moment.heightMeters * verticalScale);
 	const sceneryX = $derived(originX - (inside ? moment.trainMeters * horizontalScale : 0));
+	const arrowLength = $derived(moment.horizontalSpeedMS * 4.5);
+	const speedArrow = $derived(`M0 0H${arrowLength}m-5 -4 5 4-5 4`);
 	// A quadratic Bézier represents the elapsed parabola exactly; its initial tangent is the launch velocity.
 	const trail = $derived(
 		`M${originX} ${waistY} Q${(originX + x) / 2} ${waistY - (trainJump.launchSpeed * moment.time * verticalScale) / 2} ${x} ${y}`
@@ -107,6 +111,19 @@
 		</g>
 		<circle data-waist r="3.1" fill="#b85328" stroke="#fff5d9" stroke-width="1.6" />
 	</g>
+	{#if showSpeed && arrowLength > 0}
+		<g
+			data-speed-arrows
+			fill="none"
+			stroke="#115866"
+			stroke-width="2.5"
+			stroke-linecap="round"
+			stroke-linejoin="round"
+		>
+			<path transform={`translate(${x + 14} ${y - 7})`} d={speedArrow} />
+			<path transform={`translate(${carX + 14} 101)`} d={speedArrow} />
+		</g>
+	{/if}
 </svg>
 
 <style>

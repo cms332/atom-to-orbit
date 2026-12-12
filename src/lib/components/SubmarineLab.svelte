@@ -29,8 +29,8 @@
 		Math.abs(imbalance) < 0.05
 			? '두 힘이 같아요'
 			: imbalance > 0
-				? '아래쪽 힘이 더 커요'
-				: '위쪽 힘이 더 커요'
+				? '무게가 더 커요'
+				: '부력이 더 커요'
 	);
 	const fillHeight = $derived((68 * dive.waterL) / subModel.capacityL);
 	const upLength = $derived(forces.buoyancyN * 0.047);
@@ -133,10 +133,18 @@
 				</g>
 				<path d="M-176 27H352" stroke="#bee8e1" stroke-dasharray="4 3" fill="none" />
 			</svg>
-			<p>중심 깊이 <strong>{dive.depthM.toFixed(2)} m</strong><small>{place}</small></p>
+			<p>
+				중심 깊이 <strong>{dive.depthM.toFixed(2)} m</strong>
+				<small
+					>{place}{#if dive.depthM >= floorDepth && imbalance > 0}. 바닥이 몸체를 받쳐 줘요.{/if}</small
+				>
+			</p>
 		</div>
 		<div class="instrument">
-			<p>물탱크 확대 <strong>{dive.waterL.toFixed(1)} / 20 L</strong></p>
+			<p>
+				탱크 속 물
+				<span><strong>현재 {dive.waterL.toFixed(1)} L</strong> · 목표 {targetL} L</span>
+			</p>
 			<svg
 				viewBox="0 0 264 158"
 				role="img"
@@ -202,7 +210,7 @@
 					<path d={`M0 0V${downLength}m-5 -6 5 6 5 -6`} class="air-arrow" />
 					<circle r="3" fill="#fff6e6" />
 					<text text-anchor="middle" y="-58">부력 ↑</text><text text-anchor="middle" y="71"
-						>중력 ↓</text
+						>무게 ↓</text
 					>
 				</g>
 			</svg>
@@ -248,7 +256,7 @@
 			N(뉴턴)은 힘의 단위예요.
 		</p>
 		<p>
-			잔잔한 민물에서 바깥 부피 100L, 빈 질량 90kg인 타원체를 가정했어요. 물은 1초에 1L씩
+			잔잔한 민물에서 바깥 부피 100L, 빈 질량 90kg인 타원체를 가정했어요. 20L 탱크에 물은 1초에 1L씩
 			드나들어요. 완전히 잠긴 이 모형은 물 10L에서 균형을 이뤄요. 바닥에 닿으면 바닥도 몸체를 받쳐
 			줘요.
 		</p>

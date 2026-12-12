@@ -44,10 +44,13 @@ describe('a horizontal start 400 km above a spherical Earth', () => {
 			expect(f.samples.every((p) => Math.abs(Math.hypot(p.x, p.y) - launchRadius) < 1e-6)).toBe(
 				true
 			);
+			for (const at of [0, 0.19, 0.5, 0.82, 1]) {
+				expect(flightFrame(f, at).speedKmS).toBeCloseTo(circularSpeed, 9);
+			}
 		}
 		if (v === 9) {
 			expect(f.duration / 60).toBeCloseTo(187.457, 2);
-			expect(Math.hypot(p.vx, p.vy)).toBeLessThan(v);
+			expect(flightFrame(f, 0.5).speedKmS).toBeCloseTo(4.08195, 4);
 		}
 	});
 	it.each([

@@ -6,11 +6,25 @@ test('fixed sound speed, silent arrivals, keyboard and reduced motion', async ({
 		slider = lab.getByRole('slider'),
 		status = lab.getByRole('status');
 	await expect(slider).toHaveValue('1');
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
+	const lightning = lab.locator('[data-lightning]');
+	const rings = lab.locator('[data-wave] circle');
+	await expect(lightning).toHaveCount(0);
+	await expect(rings).toHaveCount(0);
 	await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
 	await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
 	const start = lab.getByRole('button', { name: '소리 없이 시작' });
 	await start.click();
-	await page.clock.runFor(1000);
+	await expect(lightning).toBeVisible();
+	await page.clock.runFor(176);
+	await expect(lightning).toBeVisible();
+	await expect(rings.first()).toBeVisible();
+	await page.clock.runFor(48);
+	await expect(lightning).toHaveCount(0);
+	await page.clock.runFor(776);
+	await expect(rings).toHaveCount(4);
+	const radii = await rings.evaluateAll((items) => items.map((el) => Number(el.getAttribute('r'))));
+	expect(radii.map((r) => Math.round(radii[0] - r))).toEqual([0, 10, 20, 30]);
 	const atOneSecond = Number(await lab.locator('[data-wave]').getAttribute('data-wave'));
 	// At a fixed instant the last painted frame can be up to one 16 ms frame behind.
 	expect(Math.abs(atOneSecond - 343 * 0.104)).toBeLessThan(0.6);
@@ -18,24 +32,37 @@ test('fixed sound speed, silent arrivals, keyboard and reduced motion', async ({
 	await expect(status).toContainText('오는 중');
 	await page.clock.runFor(100);
 	await expect(status).toContainText('약 2.9초');
+	const leadingEdge = await rings
+		.first()
+		.evaluate((el: SVGCircleElement) => el.cx.baseVal.value + el.r.baseVal.value);
+	expect(leadingEdge).toBe(Number(await lab.locator('[data-observer]').getAttribute('cx')));
 	await lab.getByRole('button', { name: '3km', exact: true }).click();
+	await expect(rings).toHaveCount(0);
+	await expect(lightning).toHaveCount(0);
 	await start.click();
 	await page.clock.runFor(1000);
 	expect(
 		Math.abs(Number(await lab.locator('[data-wave]').getAttribute('data-wave')) - atOneSecond)
 	).toBeLessThan(0.6);
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await expect(lab.locator('[data-wave]')).toBeHidden();
-	await page.clock.runFor(7670);
+	await expect(rings.first()).toBeVisible();
+	await page.clock.runFor(400);
+	expect(Number(await rings.first().getAttribute('r'))).toBeGreaterThan(atOneSecond);
+	await page.clock.runFor(7270);
 	await expect(status).toContainText('오는 중');
 	await page.clock.runFor(130);
 	await expect(status).toContainText('약 8.7초');
+	await expect(rings.first()).toHaveAttribute('r', '312');
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await lab.screenshot({ path: 'artifacts/thunder/' + info.project.name + '-arrival.png' });
 	await slider.focus();
 	await slider.press('ArrowRight');
 	await expect(slider).toHaveValue('3.5');
 	await expect(status).toContainText('거리를 고르고');
+	await start.click();
+	await expect(lightning).toBeVisible();
+	await lab.getByRole('button', { name: '정지', exact: true }).click();
+	await expect(lightning).toHaveCount(0);
 });
 test('audio schedule, first audible samples and canceled runs', async ({ page }) => {
 	// Observe the real Web Audio output in Chromium's graph, without relying on a speaker.
@@ -160,6 +187,7 @@ test('audio schedule, first audible samples and canceled runs', async ({ page })
 test('each half-kilometer uses the same ruler and wave speed as the reading figures', async ({
 	page
 }, info) => {
+	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await page.goto(route);
 	const speeds = page.locator('#thunder-speeds');
 	await expect(speeds).toContainText('약 30만 km');
@@ -190,7 +218,7 @@ test('each half-kilometer uses the same ruler and wave speed as the reading figu
 		await lab.getByRole('slider').fill(String(km));
 		await lab.getByRole('button', { name: '소리 없이 시작' }).click();
 		await page.clock.runFor(1000);
-		expect(Number(await lab.locator('circle[cy="128"]').getAttribute('cx'))).toBe(36 + 104 * km);
+		expect(Number(await lab.locator('[data-observer]').getAttribute('cx'))).toBe(36 + 104 * km);
 		expect(
 			Math.abs(Number(await lab.locator('[data-wave]').getAttribute('data-wave')) - 343 * 0.104)
 		).toBeLessThan(0.6);

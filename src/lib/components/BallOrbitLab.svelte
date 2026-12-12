@@ -6,7 +6,9 @@
 		ballFlight,
 		circularSpeed,
 		earthKm,
+		escapeSpeed,
 		flightFrame,
+		grazingSpeed,
 		traceThrough,
 		type FlightPoint
 	} from '$lib/data/ball-orbit';
@@ -141,7 +143,7 @@
 				: '0에서 12 사이의 숫자를 입력해 주세요.'}
 		</p>
 		<div class="presets" role="group" aria-label="추천 출발 속도">
-			{#each [3, 7.5, circularSpeed, 9, 11] as choice (choice)}
+			{#each [3, 7.5, 7.6, circularSpeed, 9, 11] as choice (choice)}
 				<button aria-pressed={valid && speed === choice} onclick={() => choose(String(choice))}
 					>{choice === circularSpeed ? '원형 궤도에 맞추기 · 약 7.67' : choice} km/초</button
 				>
@@ -166,6 +168,9 @@
 	<div class="readings">
 		<div>모형 속 경과 시간<strong>{Math.floor(seconds / 60)}분 {seconds % 60}초</strong></div>
 		<div>지표면에서 높이<strong>{altitude.toLocaleString('ko-KR')} km</strong></div>
+		<div>
+			지금 움직이는 빠르기<strong>{valid ? frame.speedKmS.toFixed(2) + ' km/초' : '—'}</strong>
+		</div>
 	</div>
 	<p class="status" role="status">
 		{#if valid && fraction > 0}<b>{shape[flight.kind]}</b> ·
@@ -196,7 +201,7 @@
 		</p>
 		{#if previous.length}
 			<div class="history">
-				<span>이전에 본 길</span>{#each previous as old, i (old.speed)}<span
+				<span>이전에 본 길 · 출발 속도</span>{#each previous as old, i (old.speed)}<span
 						class={'line line-' + i}>{speedText(old.speed)} km/초</span
 					>{/each}<button onclick={() => (previous = [])}>이전 길 지우기</button>
 			</div>
@@ -205,12 +210,45 @@
 			3km/초로 보낸 공은 땅에 닿아요. 약 7.67km/초의 원형 궤도에서는 400km 높이를 유지하며 약 92분
 			만에 출발점으로 돌아와요. 9km/초에서는 길쭉한 타원을 그려요.
 		</p>{/if}
+	<details class="speed-guide">
+		<summary>어떤 빠르기부터 땅에 닿지 않고 한 바퀴 돌까요?</summary>
+		<div
+			class="speed-bands"
+			aria-hidden="true"
+			style:--touch={`${(grazingSpeed / 12) * 100}%`}
+			style:--escape={`${(escapeSpeed / 12) * 100}%`}
+		>
+			<span>0</span><span>출발 속도</span><span>12 km/초</span>
+		</div>
+		<dl>
+			<dt>땅에 닿는 길</dt>
+			<dd>
+				지구 반대편에서 땅을 스치는 빠르기는 약 {grazingSpeed.toFixed(6)}km/초예요. 이보다 느리면 그
+				전에 땅에 닿아요.
+			</dd>
+			<dt>지구를 도는 길</dt>
+			<dd>
+				땅을 스치는 빠르기보다 빠르고 탈출 속도보다 느리면 땅에 닿지 않고 돌아요. 그중 약 {circularSpeed.toFixed(
+					6
+				)}km/초에서 원형 궤도가 돼요.
+			</dd>
+			<dt>계속 멀어지는 길</dt>
+			<dd>
+				탈출 속도는 약 {escapeSpeed.toFixed(6)}km/초예요. 꼭 그 빠르기이거나 그보다 빠르면 공이 다시
+				돌아오지 않아요.
+			</dd>
+		</dl>
+		<p>
+			숫자는 반올림했어요. 모두 높이 400km에서 옆으로 보낸 공의 모형값이에요. 실제로는 낮은 궤도에서
+			공기 저항을 받아 높이가 점점 낮아질 수 있어요.
+		</p>
+	</details>
 	<details class="model-notes">
 		<summary>이 체험은 어떤 모형인가요?</summary>
 		<p>
-			지구를 반지름 6,371km인 둥근 공으로 두었어요. 속도는 지구 중심에서 본 처음 빠르기예요. 지구
-			자전, 지형, 대기 저항, 달과 태양의 영향은 생략했어요. 그림의 공은 보기 쉽게 키웠고 계산에서는
-			한 점으로 보았어요.
+			지구를 반지름 6,371km인 둥근 공으로 두었어요. 처음 속도와 비행 중 빠르기는 모두 지구 중심을
+			기준으로 해요. 지구 자전, 지형, 대기 저항, 달과 태양의 영향은 생략했어요. 그림의 공은 보기
+			쉽게 키웠고 계산에서는 한 점으로 보았어요.
 		</p>
 		<p>
 			출발점은 지구 중심에서 6,771km 떨어져 있어요. 지구의 중력 매개변수를 μ, 중심까지 거리를 r이라
@@ -322,10 +360,9 @@
 		min-height: 44px;
 	}
 	.readings {
-		display: flex;
-		justify-content: space-between;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 8px;
-		flex-wrap: wrap;
 		padding: 10px 0 0;
 		color: #d3e1de;
 		font-size: 13px;
@@ -334,6 +371,17 @@
 		display: block;
 		color: #ffe0b8;
 		font-size: clamp(18px, 3vw, 24px);
+	}
+	@media (max-width: 480px) {
+		.readings {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+		.readings > :first-child {
+			grid-column: 1 / -1;
+			display: flex;
+			align-items: baseline;
+			gap: 8px;
+		}
 	}
 	.lab .status {
 		min-height: 1.7em;
@@ -392,6 +440,37 @@
 	}
 	.lab details p {
 		font-size: 13px;
+	}
+	.speed-guide {
+		--surface-color: #f4c28d;
+		--orbit-color: #93c8b5;
+		--open-color: #c6afd4;
+	}
+	.speed-bands {
+		display: flex;
+		justify-content: space-between;
+		padding-top: 10px;
+		background: linear-gradient(
+				to right,
+				var(--surface-color) 0 var(--touch),
+				var(--orbit-color) var(--touch) var(--escape),
+				var(--open-color) var(--escape) 100%
+			)
+			top / 100% 5px no-repeat;
+	}
+	.speed-guide dt {
+		font-weight: 700;
+		color: var(--surface-color);
+	}
+	.speed-guide dt:nth-of-type(2) {
+		color: var(--orbit-color);
+	}
+	.speed-guide dt:nth-of-type(3) {
+		color: var(--open-color);
+	}
+	.speed-guide dd {
+		margin: 2px 0 10px;
+		line-height: 1.65;
 	}
 	a {
 		color: inherit;

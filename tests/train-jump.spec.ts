@@ -16,6 +16,10 @@ function geometry(scene: Locator) {
 			endY: end.y,
 			width: trail.getBBox().width,
 			height: trail.getBBox().height,
+			arrows: Array.from(
+				svg.querySelectorAll<SVGPathElement>('[data-speed-arrows] path'),
+				(p) => p.getBBox().width
+			),
 			floor: Number(svg.querySelector('[data-floor]')!.getAttribute('cx')),
 			flag: svg.querySelector('[data-flag]')?.getAttribute('transform')
 		};
@@ -41,6 +45,8 @@ test('both observers follow the same waist point, including when time is rewound
 			const [a, b] = await Promise.all([geometry(cabin), geometry(platform)]);
 			expect(a.y).toBeCloseTo(b.y, 4);
 			expect(a.width).toBe(0);
+			expect(a.arrows).toEqual([]);
+			expect(b.arrows).toEqual(speed ? [(speed / 3.6) * 4.5, (speed / 3.6) * 4.5] : []);
 			expect(a.x).toBe(a.floor);
 			expect(b.x).toBeCloseTo(b.floor, 4);
 			expect(b.flag).toBe(start.flag);
@@ -59,6 +65,32 @@ test('both observers follow the same waist point, including when time is rewound
 	await expect(slider).toHaveValue('100');
 	await slider.press('Home');
 	await expect(slider).toHaveValue('0');
+});
+
+test('scene buttons pause at the exact shared takeoff, peak and landing', async ({ page }) => {
+	await page.goto(route);
+	const lab = page.locator('#train-jump');
+	const platform = lab.locator('[data-view=platform]');
+	const select = (name: string) => lab.getByRole('button', { name, exact: true });
+	const start = await geometry(platform);
+	expect(start.arrows).toHaveLength(2);
+	await select('점프 보기').click();
+	await select('가장 높은 순간').click();
+	await expect(lab.getByRole('slider')).toHaveValue('50');
+	await expect(lab.locator('label strong')).toHaveText('0.247초');
+	await expect(lab.getByRole('status')).toContainText('위아래 빠르기 0m/s');
+	await expect(lab.locator('.reading strong')).toHaveText('30 cm');
+	await expect(lab.locator('.scene strong')).toHaveText(['0.00 m', '1.24 m']);
+	await expect(select('가장 높은 순간')).toHaveAttribute('aria-pressed', 'true');
+	await expect(select('계속 보기')).toBeVisible();
+	expect((await geometry(platform)).arrows).toEqual(start.arrows);
+	await select('착지').click();
+	await expect(lab.locator('label strong')).toHaveText('0.495초');
+	await expect(lab.getByRole('slider')).toHaveValue('100');
+	await expect(lab.locator('.scene strong')).toHaveText(['0.00 m', '2.47 m']);
+	await select('출발').click();
+	await expect(lab.getByRole('slider')).toHaveValue('0');
+	expect(await geometry(platform)).toEqual(start);
 });
 
 test('play, pause, resume, change speed and hold the landing frame', async ({ page }) => {

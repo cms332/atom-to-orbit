@@ -7,12 +7,14 @@ export const trainSpeedsKmh = [0, 18, 36] as const;
 
 export function trainJumpAt(speedKmh: number, seconds: number) {
 	const time = Math.max(0, Math.min(seconds, trainJump.flightSeconds));
-	const trainMeters = (speedKmh / 3.6) * time;
+	const horizontalSpeedMS = speedKmh / 3.6;
+	const trainMeters = horizontalSpeedMS * time;
 	// No horizontal push at takeoff or during flight: the jumper shares the train's speed.
 	const groundMeters = trainMeters;
 	const vertical = jumpAt(trainJump, time);
 	return {
 		time,
+		horizontalSpeedMS,
 		trainMeters,
 		groundMeters,
 		cabinMeters: groundMeters - trainMeters,

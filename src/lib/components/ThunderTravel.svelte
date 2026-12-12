@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { prefersReducedMotion } from 'svelte/motion';
 	import PlaybackIcon from './PlaybackIcon.svelte';
 	import { arrivalTimes, soundMetersPerSecond, thunderDistancePresetsKm } from '$lib/data/thunder';
 	import { makeRumble } from '$lib/utils/thunder-audio';
@@ -16,7 +17,11 @@
 	let source: AudioBufferSourceNode | undefined;
 	const timing = $derived(arrivalTimes(distance));
 	const observerX = $derived(36 + distance * 104);
-	const waveRadius = $derived(Math.min(distance * 1000, elapsed * soundMetersPerSecond) * 0.104);
+	const strikeVisible = $derived(phase === 'running' && elapsed < 0.2);
+	const waveTime = $derived(
+		prefersReducedMotion.current && phase !== 'arrived' ? Math.floor(elapsed * 6) / 6 : elapsed
+	);
+	const waveRadius = $derived(Math.min(distance * 1000, waveTime * soundMetersPerSecond) * 0.104);
 	const lightVisible = $derived(elapsed >= timing.light);
 	const result = $derived.by(() => {
 		switch (phase) {
@@ -125,68 +130,73 @@
 	</div>
 	<div class="plot">
 		<svg
-			viewBox="0 0 592 184"
+			viewBox="-40 0 640 212"
 			role="img"
 			aria-label={'0~5km 눈금. 관찰 지점은 번개에서 ' + distance + 'km 떨어져 있어요.'}
 		>
-			<path d="M0 154 Q60 137 104 147T213 141T345 139T477 126T592 138 V158H0Z" fill="#214249" />
-			<path d="M0 159 Q78 148 139 156T278 148T430 151T592 144V164H0Z" fill="#2a5259" />
-			<g fill="none" stroke="#36565e" stroke-dasharray="2 6">
-				{#each [1, 2, 3, 4, 5] as km (km)}<path d={'M' + (36 + 104 * km) + ' 65v98'} />{/each}
+			<defs
+				><clipPath id="thunder-wave-area"><rect x="-40" width="640" height="192" /></clipPath></defs
+			>
+			<g transform="translate(0 28)">
+				<path
+					d="M-40 158 Q60 137 104 147T213 141T345 139T477 126T600 138 V164H-40Z"
+					fill="#214249"
+				/>
+				<path d="M-40 162 Q78 148 139 156T278 148T430 151T600 144V164H-40Z" fill="#2a5259" />
 			</g>
-			<path
-				d="M13 63c-10-3-8-17 3-18 3-15 22-19 32-8 11-4 21 2 21 13 12 0 15 15 1 15H14Z"
-				fill="#8cabad"
-			/>
-			<path
-				d="M39 65 26 92h12l-4 25 22-39H42l8-13Z"
-				fill={phase === 'running' && elapsed < 0.35 ? '#fff4c9' : '#e8bc84'}
-			/>
-			{#if lightVisible}
+			<g fill="none" stroke="#36565e" stroke-dasharray="2 6">
+				{#each [1, 2, 3, 4, 5] as km (km)}<path d={'M' + (36 + 104 * km) + ' 65v127'} />{/each}
+			</g>
+			{#if strikeVisible && lightVisible}
 				<path
 					d={'M36 128H' + observerX}
 					stroke="#efcc96"
 					stroke-width="1.5"
 					stroke-dasharray="5 4"
 				/>
-				<circle cx={observerX} cy="128" r="5" fill="#f6ce88" />
 			{/if}
 			{#if waveRadius > 0}
-				<svg x="0" y="0" width="592" height="158" overflow="hidden">
-					<g
-						class="wave"
-						class:arrived={phase === 'arrived'}
-						data-wave={waveRadius}
-						transform="translate(36 128)"
-						fill="none"
-						stroke="#9eddda"
-					>
-						{#each [0, 11, 22] as offset (offset)}
-							{@const radius = Math.max(0, waveRadius - offset)}
-							{#if radius > 0}<path
-									d={'M' +
-										radius * 0.94 +
-										' ' +
-										-radius * 0.342 +
-										' A' +
-										radius +
-										' ' +
-										radius +
-										' 0 0 1 ' +
-										radius * 0.94 +
-										' ' +
-										radius * 0.342}
-									stroke-width={offset === 0 ? 3 : 1.2}
-								/>{/if}
+				<g clip-path="url(#thunder-wave-area)">
+					<g data-wave={waveRadius} fill="none" stroke="#9eddda">
+						{#each [0, 10, 20, 30] as offset, i (offset)}
+							{#if waveRadius > offset}
+								<circle
+									cx="36"
+									cy="128"
+									r={waveRadius - offset}
+									stroke-width={i === 0 ? 2.4 : 1.5}
+									stroke-opacity={1 - i * 0.16}
+									vector-effect="non-scaling-stroke"
+								/>
+							{/if}
 						{/each}
 					</g>
-				</svg>
+				</g>
 			{/if}
-			<path d={'M' + observerX + ' 93v70'} stroke="#e7eeea" stroke-width="1.6" />
+			<path
+				d="M13 63c-10-3-8-17 3-18 3-15 22-19 32-8 11-4 21 2 21 13 12 0 15 15 1 15H14Z"
+				fill="#8cabad"
+			/>
+			{#if strikeVisible}
+				<path data-lightning d="M39 65 26 92h13l-3 36 24-49H44l8-14Z" fill="#ffe4a8" />
+			{/if}
+			<path d={'M' + observerX + ' 93v99'} stroke="#e7eeea" stroke-width="1.6" />
 			<path d={'M' + observerX + ' 95l16 5-16 6Z'} fill="#e7eeea" />
-			<path d="M36 164H556" stroke="#90acac" />
+			<circle
+				data-observer
+				cx={observerX}
+				cy="128"
+				r="4"
+				stroke="#e7eeea"
+				fill={phase === 'arrived'
+					? '#9eddda'
+					: strikeVisible && lightVisible
+						? '#f6ce88'
+						: '#102e37'}
+			/>
+			<path d="M36 192H556" stroke="#90acac" />
 			{#each [0, 1, 2, 3, 4, 5] as km (km)}<path
-					d={'M' + (36 + km * 104) + ' 160v11'}
+					d={'M' + (36 + km * 104) + ' 188v11'}
 					stroke="#abc2c3"
 				/>{/each}
 		</svg>
@@ -226,7 +236,10 @@
 				>{/if}
 		</div>
 	{:else}<p>빛을 본 뒤 1km에서는 약 2.9초, 3km에서는 약 8.7초 뒤에 천둥이 도착해요.</p>{/if}
-	<p class="caption">빛과 소리는 함께 출발해요. 곡선은 소리가 어디까지 퍼졌는지 보여줘요.</p>
+	<p class="caption">
+		빛과 소리는 함께 출발해요. 번개가 친 자리에서 퍼지는 원을 보세요. 맨 바깥 원이 깃발에 닿으면
+		천둥이 도착해요.
+	</p>
 	<details class="model-notes">
 		<summary>이 모형은 어떻게 계산했나요?</summary>
 		<p>
@@ -237,8 +250,9 @@
 		<p>
 			{distance}km에서 빛이 오는 데는 약 {(timing.light * 1e6).toFixed(3)}μs, 소리는 약 {timing.sound.toFixed(
 				3
-			)}초가 걸려요. μs는 100만 분의 1초예요. 두 시간의 차이만큼 실제로 기다려요. 빛 도착 표시는
-			읽을 수 있게 화면에 남겨요.
+			)}초가 걸려요. μs는 100만 분의 1초예요. 두 시간의 차이만큼 실제로 기다려요. 번개는 보이기 쉽게
+			약 0.2초 동안 표시해요. 여러 겹의 원은 한 번의 천둥 소리가 사방으로 퍼지는 모습을 나타내요. 원
+			사이의 간격은 보기 쉽게 벌렸어요.
 		</p>
 		<p>
 			실제 번개는 길게 뻗고, 공기의 상태도 달라져요. 여기서는 소리가 처음 닿는 때만 비교해요. 짧은
@@ -295,7 +309,7 @@
 	.ticks {
 		position: relative;
 		height: 22px;
-		margin: 0 6.081%;
+		margin: 0 6.875% 0 11.875%;
 		color: #c2d2d5;
 		font: 12px monospace;
 	}
@@ -384,11 +398,6 @@
 	}
 	a {
 		color: inherit;
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.wave:not(.arrived) {
-			visibility: hidden;
-		}
 	}
 	@media (max-width: 480px) {
 		.status {
