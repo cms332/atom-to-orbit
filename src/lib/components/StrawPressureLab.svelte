@@ -29,7 +29,7 @@
 <figure class="lab" id="straw-pressure" aria-labelledby="straw-lab-title">
 	<figcaption><h3 id="straw-lab-title">공기의 압력으로 물 높이 바꾸기</h3></figcaption>
 	<div class="measurement">
-		<span>컵 수면 위 물 높이</span><strong>{heightCm} <small>cm</small></strong>
+		<span>빨대 속 물이 올라온 높이</span><strong>{heightCm} <small>cm</small></strong>
 	</div>
 	<StrawDiagram {heightCm} />
 	{#if ready}
@@ -58,8 +58,8 @@
 			{pressure.target === 0
 				? '양쪽의 공기 압력이 같아요. 두 물 표면의 높이도 같아요.'
 				: pressure.target === maxDifferencePa
-					? '입 높이까지 물기둥을 받칠 수 있어요.'
-					: '빨대 위쪽에서 덜 누르니 물이 컵 수면보다 높이 올라와요.'}
+					? '물이 20cm 올라와 입 높이에 닿았어요.'
+					: '빨대 속 공기가 물을 덜 누르니 물이 올라와요.'}
 		</p>
 	{:else}
 		<p>

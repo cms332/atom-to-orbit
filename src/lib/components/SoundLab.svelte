@@ -61,10 +61,10 @@
 		air
 			? prompt
 			: size
-				? '같은 음을 작게, 크게 들어 보며 산의 높이를 비교해 보세요.'
+				? '‘작게’와 ‘크게’를 번갈아 골라 보세요. 산처럼 솟은 부분의 높이가 어떻게 달라지나요?'
 				: pitch
-					? '낮은 음과 높은 음을 번갈아 들어 보며 산과 산 사이의 간격을 살펴보세요.'
-					: '두 조절기를 자유롭게 움직여 보세요. 바꾼 소리를 기준 소리와 비교할 수 있어요.'
+					? '‘낮은 음’과 ‘높은 음’을 번갈아 골라 보세요. 같은 시간에 산이 몇 개씩 보이나요?'
+					: '두 조절기를 움직여 보세요. 바꿀 때마다 ‘현재 소리 듣기’를 누르면 새 소리가 나요.'
 	);
 	const feedback = $derived.by(() => {
 		if (air)
@@ -227,7 +227,7 @@
 	</label>
 {/snippet}
 {#snippet graphPair(a: Tone, b: Tone, staticPair = false)}
-	<div class="axis">세로는 압력 변화, 가로는 시간이에요. <span>0.01초 = 10ms</span></div>
+	<div class="axis">세로는 공기 압력의 변화, 가로는 시간이에요. <span>0.01초 = 10ms</span></div>
 	<div class="pair">
 		<SoundTrace
 			tone={a}
