@@ -9,6 +9,11 @@
 		playing = $state(false),
 		ready = $state(false);
 	const duration = trainJump.flightSeconds;
+	const scenes = [
+		{ label: '출발', time: 0 },
+		{ label: '가장 높은 순간', time: trainJump.peakTime },
+		{ label: '착지', time: duration }
+	];
 	const moment = $derived(trainJumpAt(speedKmh, seconds));
 	const landed = $derived(seconds >= duration);
 	const action = $derived(
@@ -18,7 +23,7 @@
 		landed
 			? '착지 순간을 멈춰 보고 있어요.'
 			: moment.phase === '최고점'
-				? '가장 높은 곳이에요.'
+				? '가장 높은 순간 · 위아래 빠르기 0m/s'
 				: moment.phase
 	);
 	let frame = 0;
@@ -85,14 +90,14 @@
 	{/if}
 	<p class="note">
 		{speedKmh === 0
-			? '처음부터 서 있는 기차예요.'
-			: `처음부터 시속 ${speedKmh}km로 달리는 기차예요.`}
+			? '승강장에서 보면 사람도 기차도 앞으로 가는 빠르기가 0m/s예요.'
+			: `승강장 그림의 화살표는 앞으로 가는 빠르기를 보여줘요. 뛰기 전부터 사람과 기차는 똑같이 1초에 ${moment.horizontalSpeedMS}m씩 가요.`}
 	</p>
 	<div class="scenes">
 		{#each [true, false] as inside (inside)}
 			<div class="scene">
 				<h4>{inside ? '기차 안에서 보면' : '승강장에서 보면'}</h4>
-				<TrainJumpScene {inside} {moment} />
+				<TrainJumpScene {inside} {moment} showSpeed={!inside} />
 				<p>
 					{inside ? '바닥 동그라미에서' : '땅의 깃발에서'}
 					<strong>{(inside ? moment.cabinMeters : moment.groundMeters).toFixed(2)} m</strong>
@@ -126,6 +131,13 @@
 				oninput={(event) => seek(duration * (Number(event.currentTarget.value) / 100))}
 			/>
 		</label>
+		<div class="presets" role="group" aria-label="점프 장면 선택">
+			{#each scenes as scene (scene.label)}
+				<button aria-pressed={seconds === scene.time} onclick={() => seek(scene.time)}
+					>{scene.label}</button
+				>
+			{/each}
+		</div>
 	{:else}
 		<p>
 			30cm를 뛰는 약 반 초 동안 기차 안에서는 앞뒤로 0m 이동해요. 땅에서는 시속 18km일 때 약 2.5m,
@@ -173,6 +185,7 @@
 		margin: 8px 0 14px;
 	}
 	.speeds,
+	.presets,
 	.controls,
 	.reading,
 	.scene p,

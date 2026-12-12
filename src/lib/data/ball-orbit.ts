@@ -5,6 +5,11 @@ export const launchRadius = earthKm + orbitModel.altitudeMeters / 1000;
 // Earth's GM (JPL DE440), in km³/s².
 export const earthGM = 398600.435507;
 export const circularSpeed = Math.sqrt(earthGM / launchRadius);
+// At the lower boundary the ellipse just touches the surface opposite the launch point.
+export const grazingSpeed = Math.sqrt(
+	(2 * earthGM * earthKm) / (launchRadius * (launchRadius + earthKm))
+);
+export const escapeSpeed = Math.sqrt((2 * earthGM) / launchRadius);
 const observationLimit = 6 * 3600;
 
 export interface FlightPoint {
@@ -59,13 +64,12 @@ export function ballFlight(speed: number): BallFlight {
 		throw new RangeError('Speed must be between 0 and 12 km/s.');
 	const q = (speed / circularSpeed) ** 2;
 	const eccentricity = Math.abs(q - 1);
-	const periapsis = (launchRadius * q) / (1 + eccentricity);
 	const kind: OrbitKind =
-		periapsis <= earthKm + 1e-9
+		speed <= grazingSpeed
 			? 'surface'
-			: eccentricity < 1e-14
+			: speed === circularSpeed
 				? 'circle'
-				: q >= 2 - 1e-14
+				: speed >= escapeSpeed
 					? 'open'
 					: 'ellipse';
 	let duration = observationLimit;
@@ -107,7 +111,7 @@ export function flightFrame(flight: BallFlight, fraction: number) {
 		flight.samples[index],
 		((phase - index) * flight.duration) / (flight.samples.length - 1)
 	);
-	return { index, point };
+	return { index, point, speedKmS: Math.hypot(point.vx, point.vy) };
 }
 
 export function traceThrough(flight: BallFlight, frame: ReturnType<typeof flightFrame>) {

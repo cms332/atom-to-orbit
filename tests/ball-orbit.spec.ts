@@ -15,22 +15,36 @@ test('custom speeds, the circular preset, history, and both views', async ({ pag
 		['10.85', '다시 돌아올 타원'],
 		['11', '계속 멀어져요']
 	]) {
-		await input.fill(speed);
+		if (speed === '7.5' || speed === '7.6') {
+			await lab.getByRole('button', { name: speed + ' km/초', exact: true }).click();
+			await expect(input).toHaveValue(speed);
+		} else await input.fill(speed);
 		await expect(bar).toHaveValue('0');
+		if (speed === '7.6' || speed === '9') {
+			await bar.fill('500');
+			await expect(lab.locator('.readings')).toContainText(speed === '7.6' ? '150 km' : '8,558 km');
+			if (speed === '9') await expect(lab.locator('.readings')).toContainText('4.08 km/초');
+		}
 		await bar.focus();
 		await bar.press('End');
 		await expect(lab.getByRole('status')).toContainText(ending);
 	}
 	await expect(lab.locator('[data-previous]')).toHaveCount(3);
+	await expect(lab.locator('.history .line')).toHaveText(['10.85 km/초', '9 km/초', '7.6 km/초']);
 	await lab.getByRole('button', { name: /원형 궤도에 맞추기/ }).click();
 	expect(Number(await input.inputValue())).toBeCloseTo(7.672598588, 8);
 	await bar.fill('500');
 	const path = await lab.locator('[data-track]').getAttribute('d');
 	await expect(lab.locator('.readings')).toContainText('400 km');
+	await expect(lab.locator('.readings')).toContainText('7.67 km/초');
 	expect(
 		parseFloat((await lab.locator('[data-gravity]').getAttribute('transform'))!.slice(7))
 	).toBeCloseTo(-90, 4);
+	const scale = () =>
+		lab.locator('[data-earth]').evaluate((el: SVGCircleElement) => el.getCTM()!.a);
+	const withHistory = await scale();
 	await lab.getByRole('button', { name: '공 가까이' }).click();
+	expect(await scale()).toBeGreaterThan(withHistory);
 	expect(await lab.locator('[data-track]').getAttribute('d')).toBe(path);
 	await lab.getByRole('button', { name: '경로 전체' }).click();
 	await bar.fill('800');
@@ -38,6 +52,7 @@ test('custom speeds, the circular preset, history, and both views', async ({ pag
 	expect(await lab.locator('[data-track]').getAttribute('d')).toBe(path);
 	await lab.getByRole('button', { name: '이전 길 지우기' }).click();
 	await expect(lab.locator('[data-previous]')).toHaveCount(0);
+	expect(await scale()).toBeGreaterThan(withHistory);
 	await lab.getByRole('button', { name: '9 km/초', exact: true }).click();
 	await bar.fill('920');
 	for (const width of info.project.name === 'mobile' ? [320, 390] : [768, 1440]) {
@@ -51,6 +66,32 @@ test('custom speeds, the circular preset, history, and both views', async ({ pag
 	await expect(lab.getByRole('button', { name: '공 보내기' })).toBeDisabled();
 	await input.fill('');
 	await expect(bar).toBeDisabled();
+});
+test('the speed reading follows the flight and gravity points towards Earth in both views', async ({
+	page
+}) => {
+	await page.goto(route);
+	const lab = page.locator('#ball-orbit');
+	const bar = lab.getByRole('slider');
+	await lab.getByRole('button', { name: '9 km/초', exact: true }).click();
+	const readings = lab.locator('.readings');
+	await expect(readings).toContainText('9.00 km/초');
+	for (const view of ['경로 전체', '공 가까이']) {
+		await lab.getByRole('button', { name: view }).click();
+		for (const time of [0, 250, 500, 750, 1000]) {
+			await bar.fill(String(time));
+			const alignment = await lab.locator('[data-plot]').evaluate((svg) => {
+				const earth = svg.querySelector<SVGCircleElement>('[data-earth]')!.getCTM()!;
+				const arrow = svg.querySelector<SVGGElement>('[data-gravity]')!.getCTM()!;
+				const dx = earth.e - arrow.e,
+					dy = earth.f - arrow.f;
+				return (dx * arrow.a + dy * arrow.b) / (Math.hypot(dx, dy) * Math.hypot(arrow.a, arrow.b));
+			});
+			expect(alignment).toBeCloseTo(1, 6);
+			if (time === 500) await expect(readings).toContainText('4.08 km/초');
+		}
+		await expect(readings).toContainText('9.00 km/초');
+	}
 });
 test('playback shares the physical clock with scrubbing, stops and resets', async ({ page }) => {
 	await page.goto(route);
@@ -105,8 +146,14 @@ test('prerendered explanations and sources are readable without scripts', async 
 			'https://a2o.kr' + route
 		);
 		await expect(page.locator('#ball-orbit')).toContainText('9km/초에서는 길쭉한 타원');
-		await page.locator('#ball-orbit summary').click();
-		await expect(page.locator('#ball-orbit details')).toContainText('6,771km');
+		const guide = page.locator('#ball-orbit .speed-guide');
+		await expect(guide.locator('dl')).toBeHidden();
+		await guide.locator('summary').click();
+		for (const speed of ['7.554932', '7.672599', '10.850693']) {
+			await expect(guide.locator('dl')).toContainText(speed);
+		}
+		await page.locator('#ball-orbit .model-notes summary').click();
+		await expect(page.locator('#ball-orbit .model-notes')).toContainText('6,771km');
 		await page.locator('.sources-disclosure summary').click();
 		await expect(page.locator('.sources-disclosure li')).toHaveCount(7);
 		expect((await request.get('/og-ball-orbit.png')).ok()).toBeTruthy();

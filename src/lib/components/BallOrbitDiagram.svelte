@@ -47,7 +47,6 @@
 		oy = $derived(height / 2 + centreY * scale);
 	const px = $derived(ox + frame.point.x * scale),
 		py = $derived(oy - frame.point.y * scale);
-	const ballSpeed = $derived(Math.hypot(frame.point.vx, frame.point.vy));
 	const gravityAngle = $derived((Math.atan2(frame.point.y, -frame.point.x) * 180) / Math.PI);
 	const motionAngle = $derived((Math.atan2(-frame.point.vy, frame.point.vx) * 180) / Math.PI);
 	function path(points: FlightPoint[]) {
@@ -71,7 +70,13 @@
 	</g>
 	<g transform={`translate(${ox},${oy}) scale(${scale})`}>
 		<g transform={`scale(${earthKm / 100})`}>
-			<circle r="100" fill="#27616b" stroke="#9accc9" vector-effect="non-scaling-stroke" />
+			<circle
+				data-earth
+				r="100"
+				fill="#27616b"
+				stroke="#9accc9"
+				vector-effect="non-scaling-stroke"
+			/>
 			<g fill="none" stroke="#6c999e" stroke-width=".6">
 				<ellipse rx="42" ry="100" /><ellipse rx="80" ry="100" />
 				<path
@@ -120,7 +125,7 @@
 		stroke-width="1.6"
 	/>
 	<g transform={`translate(${px},${py})`} data-ball>
-		{#if ballSpeed > 1e-9}
+		{#if frame.speedKmS > 1e-9}
 			<g transform={`rotate(${motionAngle})`} data-motion stroke="#fbcb92" fill="#fbcb92"
 				><path d="M5 0H27" /><path d="m27 -3 6 3-6 3z" /></g
 			>
