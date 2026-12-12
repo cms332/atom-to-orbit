@@ -28,7 +28,7 @@ test('article format and source disclosures are consistent across all articles',
 					? 5
 					: ['sky-colors', 'thunder', 'melting-ice', 'gravity-jump'].includes(article.diagram)
 						? 4
-						: ['moon', 'starlight', 'submarine', 'ball-orbit'].includes(article.diagram)
+						: ['moon', 'starlight', 'submarine'].includes(article.diagram)
 							? 2
 							: 3
 		);
