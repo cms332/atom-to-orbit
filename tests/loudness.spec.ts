@@ -55,7 +55,7 @@ test('the fixed scales, cycle counts, centre-to-peak marks and mute setting agre
 	await select('작게');
 	await expect(status).toContainText('모두 같아요');
 	await amplitude.press('ArrowLeft');
-	await expect(status).toContainText('작아졌어요');
+	await expect(status).toContainText('더 낮아졌어요');
 	await amplitude.press('Home');
 	await expect(waves.last()).toHaveAttribute('d', 'M0 0H275');
 	await expect(marks).toHaveCount(1);
@@ -85,13 +85,7 @@ test('the fixed scales, cycle counts, centre-to-peak marks and mute setting agre
 	}
 	await page.setViewportSize({ width: 320, height: 740 });
 	await figure.getByLabel('숫자로 보기').check();
-	for (const name of [
-		'소리 만들기',
-		'크기 바꾸기',
-		'높낮이 바꾸기',
-		'바뀐 설정 찾기',
-		'마지막 도전'
-	]) {
+	for (const name of ['소리 만들기', '크기 바꾸기', '높낮이 바꾸기', '자유 실험']) {
 		await select(name);
 		expect(await figure.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -101,45 +95,41 @@ test('the fixed scales, cycle counts, centre-to-peak marks and mute setting agre
 	expect((await new AxeBuilder({ page }).include('#sound-lab').analyze()).violations).toEqual([]);
 });
 
-test('both questions and challenges work in silence and accept multiple settings', async ({
+test('free exploration keeps both controls and both traces without questions or scores', async ({
 	page
 }) => {
 	await page.goto(path);
-	const { select, figure, status, amplitude, frequency, mute, button } = lab(page);
-	await expect(figure.locator('.stages')).toBeVisible();
+	const { select, stage, figure, status, amplitude, frequency, mute, button, waves } = lab(page);
+	await expect(stage.locator('button')).toHaveText([
+		'소리 만들기',
+		'크기 바꾸기',
+		'높낮이 바꾸기',
+		'자유 실험'
+	]);
 	await mute.check();
-	await select('바뀐 설정 찾기');
+	await select('자유 실험');
 	await expect(button('기준 소리 듣기')).toBeDisabled();
-	await select('낮은 음·높은 음');
-	await expect(status).toContainText('얼마나 멀리');
-	await select('크게·작게');
-	await expect(status).toContainText('맞아요');
-	await expect(figure.locator('.amplitude-mark')).toHaveCount(2);
-	await select('문제 2');
-	await select('크게·작게');
-	await expect(status).toContainText('몇 번');
-	await select('낮은 음·높은 음');
-	await expect(status).toContainText('진동수가 커졌어요');
-	await expect(figure.locator('.period-mark')).toHaveCount(2);
-	await select('마지막 도전');
+	await expect(waves).toHaveCount(2);
+	const baseline = await waves.first().getAttribute('d');
+	await expect(waves.last()).toHaveAttribute('d', baseline!);
+	await amplitude.fill('0.25');
+	await expect(status).toContainText('더 낮아졌어요');
+	await frequency.fill('800');
+	await expect(status).toContainText('더 낮고 간격은 더 좁아요');
+	await expect(figure.locator('.pair .trace').last()).toContainText('8번 반복');
+	await expect(waves.first()).toHaveAttribute('d', baseline!);
+	await expect(figure).not.toContainText(/문제|도전|조절기를 바꿨|정답|해냈어요/);
+	await select('크기 바꾸기');
+	await expect(frequency).toHaveCount(0);
+	await select('높낮이 바꾸기');
+	await expect(amplitude).toHaveCount(0);
+	await select('자유 실험');
+	await expect(frequency).toHaveValue('800');
+	await expect(amplitude).toHaveValue('0.25');
 	await amplitude.fill('0');
-	await expect(status).toContainText('0보다');
-	await expect(status).not.toContainText('해냈어요');
-	for (const value of ['0.05', '0.45']) {
-		await amplitude.fill(value);
-		await expect(status).toContainText('해냈어요');
-	}
-	await frequency.fill('420');
-	await expect(status).not.toContainText('해냈어요');
-	await select('도전 2');
-	await expect(frequency).toHaveValue('400');
-	await expect(amplitude).toHaveValue('0.5');
-	for (const value of ['420', '800']) {
-		await frequency.fill(value);
-		await expect(status).toContainText('해냈어요');
-	}
-	await amplitude.fill('0.55');
-	await expect(status).not.toContainText('해냈어요');
+	await expect(status).toContainText('진동 신호가 없어요');
+	await expect(waves.last()).toHaveAttribute('d', 'M0 0H275');
+	await expect(waves.first()).toHaveAttribute('d', baseline!);
 });
 
 test('a silent 4s animation shares its 10ms clock with the trace, with static observation available', async ({
@@ -266,7 +256,7 @@ test('the Web Audio signal has the requested frequency, amplitude, ramps and dur
 	]) {
 		await page.goto(path);
 		const { select, frequency, amplitude } = lab(page);
-		await select('마지막 도전');
+		await select('자유 실험');
 		await frequency.fill(String(hz));
 		await amplitude.fill(String(a));
 		await select('현재 소리 듣기');
@@ -399,7 +389,7 @@ test('only requested tones play, sequentially, and stop on edits, mute, hiding a
 		.toBe('closed');
 });
 
-test('a pending resume cannot start a stale request and failure still permits silent practice', async ({
+test('a pending resume cannot start a stale request and failure still permits silent exploration', async ({
 	page
 }) => {
 	await page.addInitScript(() => {
@@ -435,7 +425,7 @@ test('a pending resume cannot start a stale request and failure still permits si
 	await select('소리 듣기 · 1.2초');
 	await page.evaluate(() => (window as unknown as { failResume: () => void }).failResume());
 	await expect(status).toContainText('재생하지 못했어요');
-	await select('마지막 도전');
+	await select('자유 실험');
 	await amplitude.fill('0.25');
-	await expect(figure.getByRole('status')).toContainText('해냈어요');
+	await expect(figure.getByRole('status')).toContainText('더 낮아졌어요');
 });

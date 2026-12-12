@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-	amplitudeChange,
+	compareTones,
 	baseTone,
-	challengeResult,
 	cycles,
 	high,
 	loud,
@@ -60,10 +59,7 @@ describe('one pressure signal and the air around the probe', () => {
 		expect(cycles(silent)).toBe(0);
 		expect(periodLabel(silent)).toContain('없음');
 		expect(particleX(silent, 0.003, 0.35)).toBe(0.35);
-		expect(amplitudeChange(0)).toContain('평평한');
-		expect(amplitudeChange(0.1)).toContain('작아졌어요');
-		expect(amplitudeChange(0.25)).toContain('같아요');
-		expect(amplitudeChange(0.75)).toContain('더 멀리');
+		expect(compareTones(quiet, silent)).toContain('평평한');
 	});
 	it('slows four seconds to ten milliseconds without changing propagation speed with pitch', () => {
 		expect(slowSeconds).toBe(4);
@@ -103,17 +99,17 @@ describe('one pressure signal and the air around the probe', () => {
 			}
 		}
 	});
-	it('accepts all valid solutions to both tasks including 420Hz and rejects silence', () => {
-		const successes = [0, 0];
-		for (let i = 0; i <= 20; i++) {
-			for (let hz = 200; hz <= 800; hz += 20) {
-				const tone = { hz, amplitude: i / 20 };
-				if (challengeResult(1, tone).success) successes[0]++;
-				if (challengeResult(2, tone).success) successes[1]++;
-			}
-		}
-		expect(successes).toEqual([9, 20]);
-		expect(challengeResult(1, { amplitude: 0, hz: 400 }).success).toBe(false);
-		expect(challengeResult(2, { amplitude: 0.5, hz: 420 }).success).toBe(true);
+	it('describes the two axes independently, including when both settings change', () => {
+		expect(compareTones(quiet, quiet)).toContain('모두 같아요');
+		expect(compareTones(quiet, loud)).toContain('더 높아졌어요');
+		expect(compareTones(loud, quiet)).toContain('더 낮아졌어요');
+		expect(compareTones(low, high)).toContain('높이는 같고 간격은 더 좁아요');
+		expect(compareTones(baseTone, { amplitude: 0.25, hz: 420 })).toContain(
+			'더 낮고 간격은 더 좁아요'
+		);
+		expect(compareTones(baseTone, { amplitude: 0.75, hz: 200 })).toContain(
+			'더 높고 간격은 더 넓어요'
+		);
+		expect(compareTones(baseTone, { amplitude: 0, hz: 800 })).toContain('진동 신호가 없어요');
 	});
 });

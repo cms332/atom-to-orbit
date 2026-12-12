@@ -55,40 +55,20 @@ export function waveform(tone: Tone, width: number, halfHeight: number) {
 	return points.join('');
 }
 
-export function amplitudeChange(amplitude: number) {
-	if (!amplitude) return '평평한 선이에요. 진폭이 0이라 진동 신호가 없어요.';
-	if (amplitude === quiet.amplitude) return '두 기록선의 진폭과 반복 간격이 모두 같아요.';
-	return (
-		(amplitude > quiet.amplitude
-			? '가운데선에서 더 멀리 벌어졌어요.'
-			: '가운데선에서 벌어진 정도가 작아졌어요.') + ' 반복 간격은 같아요.'
-	);
-}
-
-export function challengeResult(task: number, tone: Tone) {
-	const { amplitude, hz } = tone;
-	const success =
-		task === 1
-			? amplitude > 0 && amplitude < baseTone.amplitude && hz === baseTone.hz
-			: amplitude === baseTone.amplitude && hz > baseTone.hz;
-	let message: string;
-	if (!amplitude)
-		message =
-			task === 1
-				? '작은 소리를 만들려면 진폭을 0보다 조금 키워 보세요.'
-				: '진폭을 기준 소리와 같게 맞춰 보세요. 지금은 진동이 없어요.';
-	else if (task === 1) {
-		message = success
-			? '해냈어요! 반복 간격은 그대로 두고 진폭만 줄였어요.'
-			: hz !== baseTone.hz
-				? '높낮이도 바뀌었어요. 두 기록선의 반복 간격을 다시 맞춰 보세요.'
-				: '가운데선에서 조금 덜 벌어지게 해 볼까요?';
-	} else {
-		message = success
-			? '해냈어요! 진폭은 그대로인데 같은 시간에 더 많이 반복돼요.'
-			: amplitude !== baseTone.amplitude
-				? '진폭도 바뀌었어요. 두 기록선의 산 높이를 맞춰 보세요.'
-				: '같은 시간 안에 산이 더 많이 보이게 해 볼까요?';
+export function compareTones(reference: Tone, current: Tone) {
+	if (!current.amplitude) return '평평한 선이에요. 진폭이 0이라 진동 신호가 없어요.';
+	if (current.hz === reference.hz) {
+		if (current.amplitude === reference.amplitude)
+			return '두 기록선의 산 높이와 간격이 모두 같아요.';
+		return current.amplitude > reference.amplitude
+			? '산이 더 높아졌어요. 산과 산 사이의 간격은 같아요.'
+			: '산이 더 낮아졌어요. 산과 산 사이의 간격은 같아요.';
 	}
-	return { success, message };
+	const height =
+		current.amplitude === reference.amplitude
+			? '산의 높이는 같고'
+			: current.amplitude > reference.amplitude
+				? '산은 더 높고'
+				: '산은 더 낮고';
+	return height + (current.hz > reference.hz ? ' 간격은 더 좁아요.' : ' 간격은 더 넓어요.');
 }

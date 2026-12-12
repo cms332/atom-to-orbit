@@ -1,10 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import {
 	changeSpeed,
-	checkPlan,
 	elapsed,
 	example,
-	firstTry,
 	planned,
 	readingAt,
 	steady,
@@ -71,7 +69,7 @@ describe('one clock for the car and the two plots', () => {
 			[[0, 0, 0], 0],
 			[steady, 24],
 			[[4, 4, 4], 48],
-			[firstTry, 16],
+			[[2, 0, 2], 16],
 			[[4, 0, 4], 32]
 		] as const) {
 			const data = planned(plan);
@@ -87,37 +85,15 @@ describe('one clock for the car and the two plots', () => {
 			expect(readingAt(data, 12).distance).toBe(total);
 		}
 	});
-	it('checks the two missions independently and does not award an early crossing', () => {
-		expect(checkPlan([4, 0, 4], 10, true)).toBeNull();
-		expect(checkPlan([4, 0, 4], 12, true)?.message).toContain('8m 더');
-		expect(checkPlan(firstTry, 12, true)?.message).toContain('8m 남');
-		expect(checkPlan(steady, 12, true)).toMatchObject({
-			onTarget: true,
-			stopped: false,
-			success: false
-		});
-		expect(checkPlan([1, 0, 2], 12, false)?.success).toBe(true);
-		expect(checkPlan([3, 0, 3], 12, false)?.success).toBe(false);
-		expect(checkPlan([0, 0, 4], 12, false)?.success).toBe(false);
-		expect(checkPlan([2, 1, 4], 12, false)?.success).toBe(false);
-	});
-	it('accepts exactly five of the 729 possible final plans', () => {
-		const solutions: Plan[] = [];
+	it('each of the 729 speed plans gives its own distance at every boundary', () => {
 		for (let first = 0; first <= 4; first += 0.5)
 			for (let middle = 0; middle <= 4; middle += 0.5)
 				for (let last = 0; last <= 4; last += 0.5) {
 					const plan: Plan = [first, middle, last];
-					expect(checkPlan(plan, 11.999, true)).toBeNull();
-					const result = checkPlan(plan, 12, true);
-					expect(result?.distance).toBe((first + middle + last) * 4);
-					if (result?.success) solutions.push(plan);
+					const record = planned(plan);
+					expect(readingAt(record, 4).distance).toBe(first * 4);
+					expect(readingAt(record, 8).distance).toBe((first + middle) * 4);
+					expect(readingAt(record, 12).distance).toBe((first + middle + last) * 4);
 				}
-		expect(solutions).toEqual([
-			[2, 0, 4],
-			[2.5, 0, 3.5],
-			[3, 0, 3],
-			[3.5, 0, 2.5],
-			[4, 0, 2]
-		]);
 	});
 });

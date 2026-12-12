@@ -5,11 +5,9 @@
 	import DriveChart from './DriveChart.svelte';
 	import {
 		changeSpeed,
-		checkPlan,
 		duration,
 		elapsed,
 		example,
-		firstTry,
 		interval,
 		planned,
 		readingAt,
@@ -21,7 +19,7 @@
 	} from '$lib/data/motion-graphs';
 
 	let { prompt }: { prompt: string } = $props();
-	const stages = ['내가 운전하기', '기록에서 찾기', '그래프로 운전하기', '목표에 맞추기'];
+	const stages = ['내가 운전하기', '예시 기록 보기', '그래프로 운전하기'];
 	const speeds = [
 		{ label: '느리게', value: 1 },
 		{ label: '보통', value: 2 },
@@ -37,22 +35,16 @@
 		plan: Plan;
 		commands: Command[];
 		next: number;
-		changed: boolean;
 	}
 	function fresh(plan: Plan): Run {
-		return { phase: 'ready', end: 0, cursor: null, plan, commands: [], next: 2, changed: false };
+		return { phase: 'ready', end: 0, cursor: null, plan, commands: [], next: 2 };
 	}
 	let ready = $state(false);
 	let dashboard = $state<HTMLDivElement>();
 	let stage = $state(0);
-	let runs = $state([fresh(steady), fresh(example), fresh(steady), fresh(firstTry)]);
+	let runs = $state([fresh(steady), fresh(example), fresh(steady)]);
 	let slow = $state(false);
 	let reduce = $state(false);
-	let selected = $state(-1);
-	let compare = $state(false);
-	let choosingTime = $state(false);
-	let hint = $state(0);
-	let solved = $state<Plan[]>([]);
 	let frame = 0;
 	let anchor = 0;
 	let started = 0;
@@ -60,8 +52,7 @@
 	const run = $derived(runs[stage]);
 	const direct = $derived(stage === 0);
 	const inspect = $derived(stage === 1);
-	const planning = $derived(stage >= 2);
-	const final = $derived(stage === 3);
+	const planning = $derived(stage === 2);
 	const running = $derived(run.phase === 'playing');
 	const paused = $derived(run.phase === 'paused');
 	const done = $derived(run.phase === 'complete');
@@ -69,7 +60,7 @@
 	const commands = $derived(direct ? run.commands : planned(run.plan));
 	const shown = $derived(readingAt(commands, run.cursor ?? run.end));
 	const speed = $derived(run.phase === 'ready' ? 0 : shown.speed);
-	const result = $derived(planning ? checkPlan(run.plan, run.end, final) : null);
+	const selected = $derived(inspect && done && reviewing ? Math.floor(shown.time / interval) : -1);
 	const active = $derived(running || reviewing || done ? speed : run.next);
 	const hadStop = $derived(run.commands.some((c) => c.speed === 0 && c.time < run.end));
 	const task = $derived.by(() => {
@@ -79,16 +70,14 @@
 			if (running && speed === 0) return '시계와 기록선을 보세요. ‘보통’을 누르면 다시 달려요.';
 			return prompt;
 		}
-		if (inspect) {
-			if (!done) return '예시 기록을 보며 차가 어디서 멈추는지 살펴보세요.';
-			if (choosingTime) return '2초와 6초의 점을 번갈아 보세요. 언제 더 빨랐나요?';
-			return compare
-				? '처음과 마지막 4초 중 더 빠른 구간을 그래프에서 눌러 보세요.'
-				: '차가 멈춰 있던 구간을 그래프에서 눌러 보세요.';
-		}
-		if (final) return '가운데 4초는 꼭 쉬고, 12초가 됐을 때 24m 표지에 있어야 해요.';
-		if (!run.changed && !done) return '속력 선이 평평해요. 그대로 출발하면 차가 움직일까요?';
-		return '처음에는 달리고, 가운데는 쉬고, 마지막에는 처음보다 빠르게 달려 보세요.';
+		if (inspect)
+			return done
+				? '그래프에서 구간을 누르면 그때의 자동차 위치와 속력이 보여요.'
+				: '예시 자동차가 달리는 모습과 이동 거리 그래프를 함께 살펴보세요.';
+		if (run.phase === 'ready')
+			return '동그라미를 위아래로 끌거나 ＋, −로 세 구간의 속력을 정해 보세요.';
+		if (done && !reviewing) return '12초 동안의 기록이에요. 속력을 바꿔 다시 달려 볼 수 있어요.';
+		return '위 그래프는 속력, 아래 그래프는 지금까지 간 거리를 보여 줘요.';
 	});
 	const status = $derived.by(() => {
 		if (paused && !reviewing) return '차와 시계, 기록을 함께 멈췄어요. 이어서 볼 수 있어요.';
@@ -108,32 +97,17 @@
 		}
 		if (inspect) {
 			if (!done) return '내가 운전한 기록은 첫 장면에 따로 남아 있어요.';
-			if (choosingTime)
-				return '2초에는 4m에서 달리고, 6초에는 8m에서 멈춰 있어요. 더 높은 점이 더 빠른 건 아니에요.';
-			if (selected < 0)
-				return compare
-					? '처음에는 8m, 마지막에는 16m를 더 갔어요. 어느 선이 가파른가요?'
-					: '12초 기록을 마쳤어요. 가로로 이어진 선을 찾아보세요.';
-			if (compare)
-				return selected === 2
-					? '맞아요! 같은 4초에 16m를 간 마지막이 더 빨라요. 선이 가파른 정도를 기울기라고 해요.'
-					: selected === 1
-						? '이때는 쉬고 있어요. 처음과 마지막을 비교해 보세요.'
-						: '처음에는 8m를 갔어요. 마지막에는 얼마나 더 갔나요?';
-			return selected === 1
-				? '맞아요! 4~8초에는 8m → 8m, 줄곧 같은 자리에 있었어요.'
-				: '이 구간에서는 시간이 지날수록 간 거리가 늘어요. 선이 옆으로만 가는 곳을 찾아보세요.';
+			if (selected === 0) return '처음 4초에 8m를 갔어요. 차가 달리면서 선이 올라가요.';
+			if (selected === 1) return '4~8초에는 8m에서 멈춰 있어요. 시간이 흘러도 선의 높이는 같아요.';
+			if (selected === 2)
+				return '마지막 4초에 16m를 더 갔어요. 처음보다 두 배 빨라서 선도 더 가파르게 올라가요.';
+			return '처음 4초에 8m를 가고, 4초 동안 쉬었다가 마지막 4초에 16m를 더 갔어요.';
 		}
-		if (result) {
-			if (!final && !run.changed)
-				return '2m/s로 계속 달려서 24m를 갔어요. 속력 선은 평평해도 이동 거리 선은 올라가요.';
-			return result.message;
+		if (done && !reviewing) {
+			const distances = run.plan.map((v) => v * interval + 'm');
+			return '4초마다 간 거리는 ' + distances.join(', ') + '예요.';
 		}
-		if (run.phase === 'ready')
-			return run.changed
-				? '계획을 바꿨어요. 처음부터 다시 출발해요.'
-				: '선의 동그라미를 위아래로 끌거나 ＋, −로 조절해 보세요.';
-		if (final) return '24m 표지를 지나도 계속 달려요. 두 조건은 12초에 확인해요.';
+		if (run.phase === 'ready') return '속력을 바꾸면 처음부터 다시 출발해요.';
 		return speed === 0
 			? '속력이 0일 때는 이동 거리 선이 옆으로 이어져요.'
 			: '속력 선이 0보다 높으면 차는 계속 달려요.';
@@ -154,14 +128,7 @@
 
 	function advanceTo(seconds: number) {
 		run.end = Math.min(duration, seconds);
-		if (run.end < duration) return;
-		run.phase = 'complete';
-		if (
-			final &&
-			checkPlan(run.plan, run.end, true)?.success &&
-			!solved.some((p) => p.every((v, i) => v === run.plan[i]))
-		)
-			solved.push([...run.plan]);
+		if (run.end >= duration) run.phase = 'complete';
 	}
 	function sync(now: number) {
 		advanceTo(elapsed(anchor, started, now, slow ? 0.5 : 1));
@@ -228,36 +195,21 @@
 		pause();
 		stage = index;
 	}
-	function reset(plan = run.plan, changed = false) {
+	function reset(plan = run.plan) {
 		cancelAnimationFrame(frame);
-		runs[stage] = { ...fresh(plan), changed };
-		if (inspect) {
-			selected = -1;
-			compare = false;
-			choosingTime = false;
-		}
+		runs[stage] = fresh(plan);
 	}
 	function edit(index: number, value: number) {
 		if (value === run.plan[index]) return;
 		const next: [number, number, number] = [...run.plan];
 		next[index] = value;
-		reset(next, true);
+		reset(next);
 	}
 	function seek(seconds: number) {
 		run.cursor = seconds < run.end ? seconds : null;
-		if (inspect) {
-			selected = -1;
-			choosingTime = false;
-		}
 	}
 	function pick(index: number) {
 		seek(index * interval + interval / 2);
-		selected = index;
-	}
-	function compareAt(time: number) {
-		pick(time < 4 ? 0 : 1);
-		compare = false;
-		choosingTime = true;
 	}
 	onMount(() => {
 		ready = true;
@@ -298,7 +250,9 @@
 	<div class:pending={!ready} inert={!ready}>
 		<div class="stages" role="group" aria-label="실험 장면">
 			{#each stages as label, i (label)}
-				<button aria-pressed={stage === i} onclick={() => switchStage(i)}>{label}</button>
+				<button aria-pressed={stage === i} onclick={() => switchStage(i)}
+					><span>{label}</span></button
+				>
 			{/each}
 		</div>
 		<div class="dashboard" bind:this={dashboard}>
@@ -307,9 +261,8 @@
 				distance={shown.distance}
 				{commands}
 				end={run.end}
-				goal={final}
 				showTrail={inspect}
-				mark={inspect && selected === 1}
+				mark={selected === 1}
 			/>
 			<div class="meters" class:waiting={running && speed === 0}>
 				<div>
@@ -355,7 +308,7 @@
 					<button class="primary" onclick={() => seek(run.end)}>기록 끝으로</button>
 				{/if}
 				{#if run.phase !== 'ready'}
-					<button onclick={() => reset(run.plan, run.changed)}
+					<button onclick={() => reset()}
 						>{direct ? '새로 운전하기' : inspect ? '예시 다시 보기' : '처음으로'}</button
 					>
 				{/if}
@@ -381,56 +334,12 @@
 				end={run.end}
 				compact={planning}
 				choose={inspect && done ? pick : undefined}
-				selected={inspect ? selected : -1}
-				compare={inspect && compare}
+				{selected}
 			/>
 		</div>
 		{#if planning}
-			<div class="status" role="status" class:success={result?.success}>
-				{#if result && final}
-					<b
-						>12초 결과 · {result.stopped ? '4초 기다림' : '가운데도 달림'} · {result.distance}m {result.onTarget
-							? '목표 일치'
-							: ''}</b
-					>
-				{/if}
-				<p>{status}</p>
-			</div>
-			{#if final}
-				{#if result?.success}
-					<button class="primary" onclick={() => reset(firstTry)}>다른 계획으로도 해보기</button>
-				{:else}
-					<button aria-expanded={hint > 0} onclick={() => (hint = hint === 2 ? 0 : hint + 1)}
-						>{hint === 0 ? '힌트 보기' : hint === 1 ? '두 번째 힌트' : '힌트 접기'}</button
-					>
-					{#if hint >= 1}<p>가운데 4초 동안 기다리려면 속력 선을 어디까지 내려야 할까요?</p>{/if}
-					{#if hint === 2}<p>
-							처음 4초에 간 거리와 마지막 4초에 간 거리를 더해 보세요. 둘을 합해 24m가 되면 돼요.
-						</p>{/if}
-				{/if}
-				{#if solved.length}
-					<p class="note">내가 찾은 방법 · 구간별 속력(m/s)</p>
-					{#each solved as plan (plan.join(','))}
-						<p class="method">{plan.join(' → ')} · 24m</p>
-					{/each}
-				{/if}
-			{/if}
+			<p class="status" role="status">{status}</p>
 		{:else if inspect && done}
-			<div class="actions">
-				<button
-					aria-pressed={compare}
-					onclick={() => {
-						compare = !compare;
-						seek(run.end);
-					}}>{compare ? '멈춘 구간 찾기' : '빠른 구간 찾기'}</button
-				>
-				<button aria-pressed={choosingTime && shown.time === 2} onclick={() => compareAt(2)}
-					>2초 보기</button
-				>
-				<button aria-pressed={choosingTime && shown.time === 6} onclick={() => compareAt(6)}
-					>6초 보기</button
-				>
-			</div>
 			<p class="note">도로의 점은 1초마다 찍었어요. 4~8초의 점은 모두 8m에 겹쳐요.</p>
 		{/if}
 		{#if !running && run.end > 0}
@@ -569,8 +478,11 @@
 		outline-offset: 3px;
 	}
 	.stages,
-	.drive,
 	.meters {
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.drive {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
@@ -592,7 +504,6 @@
 		font-weight: 700;
 	}
 	.meters {
-		grid-template-columns: repeat(3, 1fr);
 		margin: 12px 0 14px;
 	}
 	.meters div {
@@ -678,10 +589,6 @@
 	.status {
 		margin: 10px 0;
 	}
-	.lab .success,
-	.method {
-		color: #ffdaab;
-	}
 	.model-notes {
 		margin: 6px 0 0;
 	}
@@ -760,6 +667,12 @@
 		}
 		.lab p.note {
 			font-size: 13px;
+		}
+	}
+	@media (max-width: 380px) {
+		.stages button span {
+			display: inline-block;
+			max-width: 4.2em;
 		}
 	}
 	@media (max-width: 369px) {
