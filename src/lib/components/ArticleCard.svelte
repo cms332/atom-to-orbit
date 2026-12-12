@@ -1,4 +1,12 @@
 <script lang="ts">
+	import DriveRoad from './DriveRoad.svelte';
+	import SoundAir from './SoundAir.svelte';
+	import CoasterRail from './CoasterRail.svelte';
+	import RainShape from './RainShape.svelte';
+	import MoonRoad from './MoonRoad.svelte';
+	import SirenScene from './SirenScene.svelte';
+	import BellMediumPanel from './BellMediumPanel.svelte';
+	import StrawDiagram from './StrawDiagram.svelte';
 	import TrainJumpScene from './TrainJumpScene.svelte';
 	import JumpScene from './JumpScene.svelte';
 	import { jumpTrajectories } from '$lib/data/gravity-jump';
@@ -21,7 +29,31 @@
 		aria-labelledby={`article-title-${article.slug}`}
 		aria-describedby={`article-intro-${article.slug}`}
 		><div class="article-art">
-			{#if article.diagram === 'ball-orbit'}<img
+			{#if article.diagram === 'motion-graphs'}<div class="instrument-thumbnail">
+					<DriveRoad thumbnail />
+				</div>
+			{:else if article.diagram === 'loudness'}<div class="instrument-thumbnail">
+					<SoundAir thumbnail />
+				</div>
+			{:else if article.diagram === 'coaster'}<div class="instrument-thumbnail">
+					<CoasterRail />
+				</div>
+			{:else if article.diagram === 'raindrop'}<div class="instrument-thumbnail">
+					<RainShape diameter={4.5} />
+				</div>
+			{:else if article.diagram === 'moon-drive'}<div class="instrument-thumbnail">
+					<MoonRoad fraction={0.5} />
+				</div>
+			{:else if article.diagram === 'siren'}<div class="instrument-thumbnail">
+					<SirenScene speed={120} elapsed={2.45} />
+				</div>
+			{:else if article.diagram === 'space-sound'}<div class="instrument-thumbnail">
+					<BellMediumPanel air time={1.6} started detected={false} />
+				</div>
+			{:else if article.diagram === 'drinking-straw'}<div class="instrument-thumbnail">
+					<StrawDiagram heightCm={10} compact />
+				</div>
+			{:else if article.diagram === 'ball-orbit'}<img
 					src="/ball-orbit.svg"
 					width="440"
 					height="294"
@@ -90,6 +122,11 @@
 </article>
 
 <style>
+	.instrument-thumbnail {
+		background: #102e36;
+		height: 100%;
+		border-radius: inherit;
+	}
 	.jump-thumbnail {
 		background: #102d35;
 		border-radius: inherit;

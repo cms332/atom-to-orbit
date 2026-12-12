@@ -4,6 +4,7 @@ import { iceSources } from '../data/melting-ice';
 export const meltingIceArticle: Article = {
 	slug: 'will-melting-ice-overflow',
 	date: '2026-12-02',
+	updated: '2026-12-03',
 	title: '컵에 떠 있는 얼음이 다 녹으면 물이 넘칠까?',
 	category: '물과 얼음',
 	categoryId: 'water-and-ice',

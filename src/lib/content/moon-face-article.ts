@@ -31,6 +31,7 @@ export const moonFaceArticle: Article = {
 	categoryId: 'cosmos',
 	diagram: 'moon-face',
 	date: '2026-11-07',
+	updated: '2026-11-28',
 	intro:
 		'보름달에서 토끼를 찾아본 적 있나요? 다음 보름달에도 그 무늬는 우리를 향해 있어요. 달이 도는데도 말이에요.',
 	takeaway: '친구에게 계속 얼굴을 보여주면서 친구 주위를 한 바퀴 돌아볼까요?',

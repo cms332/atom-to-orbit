@@ -8,6 +8,7 @@ export const earthMoonArticle: Article = {
 	intro:
 		'지구와 달 사이에 지구를 몇 개나 놓을 수 있을까요? 익숙한 공으로 크기와 거리를 비교해 봅시다.',
 	date: '2026-10-19',
+	updated: '2026-10-23',
 	diagram: 'moon',
 	sourceIds: [
 		'earth-facts',

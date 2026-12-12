@@ -2,6 +2,7 @@ import type { Article } from './articles';
 
 export const atomicSpaceArticle: Article = {
 	slug: 'empty-space-in-atoms',
+	date: '2026-10-23',
 	title: '원자는 거의 빈 공간인데, 왜 책상은 단단할까?',
 	category: '미시 세계',
 	categoryId: 'micro',

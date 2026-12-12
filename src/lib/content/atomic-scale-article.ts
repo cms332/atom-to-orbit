@@ -7,6 +7,7 @@ export const atomicScaleArticle: Article = {
 	categoryId: 'micro',
 	intro: '우리가 손으로 만지는 탁구공 하나. 이 작은 공도 원자와 비교하면 얼마나 거대할까요?',
 	date: '2026-10-19',
+	updated: '2026-10-23',
 	diagram: 'atom',
 	sourceIds: ['nist', 'ittf', 'moon', 'atomic-radius-definitions', 'nano-units'],
 	opening: [

@@ -4,6 +4,7 @@ import { submarineSources } from '../data/submarine';
 export const submarineArticle: Article = {
 	slug: 'how-submarines-dive-and-surface',
 	date: '2026-12-03',
+	updated: '2026-12-12',
 	title: '잠수함은 어떻게 가라앉았다가 다시 떠오를까?',
 	category: '물과 얼음',
 	categoryId: 'water-and-ice',

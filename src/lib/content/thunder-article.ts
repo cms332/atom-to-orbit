@@ -5,6 +5,7 @@ import { lightSpeed } from '../data/earth-moon-sources';
 export const thunderArticle: Article = {
 	slug: 'why-thunder-comes-after-lightning',
 	date: '2026-12-02',
+	updated: '2026-12-12',
 	title: '번개가 번쩍인 뒤, 천둥은 왜 늦게 들릴까?',
 	category: '빛과 소리',
 	categoryId: 'light-and-sound',

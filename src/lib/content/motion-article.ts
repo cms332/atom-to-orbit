@@ -8,6 +8,7 @@ export const motionArticle: Article = {
 	intro:
 		'우리가 가만히 앉아 있는 지금도 지구는 빠르게 움직이고 있습니다. 그런데 왜 그 움직임을 느끼지 못할까요?',
 	date: '2026-10-21',
+	updated: '2026-10-23',
 	diagram: 'motion',
 	sourceIds: [
 		'motion-rotation',

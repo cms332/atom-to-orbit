@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { articles } from '../src/lib/content/articles';
+import { articles, nextStories } from '../src/lib/content/articles';
 
 test('article format and source disclosures are consistent across all articles', async ({
 	page
@@ -22,15 +22,19 @@ test('article format and source disclosures are consistent across all articles',
 			1
 		);
 		await expect(page.locator('article summary')).toHaveCount(
-			article.diagram === 'floating'
-				? 6
-				: ['moon-face', 'winter-days'].includes(article.diagram)
-					? 5
-					: ['sky-colors', 'thunder', 'melting-ice', 'gravity-jump'].includes(article.diagram)
-						? 4
-						: ['moon', 'starlight', 'submarine'].includes(article.diagram)
-							? 2
-							: 3
+			article.diagram === 'motion-graphs'
+				? 7
+				: article.diagram === 'floating' || article.diagram === 'loudness'
+					? 6
+					: ['moon-face', 'winter-days', 'coaster'].includes(article.diagram)
+						? 5
+						: ['sky-colors', 'thunder', 'melting-ice', 'gravity-jump', 'raindrop'].includes(
+									article.diagram
+							  )
+							? 4
+							: ['moon', 'starlight', 'submarine', 'drinking-straw'].includes(article.diagram)
+								? 2
+								: 3
 		);
 		for (const selector of [
 			'.article-header',
@@ -61,7 +65,10 @@ test('article format and source disclosures are consistent across all articles',
 		).toEqual(['explorer-invitation', 'article-sources', 'next']);
 		await expect(page.locator('.explorer-invitation h2')).toHaveText('직접 탐험해 보세요.');
 		await expect(page.locator('.next h2')).toHaveText('다음 이야기');
-		await expect(page.locator('.next a')).toHaveCount(articles.length - 1);
+		await expect(page.locator('.next a[href="/articles/"]')).toHaveText('과학 이야기 전체 보기 →');
+		await expect(page.locator('.next .text-link')).toHaveText(
+			nextStories[article.diagram].map((other) => other.title + ' →')
+		);
 		await page.evaluate(() => document.fonts.ready);
 		await page
 			.locator('article figure')
@@ -135,14 +142,18 @@ test('article format and source disclosures are consistent across all articles',
 	expect(errors).toEqual([]);
 });
 
-test('article sources and figure references open without JavaScript', async ({ browser }, info) => {
+test('article sources and figure references open without JavaScript', async ({
+	browser,
+	baseURL
+}, info) => {
 	const context = await browser.newContext({
+		baseURL,
 		javaScriptEnabled: false,
 		viewport: info.project.use.viewport
 	});
 	const page = await context.newPage();
 	for (const article of articles) {
-		await page.goto(`http://127.0.0.1:4173/articles/${article.slug}/`);
+		await page.goto(`/articles/${article.slug}/`);
 		const sources = page.locator('.sources-disclosure');
 		await expect(sources).not.toHaveAttribute('open');
 		if (article.diagram === 'atomic-space') {

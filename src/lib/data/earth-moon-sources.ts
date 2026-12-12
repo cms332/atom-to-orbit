@@ -8,6 +8,13 @@ export const lightSpeed = {
 
 export const earthMoonSources: ScienceSource[] = [
 	{
+		id: 'moon-ld',
+		label: 'NASA/JPL CNEOS · Lunar Distance',
+		url: 'https://cneos.jpl.nasa.gov/glossary/LD.html',
+		accessedAt: '2026-12-12',
+		basis: '달 거리 단위인 1LD를 384,400km로 정한 근거예요.'
+	},
+	{
 		id: 'moon-space-place',
 		label: 'NASA Space Place · How Far Away Is the Moon?',
 		url: 'https://spaceplace.nasa.gov/moon-distance/en/',
@@ -21,7 +28,7 @@ export const earthMoonSources: ScienceSource[] = [
 		url: 'https://www.jpl.nasa.gov/edu/resources/lesson-plan/modeling-the-earth-moon-system/',
 		accessedAt: '2026-10-23',
 		basis:
-			'공으로 지구·달의 크기와 거리를 같은 비율로 줄이는 교육 활동. A2O는 지구 모형 지름을 24cm로 정하고, 기존 NASA 평균 지름·거리를 같은 비율로 환산했습니다. 모든 농구공이나 테니스공의 규격을 뜻하지 않습니다.'
+			'공으로 지구·달의 크기와 거리를 같은 비율로 줄이고, 같은 거리를 자동차로 간다면 몇 달이 걸릴지 생각해 보는 수업이에요.'
 	},
 	{
 		id: 'moon-webb-light',
