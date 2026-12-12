@@ -171,8 +171,9 @@
 	{/if}
 	<SirenScene {speed} elapsed={sceneTime} />
 	<p class="wave-note">
-		{speed ? '차 뒤쪽은 듬성듬성, 앞쪽은 촘촘해요.' : '차가 멈춰 있으면 앞뒤 간격이 같아요.'} 물결은 일부만
-		그렸어요.
+		{speed
+			? '차 앞쪽의 둥근 선은 촘촘하고 뒤쪽은 듬성듬성해요.'
+			: '차가 멈춰 있으면 앞뒤 간격이 같아요.'} 물결은 일부만 그렸어요.
 	</p>
 	<div class="readings">
 		<div><span>차가 내는 소리</span><strong>높이가 일정해요</strong></div>
