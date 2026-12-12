@@ -31,6 +31,7 @@ export const ballOrbitSources: ScienceSource[] = [
 export const ballOrbitArticle: Article = {
 	slug: 'how-fast-to-throw-a-ball-around-earth',
 	date: '2026-12-03',
+	updated: '2026-12-12',
 	title: '얼마나 빠르게 공을 던져야 지구를 한 바퀴 돌 수 있을까?',
 	category: '중력과 우주',
 	categoryId: 'gravity-and-space',

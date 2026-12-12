@@ -4,6 +4,7 @@ import { jumpSources } from '../data/gravity-jump';
 export const gravityJumpArticle: Article = {
 	slug: 'how-high-can-you-jump-on-the-moon',
 	date: '2026-12-02',
+	updated: '2026-12-03',
 	title: '달에서는 얼마나 높이 점프할 수 있을까?',
 	category: '중력과 우주',
 	categoryId: 'gravity-and-space',

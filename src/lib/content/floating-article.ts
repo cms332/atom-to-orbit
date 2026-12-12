@@ -8,6 +8,7 @@ export const floatingArticle: Article = {
 	categoryId: 'cosmos',
 	diagram: 'floating',
 	date: '2026-12-01',
+	updated: '2026-12-02',
 	intro:
 		'우주에도 중력이 있는데, 왜 사람과 물건이 떠 있을까요? 함께 떨어지는 공과 방에서 그 이유를 찾아봅니다.',
 	opening: [

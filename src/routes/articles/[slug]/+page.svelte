@@ -1,4 +1,21 @@
 <script lang="ts">
+	import MotionGraphLab from '$lib/components/MotionGraphLab.svelte';
+	import SoundLab from '$lib/components/SoundLab.svelte';
+	import CoasterLab from '$lib/components/CoasterLab.svelte';
+	import SpaceSoundLab from '$lib/components/SpaceSoundLab.svelte';
+	import ArticleQuiz from '$lib/components/ArticleQuiz.svelte';
+	import RaindropLab from '$lib/components/RaindropLab.svelte';
+	import RainBreakup from '$lib/components/RainBreakup.svelte';
+	import FaucetDrops from '$lib/components/FaucetDrops.svelte';
+	import { rainQuestions } from '$lib/content/raindrop-article';
+	import MoonDriveLab from '$lib/components/MoonDriveLab.svelte';
+	import { moonDriveQuestions } from '$lib/content/moon-drive-article';
+	import { presetSpeeds, roadKm } from '$lib/data/moon-drive';
+	import SirenLab from '$lib/components/SirenLab.svelte';
+	import { sirenQuestions } from '$lib/content/siren-article';
+	import { spaceSoundQuestions } from '$lib/content/space-sound-article';
+	import StrawPressureLab from '$lib/components/StrawPressureLab.svelte';
+	import StrawQuiz from '$lib/components/StrawQuiz.svelte';
 	import BallOrbitLab from '$lib/components/BallOrbitLab.svelte';
 	import TrainJumpLab from '$lib/components/TrainJumpLab.svelte';
 	import SubmarineLab from '$lib/components/SubmarineLab.svelte';
@@ -34,10 +51,12 @@
 	import SkyComparison from '$lib/components/SkyComparison.svelte';
 	import SkyQuiz from '$lib/components/SkyQuiz.svelte';
 	import { sourceById } from '$lib/data/science';
-	import { articles } from '$lib/content/articles';
+	import { articleImage } from '$lib/content/article-images';
+	import { nextStories } from '$lib/content/articles';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 	let article = $derived(data.article);
+	const articleUrl = $derived(`https://a2o.kr/articles/${article.slug}/`);
 	let noonOffset = $state(0);
 	const iceExperiment = $derived(
 		article.diagram === 'melting-ice' ? new IceExperiment() : undefined
@@ -86,12 +105,16 @@
 		JSON.stringify({
 			'@context': 'https://schema.org',
 			'@type': 'Article',
+			url: articleUrl,
 			headline: article.title,
 			description: article.intro,
+			image: articleImage(article.slug),
 			datePublished: article.date,
+			dateModified: article.updated,
 			inLanguage: 'ko-KR',
 			articleSection: article.category,
-			mainEntityOfPage: `https://a2o.kr/articles/${article.slug}/`,
+			mainEntityOfPage: articleUrl,
+			isPartOf: { '@type': 'CollectionPage', name: '과학 이야기', url: 'https://a2o.kr/articles/' },
 			author: { '@type': 'Organization', name: 'A2O', url: 'https://a2o.kr/' },
 			publisher: { '@type': 'Organization', name: 'A2O — Atom to Orbit', url: 'https://a2o.kr/' }
 		}).replace(/</g, '\\u003c')
@@ -104,13 +127,17 @@
 <PageMeta title={article.title} description={article.intro} />
 <svelte:head>
 	{#if article.date}<meta property="article:published_time" content={article.date} />{/if}
+	{#if article.updated}<meta property="article:modified_time" content={article.updated} />{/if}
 	<!-- Only typed editorial metadata is serialized; all less-than characters are JSON-escaped. -->
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
 	{@html schemaMarkup}
 </svelte:head>
 {#key article.slug}
 	<article class="wrap page-content" use:revealSourceReferences>
-		<header class="article-header reading">
+		<header
+			class="article-header reading"
+			class:experiment-first={['coaster', 'loudness', 'motion-graphs'].includes(article.diagram)}
+		>
 			<a class="text-link" href="/articles/">← 과학 이야기</a>
 			<p class="article-category">{article.category}</p>
 			<h1>{article.title}</h1>
@@ -118,7 +145,15 @@
 		</header>
 		<div class="reading article-body">
 			{#each article.opening ?? [] as paragraph (paragraph)}<p>{paragraph}</p>{/each}
-			<p class="lead">{article.takeaway}</p>
+			{#if article.diagram === 'motion-graphs'}
+				<MotionGraphLab prompt={article.takeaway} />
+			{:else if article.diagram === 'loudness'}
+				<SoundLab prompt={article.takeaway} />
+			{:else if article.diagram === 'coaster'}
+				<CoasterLab prompt={article.takeaway} />
+			{:else}
+				<p class="lead">{article.takeaway}</p>
+			{/if}
 			{#if iceExperiment}<IceMeltCup experiment={iceExperiment} />{/if}
 			{#if article.diagram === 'motion'}<MotionSpeeds sourceIds={article.sourceIds} />{/if}
 			<nav class="article-nav" aria-label="이 글의 순서">
@@ -136,6 +171,21 @@
 					<p>{section.text}</p>
 					{#each section.paragraphs ?? [] as paragraph (paragraph)}<p>{paragraph}</p>{/each}
 					{#if section.keyPoint}<p class="key-point">{section.keyPoint}</p>{/if}
+					{#if section.visual === 'drive-times'}
+						<table class="drive-times" aria-label="같은 길을 달리는 시간 비교">
+							<thead
+								><tr
+									><th scope="col">자동차의 빠르기</th><th scope="col">도착까지 걸리는 시간</th></tr
+								></thead
+							><tbody>
+								{#each presetSpeeds as speed (speed)}<tr
+										><th scope="row">시속 {speed}km</th><td
+											>약 {Math.round(roadKm / speed / 24)}일</td
+										></tr
+									>{/each}
+							</tbody>
+						</table>
+					{/if}
 					{#if section.visual === 'thunder-speeds'}<ThunderSpeeds />{/if}
 					{#if section.visual === 'thunder-waits'}<ThunderWaits />{/if}
 					{#if section.aside}<aside>
@@ -145,7 +195,7 @@
 					{#if section.details}<ArticleDisclosure label={section.details.title}>
 							{#each section.details.paragraphs as paragraph (paragraph)}<p>{paragraph}</p>{/each}
 						</ArticleDisclosure>{/if}
-					{#if (section.sourceIds?.length ?? 0) > 0 && ['starlight', 'sky-colors', 'floating', 'winter-days', 'thunder', 'melting-ice', 'gravity-jump', 'submarine', 'train-jump', 'ball-orbit'].includes(article.diagram)}<div
+					{#if (section.sourceIds?.length ?? 0) > 0 && ['starlight', 'sky-colors', 'floating', 'winter-days', 'thunder', 'melting-ice', 'gravity-jump', 'submarine', 'train-jump', 'ball-orbit', 'drinking-straw', 'space-sound', 'siren', 'moon-drive', 'raindrop', 'coaster', 'loudness', 'motion-graphs'].includes(article.diagram)}<div
 							class="section-references"
 							role="group"
 							aria-label="이 내용의 근거"
@@ -157,6 +207,21 @@
 								>{/each}
 						</div>{/if}
 					{#if section.visual === 'thunder-travel'}<ThunderTravel />{/if}
+					{#if section.visual === 'straw-pressure'}<StrawPressureLab />{/if}
+					{#if section.visual === 'bell-comparison'}<SpaceSoundLab />{/if}
+					{#if section.visual === 'siren-pass'}<SirenLab />{/if}
+					{#if section.visual === 'moon-road'}<MoonDriveLab />{/if}
+					{#if section.visual === 'rain-shape'}<RaindropLab />{/if}
+					{#if section.visual === 'rain-faucet'}<FaucetDrops />{/if}
+					{#if section.visual === 'rain-breakup'}<RainBreakup />{/if}
+					{#if section.visual === 'suit-radio'}<figure class="radio-diagram">
+							<img
+								src="/suit-radio.svg"
+								width="480"
+								height="157"
+								alt="마이크가 목소리를 받으면 두 우주복 사이를 전파 신호가 건너고, 이어폰이 다시 소리를 내요."
+							/>
+						</figure>{/if}
 					{#if section.visual === 'gravity-jump'}<GravityJump />{/if}
 					{#if section.visual === 'submarine-cutaway'}
 						<figure class="submarine-cutaway">
@@ -205,6 +270,27 @@
 					{#if article.closing.keyPoint}<p class="key-point">{article.closing.keyPoint}</p>{/if}
 				</section>{/if}
 			{#if article.diagram === 'moon-face'}<MoonQuiz />{/if}
+			{#if article.diagram === 'drinking-straw'}<StrawQuiz />{/if}
+			{#if article.diagram === 'raindrop'}<ArticleQuiz
+					heading="이제 빗방울을 어떻게 그릴까요?"
+					label="빗방울 이야기 확인 문제"
+					questions={rainQuestions}
+				/>{/if}
+			{#if article.diagram === 'moon-drive'}<ArticleQuiz
+					heading="여행이 끝났어요"
+					label="달까지 자동차 여행 확인 문제"
+					questions={moonDriveQuestions}
+				/>{/if}
+			{#if article.diagram === 'siren'}<ArticleQuiz
+					heading="어떤 소리가 들릴까요?"
+					label="사이렌 이야기 확인 문제"
+					questions={sirenQuestions}
+				/>{/if}
+			{#if article.diagram === 'space-sound'}<ArticleQuiz
+					heading="어디까지 들릴까요?"
+					label="우주 소리 이야기 확인 문제"
+					questions={spaceSoundQuestions}
+				/>{/if}
 			{#if article.diagram === 'starlight'}<StarlightQuiz />{/if}
 			{#if article.diagram === 'sky-colors'}
 				<p class="note">
@@ -268,7 +354,78 @@
 			{/if}
 			<aside class="explorer-invitation">
 				<h2>직접 탐험해 보세요.</h2>
-				{#if article.diagram === 'ball-orbit'}
+				{#if article.diagram === 'motion-graphs'}
+					<p>
+						자동차로 달까지 간다면 얼마나 걸릴까요? 달리는 빠르기를 바꾸고 하루 동안 간 거리를
+						비교해 보세요.
+					</p>
+					<a class="primary" href="/articles/how-long-to-drive-to-the-moon/"
+						>달까지 자동차로 가 보기 ↗</a
+					>
+				{:else if article.diagram === 'loudness'}
+					<p>
+						구급차가 내 옆을 지나갈 때 사이렌의 음이 갑자기 낮아지는 것처럼 들려요. 운전석에서
+						조절기를 바꾼 걸까요?
+					</p>
+					<a class="primary" href="/articles/why-sirens-change-pitch/"
+						>지나가는 사이렌 들어 보기 ↗</a
+					>
+				{:else if article.diagram === 'coaster'}
+					<p>
+						이번에는 땅을 똑같은 빠르기로 박차고 뛰어 보세요. 지구와 달에서 올라가는 높이가
+						같을까요?
+					</p>
+					<a class="primary" href="/articles/how-high-can-you-jump-on-the-moon/"
+						>달에서 점프해 보기 ↗</a
+					>
+				{:else if article.diagram === 'raindrop'}
+					<p>공기는 컵 속의 물도 밀어요. 빨대 위쪽의 공기를 바꾸면 물이 어디까지 올라올까요?</p>
+					<a class="primary" href="/articles/how-do-drinking-straws-work/"
+						>빨대 속 물 높이 바꿔 보기 ↗</a
+					>
+				{:else if article.diagram === 'moon-drive'}
+					<p>이번에는 지구를 농구공만큼 줄여 보세요. 달은 얼마나 먼 곳에 놓아야 할까요?</p>
+					<a class="primary" href="/articles/earth-moon/">지구와 달은 얼마나 떨어져 있을까? ↗</a>
+					<p>
+						달에 도착한 뒤의 이야기도 있어요. <a href="/articles/how-high-can-you-jump-on-the-moon/"
+							>달에서는 얼마나 높이 점프할 수 있을까?</a
+						>
+					</p>
+				{:else if article.diagram === 'siren'}
+					<p>
+						차와 귀 사이에 공기가 없다면 어떻게 될까요? 공기가 있는 곳과 진공에서 같은 종을 울려
+						보세요.
+					</p>
+					<a class="primary" href="/articles/can-you-hear-sound-in-space/"
+						>우주에서 종 울려 보기 ↗</a
+					>
+					<p>
+						멀리서 오는 소리를 기다려 보는 <a href="/articles/why-thunder-comes-after-lightning/"
+							>번개와 천둥 이야기</a
+						>도 있어요.
+					</p>
+				{:else if article.diagram === 'space-sound'}
+					<p>
+						공기가 있는 지구에서는 빛과 소리가 어떻게 도착할까요? 번개를 본 뒤 천둥이 올 때까지
+						기다려 보세요.
+					</p>
+					<a class="primary" href="/articles/why-thunder-comes-after-lightning/"
+						>번개와 천둥 이야기로 ↗</a
+					>
+					<p>
+						다음 이야기에서는 <a href="/articles/why-sirens-change-pitch/"
+							>구급차가 우리 곁을 지날 때 사이렌 소리가 어떻게 달라지는지</a
+						> 들어 봐요.
+					</p>
+				{:else if article.diagram === 'drinking-straw'}
+					<p>
+						잠수함은 탱크 안에 공기를 밀어 넣어 물을 밖으로 내보내요. 물이 빠지면 잠수함은 왜
+						떠오를까요?
+					</p>
+					<a class="primary" href="/articles/how-submarines-dive-and-surface/"
+						>잠수함의 물탱크 조절해 보기 ↗</a
+					>
+				{:else if article.diagram === 'ball-orbit'}
 					<p>지구 둘레를 도는 우주정거장 안에서 공을 살며시 놓으면 어떻게 될까요?</p>
 					<a class="primary" href="/articles/why-astronauts-float/"
 						>우주정거장에서 공을 놓아 보기 ↗</a
@@ -407,16 +564,43 @@
 			</section>
 			<div class="next">
 				<h2>다음 이야기</h2>
-				{#each articles.filter((a) => a.slug !== article.slug) as other (other.slug)}<a
+				{#each nextStories[article.diagram] as other (other.slug)}<a
 						class="text-link"
 						href={`/articles/${other.slug}/`}>{other.title} →</a
 					>{/each}
+				<a class="all-stories" href="/articles/">과학 이야기 전체 보기 →</a>
 			</div>
 		</div>
 	</article>
 {/key}
 
 <style>
+	.drive-times {
+		width: 100%;
+		margin: 20px 0;
+		border-collapse: collapse;
+		font-size: 16px;
+		font-variant-numeric: tabular-nums;
+	}
+	.drive-times th,
+	.drive-times td {
+		padding: 7px 12px;
+		text-align: left;
+	}
+	.drive-times thead {
+		background: var(--soft-teal);
+	}
+	.drive-times tbody th {
+		font-weight: 500;
+	}
+	.radio-diagram {
+		margin: 22px 0;
+	}
+	.radio-diagram img {
+		display: block;
+		width: 100%;
+		height: auto;
+	}
 	.submarine-cutaway {
 		margin: 24px 0;
 	}
@@ -512,6 +696,22 @@
 	.article-header .article-category {
 		margin: 32px 0 0;
 	}
+	.article-header.experiment-first {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		padding-top: 14px;
+	}
+	.experiment-first .article-category,
+	.experiment-first .intro {
+		margin: 0;
+	}
+	.experiment-first h1 {
+		width: 100%;
+		margin: 14px 0;
+		font-size: clamp(32px, 4vw, 48px);
+	}
 	h1 {
 		font-size: clamp(35px, 4.5vw, 58px);
 		line-height: 1.3;
@@ -548,7 +748,14 @@
 	.next > .text-link {
 		display: block;
 		width: fit-content;
-		margin-top: 20px;
+		margin-top: 8px;
+	}
+	.next .all-stories {
+		display: inline-block;
+		margin-top: 24px;
+		padding: 12px 0;
+		font-size: 15px;
+		color: var(--teal);
 	}
 	@media (max-width: 767px) {
 		.intro {

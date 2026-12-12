@@ -4,6 +4,7 @@ import { trainSources } from '../data/train-jump';
 export const trainJumpArticle: Article = {
 	slug: 'why-you-land-in-the-same-spot-on-a-train',
 	date: '2026-12-03',
+	updated: '2026-12-12',
 	title: '달리는 차 안에서 점프하면 왜 뒤로 날아가지 않을까?',
 	category: '힘과 운동',
 	categoryId: 'force-and-motion',

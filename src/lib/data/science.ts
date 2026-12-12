@@ -1,3 +1,10 @@
+import { graphSources } from '../content/motion-graphs-article';
+import { loudnessSources } from '../content/loudness-article';
+import { coasterSources } from '../content/coaster-article';
+import { rainSources } from '../content/raindrop-article';
+import { sirenSources } from '../content/siren-article';
+import { spaceSoundSources } from '../content/space-sound-article';
+import { strawSources } from '../content/drinking-straw-article';
 import { ballOrbitSources } from '../content/ball-orbit-article';
 import { trainSources } from './train-jump';
 import { submarineSources } from './submarine';
@@ -42,6 +49,13 @@ export interface ScaleObject {
 }
 const nasa = 'https://nssdc.gsfc.nasa.gov/planetary/factsheet/';
 export const sources: ScienceSource[] = [
+	...graphSources,
+	...loudnessSources,
+	...coasterSources,
+	...rainSources,
+	...sirenSources,
+	...spaceSoundSources,
+	...strawSources,
 	...submarineSources,
 	...trainSources,
 	...ballOrbitSources,

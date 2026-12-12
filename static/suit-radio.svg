@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 157" role="img" aria-labelledby="title desc">
+	<title id="title">우주복 안의 목소리가 다른 우주복에 닿기까지</title>
+	<desc id="desc">왼쪽 우주복 안의 마이크가 목소리를 받아요. 두 우주복 사이는 전파 신호가 건너요. 오른쪽 이어폰이 다시 소리를 만들어요.</desc>
+	<rect width="480" height="157" rx="10" fill="#e6efeb"/>
+	<g fill="#c1d8d4" stroke="#315a63" stroke-width="2.5">
+		<path d="M47 106 L48 93 Q30 81 31 60 A42 42 0 0 1 115 60 Q116 81 98 93 L99 106Z"/>
+		<path d="M381 106 L382 93 Q364 81 365 60 A42 42 0 0 1 449 60 Q450 81 432 93 L433 106Z"/>
+		<rect x="48" y="39" width="63" height="46" rx="21" fill="#264b55"/>
+		<rect x="369" y="39" width="63" height="46" rx="21" fill="#264b55"/>
+	</g>
+	<g fill="none" stroke-linecap="round" stroke-width="4">
+		<path d="M58 52 Q65 44 79 45 M422 52 Q415 44 401 45" stroke="#adcdd0"/>
+		<path d="M41 67 Q43 80 68 80" stroke="#efbd82"/>
+		<path d="M418 58 Q428 55 428 67 V74" stroke="#efbd82"/>
+		<path d="M149 58 Q156 65 149 72 M159 52 Q171 65 159 78 M170 46 Q187 65 170 84" stroke="#377a83" stroke-width="2.6"/>
+		<path d="M192 65 H344 M336 59 L344 65 L336 71" stroke="#377a83" stroke-width="2"/>
+	</g>
+	<rect x="65" y="76" width="12" height="7" rx="3.5" fill="#efbd82"/>
+	<rect x="416" y="68" width="10" height="16" rx="4" fill="#efbd82"/>
+	<g font-family="sans-serif" font-size="18" font-weight="bold" fill="#214851" text-anchor="middle">
+		<text x="74" y="136">목소리 → 마이크</text>
+		<text x="240" y="106">전파 신호</text>
+		<text x="405" y="136">이어폰 → 소리</text>
+	</g>
+</svg>

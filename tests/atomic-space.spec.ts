@@ -28,7 +28,8 @@ test('atomic story connects the catalogue, sources, scale explorer and truthful 
 		(await page.locator('script[type="application/ld+json"]').textContent())!
 	);
 	expect(schema['@type']).toBe('Article');
-	expect(schema).not.toHaveProperty('datePublished');
+	// First public release deployed-20261022T205611Z was October 23 in Korea.
+	expect(schema.datePublished).toBe('2026-10-23');
 	await expect(
 		page.locator('.explorer-invitation a[href="/articles/atomic-scale/"]')
 	).toBeVisible();

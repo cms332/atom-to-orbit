@@ -8,6 +8,7 @@ export const winterDaysArticle: Article = {
 	categoryId: 'cosmos',
 	diagram: 'winter-days',
 	date: '2026-12-02',
+	updated: '2026-12-03',
 	intro:
 		'여름에는 환했던 저녁이 겨울에는 금세 어두워져요. 기울어진 지구에서 낮과 밤의 길이가 달라지는 이유를 알아봅니다.',
 	opening: [

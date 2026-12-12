@@ -1,0 +1,65 @@
+.rain-instrument {
+	margin: 24px 0;
+	padding: clamp(16px, 3vw, 28px);
+	background: #102e36;
+	color: #f1f4ed;
+	border-radius: 12px;
+}
+.rain-instrument h3 {
+	margin: 0;
+	font-size: clamp(19px, 3vw, 24px);
+}
+.rain-instrument .note,
+.rain-instrument .model-notes {
+	font-size: 14px;
+	line-height: 1.65;
+	color: #c8dedd;
+}
+.rain-instrument .note {
+	margin: 8px 0 12px;
+}
+.rain-instrument label {
+	font-size: 14px;
+}
+.rain-instrument .buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 7px;
+}
+.rain-instrument button {
+	min-height: 44px;
+	font: inherit;
+	font-size: 14px;
+	border: 1px solid #8ca9ac;
+	background: transparent;
+	color: inherit;
+	border-radius: 5px;
+	padding: 7px 12px;
+	cursor: pointer;
+}
+.rain-instrument button[aria-pressed='true'] {
+	background: #d0e3de;
+	color: #15333b;
+}
+.rain-instrument .play {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	background: #f3cfa4;
+	color: #172e33;
+	border-color: #f3cfa4;
+}
+.rain-instrument .model-notes {
+	margin: 14px 0 0;
+}
+.rain-instrument .model-notes summary {
+	padding: 8px 0;
+}
+.rain-instrument .model-notes a,
+.rain-instrument .model-notes p {
+	color: inherit;
+}
+.rain-instrument :is(button, input, a, summary):focus-visible {
+	outline: 3px solid #ffcf96;
+	outline-offset: 3px;
+}
