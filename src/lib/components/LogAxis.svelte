@@ -21,15 +21,19 @@
 			x2={toPosition(10 ** e) * 1000}
 			y1={labels.includes(e) ? 8 : 20}
 			y2="32"
+			vector-effect="non-scaling-stroke"
 			stroke="currentColor"
 			stroke-width={labels.includes(e) ? 1.2 : 0.7}
 			opacity={labels.includes(e) ? 0.65 : 0.25}
 		/>{/each}
 	<path d="M0 32H1000" stroke="currentColor" opacity=".7" />
-	<path data-testid="axis-cursor" d={`M${cursor} 8v26`} stroke="#E6BB82" stroke-width="2" /><path
-		d={`M${-6 + cursor} 2h12l-6 10z`}
-		fill="#E6BB82"
-	/>
+	<path
+		data-testid="axis-cursor"
+		d={`M${cursor} 8v26`}
+		stroke="#ffd59f"
+		vector-effect="non-scaling-stroke"
+		stroke-width="2"
+	/><path d={`M${-6 + cursor} 2h12l-6 10z`} fill="#E6BB82" />
 </svg>
 <div class="tick-labels" aria-hidden="true">
 	{#each labels as e (e)}<span
@@ -54,7 +58,7 @@
 		height: 27px;
 		margin: 8px 11px 0;
 		color: #c2d2d5;
-		font: 12px/1.5 var(--font-mono);
+		font: 13px/1.5 var(--font-mono);
 	}
 	.tick-labels span {
 		position: absolute;
@@ -70,12 +74,17 @@
 	small {
 		font: inherit;
 	}
+	@container (max-width: 380px) {
+		.intermediate {
+			display: none;
+		}
+	}
 	@media (max-width: 600px) {
 		.intermediate {
 			display: none;
 		}
 		.tick-labels {
-			font-size: 11px;
+			font-size: 12px;
 		}
 		small {
 			display: none;

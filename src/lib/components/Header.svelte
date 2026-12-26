@@ -1,15 +1,33 @@
 <script lang="ts">
 	import { page } from '$app/state';
+	import { mainLinks as links } from '$lib/navigation';
+	import { afterNavigate } from '$app/navigation';
+	import NavMark from './NavMark.svelte';
+
 	let open = $state(false);
 	let menuButton: HTMLButtonElement;
-	const links = [
-		['/scale/', '크기 탐험하기'],
-		['/orbit/', '궤도 탐험하기'],
-		['/articles/', '과학 이야기 읽기']
-	];
+	let mobileNav: HTMLElement;
+
+	function dismiss(event: Event) {
+		if (
+			open &&
+			event.target instanceof Node &&
+			!menuButton.contains(event.target) &&
+			!mobileNav.contains(event.target)
+		)
+			open = false;
+	}
+	afterNavigate(() => {
+		open = false;
+	});
 </script>
 
 <svelte:window
+	onclick={dismiss}
+	onfocusin={dismiss}
+	onresize={() => {
+		if (window.innerWidth >= 768) open = false;
+	}}
 	onkeydown={(event) => {
 		if (event.key === 'Escape' && open) {
 			open = false;
@@ -33,7 +51,8 @@
 		<nav aria-label="주요 탐색">
 			{#each links as [href, label] (href)}<a
 					{href}
-					aria-current={page.url.pathname.startsWith(href) ? 'page' : undefined}>{label}</a
+					aria-current={page.url.pathname.startsWith(href) ? 'page' : undefined}
+					><NavMark {href} />{label}</a
 				>{/each}
 		</nav>
 		<button
@@ -42,16 +61,47 @@
 			bind:this={menuButton}
 			aria-expanded={open}
 			aria-controls="mobile-nav"
-			onclick={() => (open = !open)}>메뉴 <span aria-hidden="true">{open ? '−' : '+'}</span></button
+			onclick={() => (open = !open)}
+			>메뉴 <svg
+				aria-hidden="true"
+				width="18"
+				height="18"
+				viewBox="0 0 18 18"
+				fill="none"
+				stroke="currentColor"
+				stroke-width="1.6"
+				stroke-linecap="round"
+				><path d={open ? 'M3 3l12 12M3 15L15 3' : 'M2 5h14M2 9h14M2 13h14'} /></svg
+			></button
 		>
 	</div>
 </header>
-<nav id="mobile-nav" class="mobile-nav" aria-label="모바일 탐색" hidden={!open}>
+<nav
+	bind:this={mobileNav}
+	id="mobile-nav"
+	class="mobile-nav"
+	aria-label="모바일 탐색"
+	hidden={!open}
+>
 	{#each links as [href, label] (href)}<a
 			{href}
 			onclick={() => (open = false)}
 			aria-current={page.url.pathname.startsWith(href) ? 'page' : undefined}
-			>{label} <span aria-hidden="true">↗</span></a
+			><NavMark {href} />{label}<svg
+				class="forward"
+				width="18"
+				height="18"
+				viewBox="0 0 18 18"
+				aria-hidden="true"
+				><path
+					d="M6 3l6 6-6 6"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="1.6"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/></svg
+			></a
 		>{/each}
 </nav>
 
@@ -95,26 +145,36 @@
 	}
 	nav {
 		display: flex;
-		gap: 32px;
+		gap: clamp(24px, 3vw, 44px);
 	}
 	nav a {
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		font-size: 14px;
-		font-weight: 600;
+		font-size: 1rem;
+		font-weight: 680;
+		gap: 8px;
+		position: relative;
 		text-decoration: none;
-		color: var(--muted);
+		color: var(--reading-ink);
 		padding: 12px 0;
 	}
 	nav a:focus-visible,
 	nav a[aria-current='page'] {
 		color: var(--teal);
 	}
+	.header-inner nav a[aria-current='page']::after {
+		content: '';
+		position: absolute;
+		inset: auto 0 0;
+		height: 2px;
+		background: currentColor;
+	}
 	nav a[aria-current='page'] {
-		text-decoration: underline;
-		text-decoration-thickness: 2px;
-		text-underline-offset: 9px;
+		font-weight: 780;
+	}
+	nav a :global(svg) {
+		color: var(--teal);
 	}
 	.menu {
 		display: none;
@@ -146,6 +206,15 @@
 			gap: 24px;
 		}
 	}
+	@media (min-width: 768px) and (max-width: 880px) {
+		nav a {
+			font-size: 0.9375rem;
+			gap: 6px;
+		}
+		nav {
+			gap: 18px;
+		}
+	}
 	@media (max-width: 767px) {
 		header {
 			min-height: 64px;
@@ -166,31 +235,64 @@
 		}
 		.menu {
 			display: flex;
-			gap: 16px;
+			gap: 10px;
 			align-items: center;
 			min-height: 44px;
 			padding: 7px 14px;
 			border: 1px solid var(--line);
-			border-radius: 6px;
+			border-radius: var(--action-radius);
 			background: none;
 			color: var(--ink);
-			font-size: 13px;
+			font-size: 14px;
 			font-weight: 650;
 		}
+		.menu[aria-expanded='true'],
 		.menu:active {
 			background: var(--soft-teal);
 		}
 		.mobile-nav:not([hidden]) {
 			display: grid;
+			position: absolute;
+			z-index: 30;
+			inset-inline: 0;
+			box-shadow: 0 12px 24px #162a3314;
 			gap: 0;
-			background: white;
-			padding: 12px 20px;
+			background: var(--surface);
+			padding: 10px 20px 14px;
 			border-bottom: 1px solid var(--line);
 		}
 		.mobile-nav a {
 			display: flex;
+			gap: 12px;
+			padding-inline: 12px;
+			min-height: 52px;
+			border-radius: var(--action-radius);
+		}
+		.mobile-nav .forward {
+			margin-inline-start: auto;
+		}
+		.mobile-nav a[aria-current='page'] {
+			background: var(--soft-teal);
+			box-shadow: inset 3px 0 var(--teal);
+		}
+	}
+	@media (max-width: 767px) and (scripting: none) {
+		.menu {
+			display: none;
+		}
+		.header-inner nav {
+			display: flex;
+			width: 100%;
+			flex-wrap: wrap;
 			justify-content: space-between;
-			min-height: 48px;
+			gap: 0 10px;
+			border-top: 1px solid var(--line);
+		}
+		.header-inner nav a :global(svg) {
+			display: none;
+		}
+		.header-inner nav a {
+			font-size: 0.875rem;
 		}
 	}
 </style>

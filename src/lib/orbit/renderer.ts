@@ -9,6 +9,7 @@ import { CAMERA_TRANSITION_MS } from './timing';
 import { createTrackingTrail } from './tracking-trail';
 import { trailVisibility } from './trail-visibility';
 import { guardOrbitGestures } from './gesture-lifecycle';
+import { labelBox, leaderTransform, type LabelTarget, type LabelBox } from './label-layout';
 import { earthJourneyCamera, activeEarthJourneyCamera } from './earth-journey-camera';
 import type { TrailProjection } from './refine-trail';
 import { orbitPlanets, MAX_ORBIT_YEARS, EMPHASIZED_SPEED } from '$lib/data/orbits';
@@ -144,6 +145,18 @@ export function createOrbitRenderer(
 	const labels = document.createElement('div');
 	labels.className = 'orbit-labels';
 	host.append(labels);
+	const labelSizes = new Map<Element, LabelTarget>();
+	// Read actual button sizes only on layout changes, including larger text.
+	const labelObserver = new ResizeObserver((entries) => {
+		for (const entry of entries) {
+			const metric = labelSizes.get(entry.target);
+			const size = entry.borderBoxSize[0];
+			if (metric && size?.inlineSize) {
+				metric.width = size.inlineSize;
+				metric.height = size.blockSize;
+			}
+		}
+	});
 	function label(text: string, color: string, id: string) {
 		const element = document.createElement('button');
 		element.type = 'button';
@@ -156,8 +169,25 @@ export function createOrbitRenderer(
 		});
 		element.textContent = text;
 		element.style.color = color;
-		labels.append(element);
-		return element;
+		const leader = document.createElement('span');
+		leader.className = 'leader';
+		leader.style.background = color;
+		leader.setAttribute('aria-hidden', 'true');
+		labels.append(leader, element);
+		const target = {
+			id,
+			element,
+			leader,
+			x: 0,
+			y: 0,
+			radius: 0,
+			slot: 0,
+			width: 20 + text.length * 12,
+			height: 36
+		};
+		labelSizes.set(element, target);
+		labelObserver.observe(element);
+		return target;
 	}
 	const sunLabel = label('태양', '#F2C68B', 'sun');
 	const MAX_POINTS = 2049;
@@ -649,20 +679,49 @@ export function createOrbitRenderer(
 		line.geometry.instanceCount = segments;
 		if (line === earth.trail) canvas.dataset.traceSuppressedPoints = String(suppressed);
 	}
-	function placeLabel(
-		element: HTMLElement,
+	const projected: (typeof sunLabel)[] = [];
+	const occupied: LabelBox[] = [];
+	function projectLabel(
+		target: typeof sunLabel,
 		position: THREE.Vector3,
 		visible: boolean,
-		offsetX = 12
+		radius: number
 	) {
 		point.copy(position).project(camera);
 		const x = area.x + ((point.x + 1) / 2) * area.width;
 		const y = area.y + ((1 - point.y) / 2) * area.height;
-		const show =
-			visible && point.z > -1 && point.z < 1 && x >= 0 && x <= width && y >= 0 && y <= height;
-		element.hidden = !show;
-		if (show) {
-			element.style.transform = `translate(${x + offsetX}px,${y - 20}px)`;
+		if (
+			!visible ||
+			point.z <= -1 ||
+			point.z >= 1 ||
+			x < area.x ||
+			x > area.x + area.width ||
+			y < area.y ||
+			y > area.y + area.height ||
+			!Number.isFinite(x + y + radius)
+		) {
+			if (!target.element.hidden) target.element.hidden = target.leader.hidden = true;
+			return;
+		}
+		target.x = x;
+		target.y = y;
+		target.radius = radius;
+		if (target.id === focusId) projected.unshift(target);
+		else if (target.id === 'earth' && (activeView === 'trail' || activeView === 'journey')) {
+			// These views follow Earth around the Sun, even when the inner planets crowd together.
+			projected.splice(projected[0] === sunLabel ? 1 : 0, 0, target);
+		} else projected.push(target);
+	}
+	function arrangeLabels() {
+		occupied.length = 0;
+		for (const target of projected) {
+			const box = labelBox(target, area, projected, occupied);
+			if (target.element.hidden !== !box) target.element.hidden = target.leader.hidden = !box;
+			if (!box) continue;
+			target.slot = box.slot;
+			target.element.style.transform = `translate(${box.x}px,${box.y}px)`;
+			target.leader.style.transform = leaderTransform(target, box);
+			occupied.push(box);
 		}
 	}
 	function draw(stamp: number) {
@@ -751,6 +810,7 @@ export function createOrbitRenderer(
 		const closeView = activeView.startsWith('focus-');
 		const trackingView = activeView.startsWith('track-');
 		labels.hidden = !options.labels;
+		projected.length = 0;
 		const pixelScale = (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))) / area.height;
 		const largeBodies =
 			activeView === 'companions' ||
@@ -775,14 +835,13 @@ export function createOrbitRenderer(
 			.normalize()
 			.multiplyScalar(-sun.scale.x * 0.1);
 		sun.visible = !closeView || focusId === 'sun';
-		placeLabel(
-			sunLabel,
-			sun.position,
-			sun.visible,
-			trackingView && focusId === 'sun'
-				? sun.scale.x / (camera.position.length() * pixelScale) + 10
-				: 12
-		);
+		if (options.labels)
+			projectLabel(
+				sunLabel,
+				sun.position,
+				sun.visible,
+				sun.scale.x / (camera.position.length() * pixelScale)
+			);
 		glow.visible = sun.visible;
 		for (const body of bodies) {
 			body.mesh.visible = !closeView || focusId === body.planet.id;
@@ -813,15 +872,15 @@ export function createOrbitRenderer(
 				: options.selected === body.planet.id
 					? 1
 					: 0.9;
-			placeLabel(
-				body.label,
-				body.mesh.position,
-				body.mesh.visible,
-				(earthJourney && body === earth) || (trackingView && focusId === body.planet.id)
-					? body.mesh.scale.x / (camera.position.distanceTo(body.mesh.position) * pixelScale) + 10
-					: 12
-			);
+			if (options.labels)
+				projectLabel(
+					body.label,
+					body.mesh.position,
+					body.mesh.visible,
+					body.mesh.scale.x / (camera.position.distanceTo(body.mesh.position) * pixelScale)
+				);
 		}
+		if (options.labels) arrangeLabels();
 		sunTrail.visible = options.trails && options.frame === 'galactic' && !closeView;
 		sunTrail.material.opacity = earthJourney ? 0.35 : 0.9;
 		const liveTrails = trackingView || earthJourney;
@@ -1233,6 +1292,7 @@ export function createOrbitRenderer(
 			disposed = true;
 			cancelAnimationFrame(raf);
 			resizeObserver.disconnect();
+			labelObserver.disconnect();
 			intersection.disconnect();
 			document.removeEventListener('visibilitychange', visibility);
 			canvas.removeEventListener('webglcontextlost', lost);

@@ -3,6 +3,7 @@
 	import ScaleScene from './ScaleScene.svelte';
 	import { trackEvent } from '$lib/analytics';
 	import LogAxis from './LogAxis.svelte';
+	import { lengthComparison } from '$lib/content/scale-comparisons';
 	import { objects, qualifications, sourceById, type ScaleObject } from '$lib/data/science';
 	import {
 		MAX_EXPONENT,
@@ -17,19 +18,48 @@
 	import { beforeNavigate } from '$app/navigation';
 	let {
 		compact = false,
+		autoplay = false,
 		exponent = $bindable(DEFAULT_EXPONENT),
 		onSelectionChange
 	}: {
 		compact?: boolean;
+		autoplay?: boolean;
 		exponent?: number;
 		onSelectionChange?: (exponent: number, mode: 'push' | 'replace') => void;
 	} = $props();
 	let selected = $derived(nearestObject(objects, exponent));
 	let selectedIndex = $derived(objects.findIndex((o) => o.id === selected.id));
 	let source = $derived(sourceById(selected.sourceId));
+	let comparison = $derived(!compact ? lengthComparison(selected) : undefined);
 	let ready = $state(false);
 	let playing = $state(false);
 	let animationFrame = 0;
+	let catalogue = $state<HTMLDivElement>();
+	let listHeight = $state(0);
+
+	// Scroll the catalogue alone. Leaving a running tour alone lets a reader browse
+	// elsewhere in the list without the moving cursor repeatedly taking it back.
+	$effect(() => {
+		if (!catalogue || !listHeight || playing) return;
+		const active = catalogue.children[selectedIndex] as HTMLButtonElement;
+		const top = active.offsetTop;
+		if (top < catalogue.scrollTop || top + active.offsetHeight > catalogue.scrollTop + listHeight) {
+			const rowsAbove = Math.floor((listHeight - active.offsetHeight) / (2 * active.offsetHeight));
+			catalogue.scrollTop = top - rowsAbove * active.offsetHeight;
+		}
+	});
+
+	function browseObjects(event: KeyboardEvent, index: number) {
+		if (!catalogue || event.altKey || event.ctrlKey || event.metaKey) return;
+		const next = { ArrowUp: index - 1, ArrowDown: index + 1, Home: 0, End: objects.length - 1 }[
+			event.key
+		];
+		if (next === undefined) return;
+		event.preventDefault();
+		if (!objects[next]) return;
+		select(objects[next].id);
+		(catalogue.children[next] as HTMLButtonElement).focus();
+	}
 	let resumeFrom: number | null = null;
 	function stopPlayback(sync = false, resumable = false) {
 		cancelAnimationFrame(animationFrame);
@@ -38,10 +68,10 @@
 		if (sync) onSelectionChange?.(exponent, 'replace');
 	}
 	function togglePlayback() {
-		if (playing) {
-			stopPlayback(true, true);
-			return;
-		}
+		if (playing) stopPlayback(true, true);
+		else startPlayback();
+	}
+	function startPlayback() {
 		const from =
 			resumeFrom !== null && Math.abs(resumeFrom - exponent) < 0.01 && exponent < MAX_EXPONENT
 				? exponent
@@ -70,21 +100,29 @@
 	onMount(() => {
 		ready = true;
 		const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-		const hidden = () => {
-			if (document.hidden && playing) stopPlayback(true, true);
+		// A background tab starts on its first visit, never after a later pause.
+		let pendingStart = autoplay;
+		const visibilityChanged = () => {
+			if (document.hidden) {
+				if (playing) stopPlayback(true, true);
+			} else if (pendingStart) {
+				pendingStart = false;
+				startPlayback();
+			}
 		};
 		const motionChanged = () => {
 			if (playing) stopPlayback(true, true);
 		};
-		document.addEventListener('visibilitychange', hidden);
+		document.addEventListener('visibilitychange', visibilityChanged);
 		motion.addEventListener('change', motionChanged);
+		visibilityChanged();
 		return () => {
 			cancelAnimationFrame(animationFrame);
-			document.removeEventListener('visibilitychange', hidden);
+			document.removeEventListener('visibilitychange', visibilityChanged);
 			motion.removeEventListener('change', motionChanged);
 		};
 	});
-	function select(id: string) {
+	export function select(id: string) {
 		stopPlayback();
 		const object = objects.find((o) => o.id === id);
 		if (object) {
@@ -138,15 +176,16 @@
 	</button>
 {/snippet}
 
-{#snippet objectLabel(object: ScaleObject)}
+{#snippet objectLabel(object: ScaleObject, reserve = false)}
 	<span class="small-label">{object.nameEn}</span>
-	<h2>{object.nameKo}</h2>
+	<svelte:element this={reserve ? 'span' : 'h2'} class="readout-title"
+		>{object.nameKo}</svelte:element
+	>
 {/snippet}
 
 {#snippet objectValue(object: ScaleObject, reserve = false)}
 	<span class="small-label">{object.measurement} · {qualifications[object.approximation]}</span>
-	<strong data-testid={reserve ? undefined : 'selected-value'}>{scientific(object.meters)}</strong>
-	<span class="converted"
+	<strong class="converted"
 		>{object.approximation === 'standard'
 			? '규격'
 			: object.approximation === 'maximum'
@@ -154,16 +193,19 @@
 				: object.approximation === 'nominal'
 					? '명목'
 					: '약'}
-		{objectLength(object)}</span
+		{objectLength(object)}</strong
+	>
+	<span class="notation" data-testid={reserve ? undefined : 'selected-value'}
+		>{scientific(object.meters)}</span
 	>
 {/snippet}
 
 {#snippet readout()}
-	<div class="readout" aria-live="polite" aria-atomic="true">
+	<div class="readout" aria-live={playing ? 'off' : 'polite'} aria-atomic="true">
 		<div>
 			<div class="readout-content">{@render objectLabel(selected)}</div>
 			{#each objects as object (object.id)}<div class="readout-reserve" aria-hidden="true">
-					{@render objectLabel(object)}
+					{@render objectLabel(object, true)}
 				</div>{/each}
 		</div>
 		<div class="value">
@@ -180,6 +222,7 @@
 			<label for="object-picker">탐험할 대상</label><select
 				id="object-picker"
 				name="object"
+				disabled={!ready}
 				autocomplete="off"
 				value={selected.id}
 				onchange={(event) => select(event.currentTarget.value)}
@@ -190,32 +233,25 @@
 		</div>{/if}
 	<section class="instrument" class:compact aria-label="로그 스케일 탐험기">
 		<div class="instrument-top">
-			<span>SCALE EXPLORER</span><span class="copper">SI · METER</span>
+			<span>크기 비교</span><span class="position" aria-hidden="true"
+				><b>{String(selectedIndex + 1).padStart(2, '0')}</b> / {objects.length}</span
+			>
 		</div>
-		{#if !compact}{@render readout()}{/if}
+		{@render readout()}
 		<div class="visual-context">
 			<div class="geometry"><ScaleScene {exponent} controls={playbackControl} /></div>
-			{#if !compact}<div class="object-context">
-					<div class="context-content">
-						<p>{selected.briefKo}</p>
-						<span class="derivation">환산: {selected.derivation}</span>
-					</div>
-					{#each objects as object (object.id)}<div class="context-reserve" aria-hidden="true">
-							<p>{object.briefKo}</p>
-							<span class="derivation">환산: {object.derivation}</span>
-						</div>{/each}
-				</div>{/if}
 		</div>
-		{#if compact}{@render readout()}{/if}
 		<div class="axis-heading">
 			<label for={compact ? 'home-range' : 'scale-range'}>로그 눈금 탐색</label><span
-				>한 눈금 = 길이 10배</span
+				>오른쪽 한 칸은 10배</span
 			>
 		</div>
 		<LogAxis {exponent} />
 		<input
 			id={compact ? 'home-range' : 'scale-range'}
+			style:--progress={`${((exponent - MIN_EXPONENT) / (MAX_EXPONENT - MIN_EXPONENT)) * 100}%`}
 			name="at"
+			disabled={!ready}
 			type="range"
 			min={MIN_EXPONENT}
 			max={MAX_EXPONENT}
@@ -235,15 +271,41 @@
 					class="pressable"
 					type="button"
 					onclick={() => move(-1)}
-					disabled={selectedIndex === 0}><span aria-hidden="true">←</span> 이전 대상</button
+					disabled={!ready || selectedIndex === 0}
+					><span aria-hidden="true">←</span> 이전 대상</button
 				><span>{selectedIndex + 1} / {objects.length}</span><button
 					type="button"
 					class="pressable"
 					onclick={() => move(1)}
-					disabled={selectedIndex === objects.length - 1}
+					disabled={!ready || selectedIndex === objects.length - 1}
 					>다음 대상 <span aria-hidden="true">→</span></button
 				>
 			</div>{/if}
+		{#if comparison}
+			<div class="comparison">
+				<p>{comparison.text} <strong>약 {comparison.times}배</strong>예요.</p>
+				<details>
+					<summary>두 길이는 어떻게 비교했나요?</summary>
+					<div class="object-context">
+						<p>{selected.briefKo}</p>
+						<span class="derivation">{selected.derivation}</span>
+						<p>
+							<strong>{comparison.dividend} ÷ {comparison.divisor} ≈ {comparison.times}</strong><br
+							/>두 길이를 같은 단위로 바꾼 뒤 긴 쪽을 짧은 쪽으로 나눴어요. 계산에는 반올림하기 전의
+							값을 썼어요.
+						</p>
+						<div class="calculation-links">
+							<a class="source-link" href="#measure-{selected.id}"
+								>표에서 {selected.nameKo} 보기 <span aria-hidden="true">↓</span></a
+							>
+							<a class="source-link" href={sourceById(comparison.other.sourceId).url}
+								>{comparison.other.nameKo} 자료 보기 <span aria-hidden="true">↗</span></a
+							>
+						</div>
+					</div>
+				</details>
+			</div>
+		{/if}
 		<div class="instrument-links">
 			<div class="source-slot">
 				<a class="source-link" href={source.url}>{source.label} <span aria-hidden="true">↗</span></a
@@ -261,25 +323,33 @@
 	</section>
 	{#if !compact}<aside class="object-panel" aria-label="탐험 대상 선택">
 			<h2>무엇을 살펴볼까요?</h2>
-			<p class="selection-hint">대상을 고르면 정확한 위치로 이동합니다.</p>
-			<div class="object-list">
-				{#each objects as object (object.id)}<button
+			<p class="selection-hint">아래에서 하나를 고르면 눈금이 그곳으로 옮겨 가요.</p>
+			<div
+				class="object-list"
+				role="toolbar"
+				aria-label="크기순으로 정렬한 대상"
+				aria-orientation="vertical"
+				bind:this={catalogue}
+				bind:clientHeight={listHeight}
+			>
+				{#each objects as object, index (object.id)}<button
+						tabindex={selected.id === object.id ? 0 : -1}
+						onkeydown={(event) => browseObjects(event, index)}
 						type="button"
+						disabled={!ready}
 						aria-pressed={selected.id === object.id}
 						onclick={() => select(object.id)}
 						><span class="object-name"
-							>{#if selected.id === object.id}<span class="selection-mark" aria-hidden="true"
-									>✓</span
-								>{/if}{object.nameKo}</span
+							><span class="selection-mark" aria-hidden="true"
+								>{selected.id === object.id ? '✓' : String(index + 1).padStart(2, '0')}</span
+							>{object.nameKo}</span
 						><span class="object-number">{objectLength(object)}</span></button
 					>{/each}
 			</div>
 			<a class="all-data-link" href="#data-title"
 				>모든 수치와 출처 확인 <span aria-hidden="true">↓</span></a
 			>
-			<p class="list-note">
-				각 대상의 굵기·지름·길이·높이를 비교합니다.<br />천체 사이의 거리는 포함하지 않습니다.
-			</p>
+			<p class="list-note">그림에서는 크기를 비교해요. 행성 사이의 간격은 실제 거리와 달라요.</p>
 		</aside>{/if}
 </div>
 
@@ -297,9 +367,11 @@
 		display: none;
 	}
 	.instrument {
+		--focus: var(--instrument-focus);
+		container-type: inline-size;
 		color: var(--on-deep);
 		background: var(--deep);
-		padding: 28px;
+		padding: 26px 28px 16px;
 		border-radius: 18px;
 		border: 1px solid #31525c;
 		overflow: hidden;
@@ -309,12 +381,16 @@
 		flex-wrap: wrap;
 		justify-content: space-between;
 		gap: 12px;
-		font: 600 11px var(--font-sans);
-		letter-spacing: 0.04em;
+		align-items: center;
+		font: 700 0.9375rem/1.4 var(--font-sans);
 		color: var(--on-deep-muted);
 	}
-	.copper {
-		color: #e6bb82;
+	.position {
+		font: 500 0.8125rem/1.5 var(--font-mono);
+	}
+	.position b {
+		color: var(--instrument-accent);
+		font-size: 1rem;
 	}
 	.readout {
 		display: flex;
@@ -322,45 +398,54 @@
 		justify-content: space-between;
 		align-items: end;
 		gap: 18px;
-		margin: 28px 0 18px;
+		margin: 16px 0 8px;
 	}
 	.small-label {
 		display: block;
-		font-size: 12px;
+		font-size: 0.8125rem;
 		color: var(--on-deep-muted);
-		margin-bottom: 9px;
+		margin-bottom: 5px;
 		line-height: 1.5;
 	}
-	.readout h2 {
+	.readout .readout-title {
+		display: block;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+		font-weight: 750;
+		text-wrap: balance;
 		font-size: 30px;
 		line-height: 1.3;
 		margin: 0;
 		max-width: 230px;
 	}
-	.full .readout h2 {
+	.full .readout .readout-title {
 		max-width: none;
 	}
 	.value {
 		text-align: right;
 		min-width: 0;
 	}
-	.value strong {
-		font: 500 clamp(24px, 2.5vw, 36px)/1.3 var(--font-mono);
-		color: #e6bb82;
-		font-variant-numeric: tabular-nums;
-	}
 	.converted {
 		display: block;
-		font-size: 14px;
+		font: 700 clamp(1.55rem, 5.2cqw, 2.25rem)/1.25 var(--font-sans);
+		font-variant-numeric: tabular-nums;
+		color: var(--instrument-accent);
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+	}
+	.notation {
+		display: block;
+		margin-top: 6px;
+		font: 500 0.875rem/1.4 var(--font-mono);
 		color: var(--on-deep-muted);
-		margin-top: 8px;
+		overflow-wrap: anywhere;
 	}
 	.visual-context {
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: 25px;
+		gap: 18px;
 		align-items: center;
-		padding-bottom: 24px;
+		padding-bottom: 16px;
 		border-bottom: 1px solid #42606a;
 		margin-bottom: 24px;
 	}
@@ -368,14 +453,56 @@
 		height: auto;
 		position: relative;
 	}
+	.comparison {
+		margin-top: 20px;
+		padding-top: 16px;
+		border-top: 1px solid #42606a;
+	}
+	.comparison > p {
+		color: var(--on-deep);
+		margin: 0;
+		font-size: clamp(1.05rem, 1.45vw, 1.25rem);
+		line-height: 1.7;
+		text-wrap: pretty;
+	}
+	.comparison strong {
+		color: var(--instrument-accent);
+		white-space: nowrap;
+	}
+	.comparison details {
+		border: 0;
+		margin: 4px 0 0;
+	}
+	.comparison summary {
+		padding: 8px 0;
+		color: var(--on-deep-muted);
+		min-height: 44px;
+		font-size: 0.9375rem;
+		cursor: pointer;
+		align-content: center;
+	}
+	.comparison :focus-visible {
+		outline-color: var(--instrument-accent);
+	}
+	.calculation-links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 20px;
+	}
+	.object-context p strong {
+		font-variant-numeric: tabular-nums;
+		white-space: normal;
+	}
 	.object-context p {
-		font-size: 15px;
+		font-size: 16px;
 		color: var(--on-deep-muted);
 		line-height: 1.85;
 		margin: 0 0 12px;
 	}
 	.derivation {
-		font: 11px/1.8 var(--font-mono);
+		display: block;
+		margin-bottom: 12px;
+		font: 0.875rem/1.8 var(--font-mono);
 		color: var(--on-deep-muted);
 		overflow-wrap: anywhere;
 	}
@@ -418,12 +545,20 @@
 	}
 	input::-webkit-slider-runnable-track {
 		height: 5px;
-		background: #789496;
+		background: linear-gradient(
+			to right,
+			var(--instrument-accent) var(--progress),
+			#789496 var(--progress)
+		);
 		border-radius: 8px;
 	}
 	input::-moz-range-track {
 		height: 5px;
-		background: #789496;
+		background: linear-gradient(
+			to right,
+			var(--instrument-accent) var(--progress),
+			#789496 var(--progress)
+		);
 		border-radius: 8px;
 	}
 	input::-webkit-slider-thumb {
@@ -452,12 +587,11 @@
 		min-height: 48px;
 		max-width: 100%;
 		padding: 10px 12px;
-		border: 1px solid transparent;
-		border-radius: 0;
-		background: transparent;
-		color: var(--on-deep);
-		font: 650 17px/1.35 var(--font-sans);
-		text-shadow: 0 1px 3px var(--deep);
+		border: 1px solid var(--instrument-accent);
+		border-radius: var(--action-radius);
+		background: var(--instrument-accent);
+		color: var(--control-ink);
+		font: 720 17px/1.35 var(--font-sans);
 		cursor: pointer;
 		outline-offset: 1px;
 	}
@@ -466,7 +600,7 @@
 		cursor: default;
 	}
 	.playback-button:active {
-		color: #e6bb82;
+		background: var(--copper);
 	}
 	.object-stepper {
 		display: flex;
@@ -477,9 +611,9 @@
 		margin-top: 22px;
 	}
 	.object-stepper button {
-		min-height: 44px;
-		border: 1px solid #6b878e;
-		border-radius: 6px;
+		min-height: var(--control-height);
+		border: 1px solid var(--control-border);
+		border-radius: var(--action-radius);
 		background: transparent;
 		color: var(--on-deep);
 		padding: 9px 16px;
@@ -504,26 +638,27 @@
 		padding-top: 16px;
 		border-top: 1px solid #42606a;
 		color: var(--on-deep-muted);
-		font-size: 12px;
+		font-size: 13px;
 		text-underline-offset: 4px;
 	}
 	.source-link:focus-visible {
 		color: white;
 	}
 	.object-panel {
-		padding-top: 7px;
+		padding-top: 0;
 	}
 	.object-panel h2 {
 		font-size: 26px;
 		margin: 13px 0 10px;
 	}
 	.selection-hint {
-		font-size: 14px;
+		font-size: 0.9375rem;
 		margin: 0 0 23px;
 	}
 	.object-list {
+		position: relative;
 		border-top: 1px solid var(--line);
-		max-height: 680px;
+		max-height: clamp(310px, 52vh, 540px);
 		overflow-y: auto;
 		scrollbar-color: #8ca5a7 transparent;
 		scrollbar-width: thin;
@@ -534,16 +669,20 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 12px;
-		min-height: 68px;
+		min-height: 56px;
 		text-align: left;
 		border: 0;
 		border-bottom: 1px solid var(--line);
-		padding: 14px 16px;
+		padding: 12px;
 		width: 100%;
+		outline-offset: -3px;
 		background: none;
 		color: var(--ink);
 		font-size: 16px;
 		cursor: pointer;
+	}
+	.object-list button:focus-visible {
+		outline: 2px solid var(--teal);
 	}
 	.object-list button:active {
 		background: #d7e6e1;
@@ -559,10 +698,16 @@
 		align-items: center;
 	}
 	.selection-mark {
+		width: 2ch;
+		font: 500 0.8125rem/1.5 var(--font-mono);
+		color: var(--muted);
+	}
+	[aria-pressed='true'] .selection-mark {
 		color: var(--teal);
+		font-weight: 800;
 	}
 	.object-number {
-		font: 12px var(--font-mono);
+		font: 500 0.875rem var(--font-mono);
 		color: var(--muted);
 		white-space: nowrap;
 	}
@@ -582,7 +727,7 @@
 	}
 	@media (hover: hover) and (pointer: fine) {
 		.playback-button:hover:not(:disabled) {
-			color: #e6bb82;
+			background: color-mix(in srgb, var(--instrument-accent), white 14%);
 		}
 		.object-stepper button:hover:not(:disabled) {
 			background: #31535d;
@@ -601,19 +746,18 @@
 		}
 	}
 	.compact {
-		padding: 25px 28px 20px;
+		padding: 24px 28px 12px;
 	}
 	.compact .visual-context {
 		display: block;
-		border: 0;
-		padding: 0;
+		padding-bottom: 14px;
 		margin: 4px 0 14px;
 	}
 	.compact .geometry {
 		height: auto;
 	}
 	.compact .readout {
-		margin: 26px 0 20px;
+		margin: 14px 0 8px;
 	}
 	/* Reserve all catalogue labels at the reader's current font size. */
 	.readout > div {
@@ -628,30 +772,35 @@
 		visibility: hidden;
 		pointer-events: none;
 	}
-	.object-context,
 	.source-slot {
 		display: grid;
 		min-width: 0;
 	}
-	.context-content,
-	.context-reserve,
 	.source-slot > * {
 		grid-area: 1/1;
 	}
-	.context-reserve,
 	.source-reserve {
 		visibility: hidden;
 		pointer-events: none;
 	}
-	.compact .readout h2 {
-		font-size: 25px;
+	.compact .readout .readout-title {
+		font-size: 1.6875rem;
 		max-width: none;
 	}
-	.compact .value strong {
-		font-size: 27px;
+	.compact .converted {
+		font-size: 1.875rem;
+	}
+	.compact .instrument-links {
+		margin-top: 8px;
 	}
 	.compact .source-link {
-		margin-top: 16px;
+		margin-top: 0;
+	}
+	.compact .axis-heading {
+		margin-bottom: 3px;
+	}
+	.compact .small-label {
+		margin-bottom: 4px;
 	}
 	.compact .axis-heading label {
 		font-size: 13px;
@@ -685,8 +834,10 @@
 			display: none;
 		}
 		.mobile-selection {
-			display: grid;
-			gap: 9px;
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: 8px 14px;
 			width: 100%;
 		}
 		.mobile-selection label {
@@ -694,20 +845,16 @@
 			font-weight: 650;
 		}
 		.mobile-selection select {
-			min-height: 52px;
-			width: 100%;
-			padding: 12px;
+			min-height: 48px;
+			flex: 1 1 210px;
+			min-width: 0;
+			max-width: 100%;
+			padding: 10px;
 			color: var(--ink);
 			background: var(--surface);
 			border: 1px solid #9bb2b5;
 			border-radius: 6px;
 			font-size: 16px;
-		}
-		.mobile-selection select:focus {
-			outline: none;
-		}
-		.mobile-selection select:focus-visible {
-			border-color: var(--teal);
 		}
 		.full .geometry {
 			height: auto;
@@ -717,7 +864,7 @@
 		}
 	}
 	@media (max-width: 600px) {
-		.full .readout h2 {
+		.full .readout .readout-title {
 			font-size: clamp(23px, 6.92vw, 27px);
 		}
 		.instrument {
@@ -725,16 +872,16 @@
 			border-radius: 14px;
 		}
 		.instrument-top {
-			font-size: 11px;
+			font-size: 0.875rem;
 		}
 		.readout {
 			gap: 18px;
 		}
-		.readout h2 {
+		.readout .readout-title {
 			font-size: 27px;
 		}
-		.value strong {
-			font-size: 28px;
+		.converted {
+			font-size: 1.5rem;
 		}
 		.value {
 			text-align: left;
@@ -749,9 +896,7 @@
 		.object-context p {
 			font-size: 16px;
 		}
-		.derivation {
-			font-size: 12px;
-		}
+
 		.axis-heading {
 			align-items: start;
 			flex-wrap: wrap;
@@ -763,19 +908,19 @@
 			padding-inline: 13px;
 		}
 		.compact {
-			padding: 23px 18px 18px;
+			padding: 18px 18px 10px;
 		}
 		.compact .geometry {
 			height: auto;
 		}
 		.compact .readout {
-			margin-top: 30px;
+			margin-top: 12px;
 		}
-		.compact .readout h2 {
+		.compact .readout .readout-title {
 			font-size: 24px;
 		}
-		.compact .value strong {
-			font-size: 24px;
+		.compact .converted {
+			font-size: 1.5rem;
 		}
 		.compact .value {
 			text-align: right;
@@ -784,25 +929,100 @@
 			font-size: 12px;
 		}
 		.compact .axis-heading > span {
-			font-size: 11px;
+			font-size: 12px;
+		}
+	}
+	@container (max-width: 485px) {
+		.readout,
+		.compact .readout {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr);
+			justify-items: stretch;
+			margin: 14px 0 10px;
+			gap: 8px;
+		}
+		.readout > div {
+			min-width: 0;
+		}
+		.readout-content,
+		.readout-reserve {
+			display: flex;
+			align-items: baseline;
+			gap: 4px 12px;
+			flex-wrap: wrap;
+		}
+		.readout-content > .small-label,
+		.readout-reserve > .small-label {
+			margin: 0;
+			font-size: 12px;
+		}
+		.readout > div:first-child .small-label {
+			display: none;
+		}
+		.readout .value .small-label {
+			width: 100%;
+		}
+		.readout .value,
+		.compact .readout .value {
+			text-align: left;
+		}
+		.notation {
+			margin: 0;
+			font-size: 0.8125rem;
+		}
+		.readout .readout-title,
+		.compact .readout .readout-title {
+			font-size: 1.375rem;
+		}
+		.readout .converted,
+		.compact .readout .converted {
+			font-size: 1.375rem;
+		}
+		.object-panel h2 {
+			font-size: 1.25rem;
+		}
+	}
+	@container (max-width: 280px) {
+		.compact .readout {
+			gap: 4px;
+			margin-block: 8px 2px;
+		}
+		.compact .readout .value .small-label {
+			font-size: 0.75rem;
+		}
+		.compact .readout-content,
+		.compact .readout-reserve {
+			gap: 4px 8px;
+		}
+	}
+	@container (max-width: 15em) {
+		.compact .readout-reserve,
+		.compact .source-reserve {
+			display: none;
+		}
+		.compact .readout {
+			margin-top: 20px;
 		}
 	}
 	@media (max-width: 767px) {
-		.full .readout {
-			flex-direction: column;
-			align-items: start;
-			margin-top: 12px;
-		}
-		.full .value {
-			text-align: left;
-		}
-		.full .readout-reserve,
-		.full .context-reserve {
+		.full .readout-reserve {
 			display: none;
 		}
 		.full .visual-context {
 			padding-bottom: 12px;
 			margin-bottom: 16px;
+		}
+	}
+	@media (scripting: none) {
+		.full {
+			display: block;
+		}
+		.mobile-selection,
+		.object-panel,
+		.object-stepper,
+		.playback-button,
+		input[type='range'] {
+			display: none;
 		}
 	}
 </style>

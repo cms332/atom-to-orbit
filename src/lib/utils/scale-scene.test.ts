@@ -1,8 +1,28 @@
 import { describe, expect, it } from 'vitest';
 import { objects } from '../data/science';
-import { circleSurface, REFERENCE_PIXELS, sceneLength, sceneReference } from './scale-scene';
+import {
+	circleSurface,
+	sceneFrame,
+	REFERENCE_PIXELS,
+	sceneLength,
+	sceneReference
+} from './scale-scene';
 
 describe('shared physical camera scale', () => {
+	it('centres both close pairs without a jump when one comparison gives way to the next', () => {
+		const pairs = ['venus', 'neptune'].map((id) => objects.findIndex((o) => o.id === id));
+		for (const first of pairs) {
+			for (const position of [first, first + 0.5, first + 1]) {
+				expect(sceneFrame(position, pairs)).toEqual({ slot: first + 0.5, first, strength: 1 });
+			}
+			for (const edge of [first - 0.5, first, first + 1, first + 1.5]) {
+				const before = sceneFrame(edge - 1e-7, pairs);
+				const after = sceneFrame(edge + 1e-7, pairs);
+				expect(before.slot).toBeCloseTo(after.slot, 5);
+				expect(before.strength).toBeCloseTo(after.strength, 5);
+			}
+		}
+	});
 	it('enlarges the reference while fitting the full Saturn rings on narrow screens', () => {
 		expect(sceneReference(575)).toBe(180);
 		expect(sceneReference(312)).toBe(120);

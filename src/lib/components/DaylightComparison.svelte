@@ -16,7 +16,7 @@
 	};
 </script>
 
-<figure class="daylight-lab" id="daylight-comparison">
+<figure class="daylight-lab experiment" id="daylight-comparison">
 	<figcaption><h3>같은 하루, 다른 낮의 길이</h3></figcaption>
 	<p id="daylight-instructions">표시선을 움직여 같은 때의 낮과 밤을 비교해 보세요.</p>
 	<p class="selected-time">지금 비교하는 때 <strong>{timeLabel}</strong></p>
@@ -97,13 +97,8 @@
 
 <style>
 	.daylight-lab {
-		--control-accent: #edcda2;
-		--control-on-accent: #162a33;
 		margin: 32px 0;
 		padding: 28px;
-		border-radius: 14px;
-		background: #102e37;
-		color: #f2f6f3;
 	}
 	h3 {
 		margin: 0 0 10px;
@@ -276,17 +271,16 @@
 			padding: 20px 16px;
 		}
 		.row-heading {
-			display: block;
-		}
-		.duration {
-			margin-top: 4px;
+			gap: 2px 6px;
 		}
 		.selected-time {
-			display: block;
+			margin: 14px 0;
 		}
-		.selected-time strong {
-			display: block;
-			margin-top: 4px;
+		.season-row {
+			margin-bottom: 12px;
+		}
+		.time-axis {
+			padding-bottom: 8px;
 		}
 	}
 </style>

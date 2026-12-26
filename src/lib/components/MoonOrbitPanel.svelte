@@ -4,7 +4,7 @@
 </script>
 
 <svg
-	viewBox="-105 -90 210 180"
+	viewBox="-86 -86 172 172"
 	role="img"
 	aria-label={spinning
 		? '자전하는 달의 주황 표식은 언제나 지구를 향해요.'

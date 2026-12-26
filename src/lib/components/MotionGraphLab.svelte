@@ -235,7 +235,7 @@
 	});
 </script>
 
-<figure class="lab" id="motion-graphs" aria-label="자동차와 두 그래프">
+<figure class="lab experiment" id="motion-graphs" aria-label="자동차와 두 그래프">
 	{#if !ready}
 		<div class="print">
 			<strong>예시 기록 · 12초 동안 달린 거리</strong>
@@ -291,11 +291,11 @@
 			{/if}
 			<div class="transport">
 				{#if !done && !reviewing}
-					<button disabled={!ready} class:primary={!reduce || running} onclick={play}
+					<button disabled={!ready} class:play={!reduce || running} onclick={play}
 						><PlaybackIcon playing={running} />{ready ? playLabel : '준비 중'}</button
 					>
 					{#if !running}
-						<button class:primary={reduce} onclick={step}>1초씩 진행</button>
+						<button class:play={reduce} onclick={step}>1초씩 진행</button>
 					{/if}
 					{#if inspect && !running}
 						<button
@@ -306,7 +306,7 @@
 						>
 					{/if}
 				{:else if reviewing}
-					<button class="primary" onclick={() => seek(run.end)}>기록 끝으로</button>
+					<button class="play" onclick={() => seek(run.end)}>기록 끝으로</button>
 				{/if}
 				{#if run.phase !== 'ready'}
 					<button onclick={() => reset()}
@@ -421,13 +421,9 @@
 	.lab {
 		margin: 24px 0;
 		padding: clamp(16px, 3vw, 28px);
-		border-radius: 12px;
-		background: #102e36;
-		color: #eff6f3;
 		font-size: 15px;
 		line-height: 1.55;
 		word-break: keep-all;
-		font-variant-numeric: tabular-nums;
 	}
 	.lab p {
 		margin: 9px 0;
@@ -448,35 +444,7 @@
 		font-size: 14px;
 	}
 	button {
-		cursor: pointer;
-		min-height: 44px;
-		padding: 8px 13px;
-		border: 1px solid #819ea3;
-		border-radius: 5px;
-		color: inherit;
 		font-size: 15px;
-		background: transparent;
-	}
-	button:disabled {
-		opacity: 0.48;
-		cursor: default;
-	}
-	button[aria-pressed='true'] {
-		color: #102e36;
-		background: #bde5df;
-		border-color: #bde5df;
-	}
-	button.primary {
-		background: #ffd19e;
-		color: #142e36;
-		border-color: #ffd19e;
-		font-weight: 700;
-	}
-	button:focus-visible,
-	input:focus-visible,
-	summary:focus-visible {
-		outline: 3px solid #ffe0b1;
-		outline-offset: 3px;
 	}
 	.stages,
 	.meters {
@@ -489,20 +457,6 @@
 	}
 	.stages {
 		margin-top: -6px;
-	}
-	.stages button {
-		padding: 6px 2px;
-		color: #c1dddd;
-		background: transparent;
-		border: 0;
-		border-bottom: 1px solid #53747a;
-		border-radius: 0;
-	}
-	.stages button[aria-pressed='true'] {
-		color: #ffd19e;
-		border-bottom: 3px solid;
-		padding-bottom: 4px;
-		font-weight: 700;
 	}
 	.meters {
 		margin: 12px 0 14px;
@@ -566,7 +520,6 @@
 	}
 	input {
 		cursor: pointer;
-		accent-color: #ffd19e;
 		margin: 0;
 	}
 	input[type='range'] {
@@ -601,14 +554,6 @@
 	.model-notes a {
 		color: #99ebdc;
 		text-underline-offset: 4px;
-	}
-	@media (hover: hover) {
-		button:enabled:hover {
-			border-color: #ffd19e;
-		}
-		.stages button:hover {
-			color: #ffe2b9;
-		}
 	}
 	@media (max-width: 680px) {
 		.stages button {

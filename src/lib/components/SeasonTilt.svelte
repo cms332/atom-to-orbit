@@ -35,7 +35,7 @@
 		});
 </script>
 
-<figure class="season-tilt" id="season-tilt">
+<figure class="season-tilt experiment experiment-paper" id="season-tilt">
 	<figcaption><h3>우리나라가 하루 동안 지나가는 길</h3></figcaption>
 	<p>
 		반년 차이가 나는 두 지구예요. 점은 우리나라의 한 곳(북위 {daylightModel.latitudeDegrees}°)이에요.
@@ -148,12 +148,8 @@
 
 <style>
 	.season-tilt {
-		--control-accent: var(--teal);
-		--control-on-accent: white;
 		margin: 32px 0;
 		padding: 28px;
-		border-radius: 14px;
-		background: var(--soft-teal);
 	}
 	h3 {
 		margin: 0;

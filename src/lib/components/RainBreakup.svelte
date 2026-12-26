@@ -19,7 +19,7 @@
 	);
 </script>
 
-<figure class="rain-instrument" id="rain-breakup" aria-labelledby="breakup-title">
+<figure class="rain-instrument experiment" id="rain-breakup" aria-labelledby="breakup-title">
 	<figcaption><h3 id="breakup-title">큰 방울은 어떻게 나뉠까요?</h3></figcaption>
 	<p class="note">큰 빗방울이 나뉘는 한 가지 모습을 천천히 표현했어요.</p>
 	{#if motion.ready && !motion.reduced}

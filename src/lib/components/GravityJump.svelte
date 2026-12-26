@@ -89,7 +89,7 @@
 		if (document.hidden) stop();
 	}}
 />
-<figure class="jump-lab" id="gravity-jump">
+<figure class="jump-lab experiment" id="gravity-jump">
 	<figcaption><h3>지구 · 달 · 화성 점프 비교</h3></figcaption>
 	<p class="guide">발밑을 따라가 보세요. 세 곳의 1m 눈금은 간격이 같아요.</p>
 	<JumpScene {paths} time={seconds} />
@@ -179,10 +179,7 @@
 
 <style>
 	.jump-lab {
-		background: #102d35;
-		color: #f4f6f2;
 		padding: clamp(15px, 3.5vw, 28px);
-		border-radius: 12px;
 		margin: 24px 0;
 		scroll-margin-top: 18px;
 	}
@@ -219,11 +216,6 @@
 		display: block;
 		margin: 0;
 		min-height: 44px;
-		accent-color: #f0cda3;
-	}
-	input:focus-visible {
-		outline: 2px solid #eecb9e;
-		outline-offset: -2px;
 	}
 	.actions {
 		display: flex;
@@ -244,25 +236,7 @@
 		color: #eef5f1;
 		font: inherit;
 	}
-	button {
-		color: #eef5f1;
-		background: none;
-		border: 1px solid #84a5a7;
-		min-height: 44px;
-		border-radius: 5px;
-		padding: 7px 13px;
-		font: inherit;
-		font-size: 14px;
-		cursor: pointer;
-	}
 	.play {
-		background: #edcda8;
-		color: #172e36;
-		border-color: #edcda8;
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 8px;
 		min-width: 130px;
 	}
 	.time-ends {

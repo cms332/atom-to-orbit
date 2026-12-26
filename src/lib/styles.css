@@ -1,7 +1,7 @@
 @font-face {
 	font-family: A2OSans;
-	src: url('/fonts/A2OSans-Subset.woff2?v=5922962a3584') format('woff2');
-	font-weight: 100 900;
+	src: url('/fonts/A2OSans-Subset.woff2?v=531d6256597a') format('woff2');
+	font-weight: 400 900;
 	font-style: normal;
 	font-display: swap;
 }
@@ -22,6 +22,18 @@
 	--link-rule: #8ca5a7;
 	--font-sans: A2OSans, system-ui, -apple-system, 'Malgun Gothic', sans-serif;
 	--font-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
+	--reading-ink: #344e57;
+	--instrument-accent: #ffd59f;
+	--instrument: #102e36;
+	--instrument-raised: #193d46;
+	--instrument-line: #52747a;
+	--control-border: #86a5a8;
+	--control-selected: #bde6df;
+	--control-ink: #102e36;
+	--instrument-focus: #a7e4e1;
+	--action-radius: 7px;
+	--figure-radius: 12px;
+	--control-height: 44px;
 	--motion-fast: 150ms ease;
 	--motion-press: 120ms cubic-bezier(0.23, 1, 0.32, 1);
 	font-family: var(--font-sans);
@@ -55,15 +67,40 @@ summary {
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
-select:focus-visible,
 summary:focus-visible {
 	outline: 3px solid var(--focus);
+}
+/* Keep the native picker focus cue inside the field, even in a narrow settings panel. */
+select:focus {
+	outline: none;
+	box-shadow: inset 0 0 0 2px var(--ring, var(--teal));
+}
+@media (forced-colors: active) {
+	select:focus {
+		outline: 3px solid Highlight;
+		outline-offset: -3px;
+	}
 }
 button,
 a,
 select {
 	touch-action: manipulation;
 	-webkit-tap-highlight-color: #28687530;
+}
+/* Only the title names the link. Keep its pointer target as large as the whole card. */
+.linked-card {
+	position: relative;
+	isolation: isolate;
+}
+.linked-card a {
+	display: block;
+	text-decoration: none;
+}
+.linked-card a::after {
+	content: '';
+	position: absolute;
+	inset: 0;
+	z-index: 1;
 }
 ::selection {
 	background: #d7e6e1;
@@ -103,7 +140,7 @@ p {
 	gap: 28px;
 	padding: 15px 23px;
 	min-height: 54px;
-	border-radius: 7px;
+	border-radius: var(--action-radius);
 	background: var(--ink);
 	color: var(--surface);
 	text-decoration: none;
@@ -130,9 +167,21 @@ p {
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
+	a,
+	button,
+	summary {
+		transition:
+			color var(--motion-fast),
+			background-color var(--motion-fast),
+			border-color var(--motion-fast);
+	}
 	.primary,
 	.pressable {
-		transition: transform var(--motion-press);
+		transition:
+			transform var(--motion-press),
+			color var(--motion-fast),
+			background-color var(--motion-fast),
+			border-color var(--motion-fast);
 	}
 	.primary:not(:focus-visible):active,
 	.pressable:not(:disabled):not(:focus-visible):active {
@@ -150,7 +199,7 @@ p {
 	text-decoration: none;
 	border-bottom: 1px solid var(--link-rule);
 	color: var(--teal);
-	font-size: 14px;
+	font-size: 0.9375rem;
 	font-weight: 650;
 }
 .sr-only {
@@ -165,15 +214,17 @@ p {
 	border: 0;
 }
 .page-intro {
-	padding: 75px 0 43px;
+	padding: clamp(38px, 4.6vw, 66px) 0 32px;
 	max-width: 850px;
 }
 .page-intro h1 {
-	font-size: clamp(36px, 4.5vw, 60px);
+	font-size: clamp(2.15rem, 4.2vw, 3.625rem);
 	line-height: 1.22;
-	margin: 20px 0;
+	margin: 0 0 14px;
 }
 .page-intro p {
+	color: var(--reading-ink);
+	text-wrap: pretty;
 	font-size: 18px;
 	max-width: 690px;
 	margin: 0;
@@ -223,12 +274,19 @@ p {
 	margin-block: 12px;
 	color: var(--muted);
 }
+.reading > p:not(.note),
+.reading .chapter > p,
+.article-closing p {
+	color: var(--reading-ink);
+	text-wrap: pretty;
+}
 .reading .lead {
 	font-size: 21px;
 	color: var(--ink);
 	border-left: 3px solid var(--copper);
-	padding-left: 25px;
-	margin: 38px 0;
+	padding-left: 22px;
+	margin: 28px 0;
+	font-weight: 620;
 }
 .reading a {
 	color: var(--teal);
@@ -273,10 +331,38 @@ details {
 	margin-top: 35px;
 }
 summary {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	list-style: none;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
 	padding: 20px 0;
 	cursor: pointer;
 	font-weight: 650;
 	min-height: 44px;
+}
+summary::-webkit-details-marker {
+	display: none;
+}
+summary::before {
+	content: '';
+	flex: 0 0 8px;
+	width: 8px;
+	height: 8px;
+	margin: 0 2px;
+	box-sizing: border-box;
+	border-right: 2px solid;
+	border-bottom: 2px solid;
+	transform: rotate(-45deg);
+}
+details[open] > summary::before {
+	transform: translateY(-2px) rotate(45deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+	summary::before {
+		transition: transform var(--motion-fast);
+	}
 }
 details p {
 	max-width: 720px;
@@ -293,11 +379,15 @@ details p {
 	}
 }
 @media (max-width: 767px) {
+	:root {
+		/* Keep focused titles above the 48px floating button and its bottom inset. */
+		scroll-padding-block-end: calc(48px + max(20px, env(safe-area-inset-bottom)) + 20px);
+	}
 	.wrap {
 		width: calc(100% - 40px);
 	}
 	.page-intro {
-		padding: 52px 0 32px;
+		padding: 28px 0 22px;
 	}
 	.page-intro p {
 		font-size: 16px;

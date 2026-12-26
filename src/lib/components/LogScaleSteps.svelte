@@ -3,7 +3,7 @@
 	<ol>
 		{#each ['1mm', '1cm', '10cm', '1m'] as label, i (label)}
 			<li>
-				<strong>{label}</strong>{#if i < 3}<span>10배 →</span>{/if}
+				<strong>{label}</strong>{#if i < 3}<span>10배 <b aria-hidden="true">→</b></span>{/if}
 			</li>
 		{/each}
 	</ol>
@@ -11,6 +11,7 @@
 
 <style>
 	.log-steps {
+		container-type: inline-size;
 		margin: 28px 0;
 	}
 	figcaption {
@@ -42,5 +43,25 @@
 		font-size: 12px;
 		color: var(--muted);
 		margin-top: 10px;
+	}
+	@container (max-width: 15em) {
+		b {
+			display: inline-block;
+			transform: rotate(90deg);
+		}
+		ol {
+			grid-template-columns: 1fr;
+		}
+		li {
+			display: flex;
+			align-items: baseline;
+			gap: 1em;
+		}
+		span {
+			margin: 0;
+		}
+		strong {
+			min-width: 4ch;
+		}
 	}
 </style>

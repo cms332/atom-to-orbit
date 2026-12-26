@@ -24,15 +24,24 @@
 	summary {
 		min-height: 44px;
 		padding: 10px 0;
-		font-size: 13px;
+		font-size: 0.9375rem;
 		font-weight: 650;
 		line-height: 1.8;
 		color: var(--teal);
 		cursor: pointer;
 	}
+	summary:focus-visible {
+		outline-offset: 1px;
+	}
+	@media (hover: hover) {
+		summary:hover {
+			text-decoration: underline;
+			text-underline-offset: 4px;
+		}
+	}
 	.disclosure-content {
 		padding-bottom: 6px;
-		font-size: 13px;
+		font-size: 0.9375rem;
 		line-height: 1.9;
 		color: var(--muted);
 		overflow-wrap: anywhere;

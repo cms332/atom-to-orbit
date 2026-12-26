@@ -78,7 +78,7 @@
 	});
 </script>
 
-<figure id="moon-drive" aria-labelledby="drive-title">
+<figure class="experiment" id="moon-drive" aria-labelledby="drive-title">
 	<figcaption><h3 id="drive-title">달까지, 얼마나 오래 달려야 할까?</h3></figcaption>
 	<p class="note">달까지의 거리만큼 만든 상상의 길이에요. 차 밑의 점이 지금 위치예요.</p>
 	<MoonRoad fraction={trip.fraction} />
@@ -114,14 +114,14 @@
 				oninput={(event) => changeSpeed(Number(event.currentTarget.value))}
 			/>
 		</div>
-		<div class="buttons" role="group" aria-label="빠르기 고르기">
+		<div class="buttons preset-row" role="group" aria-label="빠르기 고르기">
 			{#each presetSpeeds as option (option)}<button
 					aria-pressed={speed === option}
 					onclick={() => changeSpeed(option)}>시속 {option}km</button
 				>{/each}
 		</div>
 		<div class="buttons playback">
-			<button class="primary-control" onclick={toggle}
+			<button class="play" onclick={toggle}
 				><PlaybackIcon {playing} />{playing
 					? '멈추기'
 					: trip.arrived
@@ -133,7 +133,7 @@
 			<button onclick={() => goTo(0)}>처음으로</button>
 		</div>
 		<p class="note">화면의 1초가 여행의 10일이에요.</p>
-		<div class="buttons" role="group" aria-label="원하는 시점 보기">
+		<div class="buttons preset-row" role="group" aria-label="원하는 시점 보기">
 			<button onclick={() => goTo(24)}>하루 뒤 보기</button><button onclick={() => goTo(30 * 24)}
 				>30일 뒤 보기</button
 			><button onclick={() => goTo(trip.totalHours)}>도착했을 때 보기</button>
@@ -164,9 +164,6 @@
 	figure {
 		margin: 24px 0;
 		padding: clamp(16px, 3vw, 28px);
-		border-radius: 12px;
-		background: #102e36;
-		color: #f1f4ec;
 	}
 	h3 {
 		margin: 0;
@@ -233,7 +230,6 @@
 		width: 100%;
 		height: 32px;
 		margin: 0;
-		accent-color: #f0c89c;
 	}
 	.buttons {
 		display: flex;
@@ -242,29 +238,6 @@
 	}
 	.playback {
 		margin-top: 16px;
-	}
-	button {
-		min-height: 44px;
-		font: inherit;
-		font-size: 14px;
-		border: 1px solid #8ca9ac;
-		background: transparent;
-		color: inherit;
-		border-radius: 5px;
-		padding: 7px 12px;
-		cursor: pointer;
-	}
-	button[aria-pressed='true'] {
-		background: #d0e3de;
-		color: #15333b;
-	}
-	.primary-control {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		background: #f3cfa4;
-		color: #172e33;
-		border-color: #f3cfa4;
 	}
 	figure .message {
 		min-height: 1.65em;
@@ -280,9 +253,5 @@
 	.model-notes a,
 	.model-notes p {
 		color: inherit;
-	}
-	:is(button, input, a, summary):focus-visible {
-		outline: 3px solid #ffcf96;
-		outline-offset: 3px;
 	}
 </style>

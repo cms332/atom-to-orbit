@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ArticleDisclosure from './ArticleDisclosure.svelte';
 	let { inArticle = false }: { inArticle?: boolean } = $props();
-	import { EARTH_MOON_METERS, objects } from '$lib/data/science';
+	import { EARTH_MOON_METERS, objects, sourceById } from '$lib/data/science';
 	import {
 		CENTER_DISTANCE_IN_EARTHS,
 		SURFACE_GAP_IN_EARTHS,
@@ -14,44 +14,63 @@
 	const earth = objects.find((o) => o.id === 'earth')!;
 	const moon = objects.find((o) => o.id === 'moon')!;
 	const factor = 800 / EARTH_MOON_METERS;
+	const earthWidth = earth.meters * factor;
+	const wholeEarths = Math.floor(CENTER_DISTANCE_IN_EARTHS);
 </script>
 
 <figure class="distance-figure" class:article={inArticle}>
 	<div class="figure-top">
-		<span>{inArticle ? '지구와 달' : 'EARTH ↔ MOON'}</span>
-		<span>{inArticle ? '크기와 거리를 같은 비율로' : 'LINEAR SCALE / 1 : SAME'}</span>
+		<span>지구와 달</span>
+		<span>크기와 거리를 같은 비율로</span>
 	</div>
 	<div class="distance-stat">
-		{inArticle ? '약 ' : ''}{(EARTH_MOON_METERS / 1000).toLocaleString('en-US')}
-		<span>km</span><small
-			>{inArticle ? '한가운데에서 한가운데까지의 평균 거리' : '평균 중심 간 거리'}</small
-		>
+		약 {(EARTH_MOON_METERS / 1000).toLocaleString('en-US')}
+		<span>km</span><small>한가운데에서 한가운데까지의 평균 거리</small>
 	</div>
-	{#if inArticle}<div class="body-labels"><span>지구</span><span>달</span></div>{/if}
+	<div class="body-labels"><span>지구</span><span>달</span></div>
 	<svg
-		viewBox="0 0 900 180"
+		viewBox="0 0 900 172"
 		role="img"
-		aria-label="같은 선형 축척으로 그린 지구와 달. 평균 중심 간 거리는 지구 지름의 약 30.2배입니다."
+		aria-label="지구와 달의 한가운데를 이은 선 아래에 지구 크기의 원을 열 개씩 세 묶음 그렸어요. 평균 거리는 지구 지름의 약 30.2배예요."
 	>
-		<path d="M50 80H850" stroke="#6D9498" stroke-dasharray="4 5" />
-		<circle cx="50" cy="80" r={(earth.meters * factor) / 2} fill="#286875" /><circle
+		<path
+			d="M50 52H850"
+			stroke="#6D9498"
+			stroke-dasharray="4 5"
+			vector-effect="non-scaling-stroke"
+		/>
+		<circle cx="50" cy="52" r={earthWidth / 2} fill="#286875" /><circle
 			cx="850"
-			cy="80"
+			cy="52"
 			r={(moon.meters * factor) / 2}
 			fill="#987750"
 		/>
-		<path d="M50 104v16H850v-16" fill="none" stroke="#6D9498" />
-		{#if !inArticle}<g fill="#315E66" font-family="ui-monospace,monospace" font-size="18"
-				><text x="50" y="40">EARTH</text><text x="850" y="40" text-anchor="end">MOON</text><text
-					x="450"
-					y="155"
-					text-anchor="middle">≈ 30.2 × EARTH DIAMETER</text
-				></g
-			>{/if}
+		<path d="M50 77v19H850v-19" fill="none" stroke="#6D9498" vector-effect="non-scaling-stroke" />
+		<g class="earth-ruler">
+			{#each Array.from({ length: wholeEarths }, (_, index) => index) as i (i)}
+				<circle
+					cx={50 + (i + 0.5) * earthWidth}
+					cy="131"
+					r={earthWidth / 2}
+					fill={Math.floor(i / 10) % 2 ? '#90bcb9' : '#3f8087'}
+					stroke="var(--soft-teal)"
+					vector-effect="non-scaling-stroke"
+				/>
+			{/each}
+			{#each [10, 20, 30] as count (count)}
+				<path
+					d={`M${50 + (count - 10) * earthWidth + 2} 151v14h${10 * earthWidth - 4}v-14`}
+					fill="none"
+					stroke="#42636b"
+					vector-effect="non-scaling-stroke"
+				/>
+			{/each}
+		</g>
 	</svg>
+	<div class="groups" aria-hidden="true"><span>10개</span><span>10개</span><span>10개</span></div>
 	<figcaption>
 		{#if inArticle}
-			<p class="distance-summary">지구 약 30개를 늘어놓은 길이예요.</p>
+			<p class="distance-summary">열 개씩 세 묶음, 지구 약 30개를 늘어놓은 길이예요.</p>
 			<p class="drawing-note">
 				크기와 거리를 똑같은 비율로 줄였어요. 그래서 달은 작은 점처럼 보여요. 거리는 두 천체의
 				한가운데끼리 쟀어요.
@@ -91,8 +110,12 @@
 				<a href="#source-moon-light-speed">NIST · 빛의 속도 ↗</a>
 			</ArticleDisclosure>
 		{:else}
-			지름과 거리는 같은 축척입니다. 작은 달의 점도 실제 비례입니다.<br />자료: NASA Earth / Moon
-			Fact Sheet · 평균 지름 기준
+			<strong>지구를 열 개씩 세 묶음, 약 30개 늘어놓은 길이예요.</strong>
+			<span>달이 작은 점으로 보이는 건 거리와 크기를 똑같은 비율로 줄였기 때문이에요.</span>
+			<small
+				>자료 · NASA <a href={sourceById(earth.sourceId).url}>지구</a>와
+				<a href={sourceById(moon.sourceId).url}>달</a>의 크기와 거리</small
+			>
 		{/if}
 	</figcaption>
 </figure>
@@ -114,15 +137,13 @@
 		display: flex;
 		justify-content: space-between;
 		gap: 15px;
-		font:
-			10px ui-monospace,
-			monospace;
+		font: 650 14px/1.5 var(--font-sans);
+		flex-wrap: wrap;
 		color: #42636b;
 	}
 	.distance-stat {
-		font:
-			500 clamp(32px, 4vw, 47px) ui-monospace,
-			monospace;
+		font: 700 clamp(27px, 4vw, 47px)/1.2 var(--font-sans);
+		font-variant-numeric: tabular-nums;
 		margin: 35px 0 10px;
 		color: var(--teal);
 	}
@@ -131,20 +152,40 @@
 	}
 	.distance-stat small {
 		display: block;
-		font: 12px var(--font-sans);
+		font: 14px/1.6 var(--font-sans);
 		color: var(--muted);
 		margin-top: 8px;
 	}
 	svg {
 		width: 100%;
 		display: block;
-		min-height: 105px;
+		margin-top: 4px;
+	}
+	.groups {
+		margin: 6px 5.55% 0;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		color: var(--teal);
+		text-align: center;
+		font-size: 0.875rem;
+		font-weight: 700;
 	}
 	figcaption {
-		font-size: 11px;
+		font-size: 15px;
 		line-height: 1.8;
 		color: #42636b;
 		margin-top: 16px;
+	}
+	figcaption :is(strong, span, small) {
+		display: block;
+	}
+	figcaption strong {
+		color: var(--ink);
+		font-size: 1.0625rem;
+		margin-bottom: 4px;
+	}
+	figcaption small {
+		margin-top: 10px;
 	}
 	.body-labels {
 		display: flex;
@@ -160,9 +201,17 @@
 		font-weight: 650;
 		color: var(--ink);
 	}
+	.distance-figure small a {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 44px;
+		min-height: 44px;
+		color: var(--teal);
+	}
 	.article figcaption .drawing-note {
 		margin: 0 0 12px;
-		font-size: 13px;
+		font-size: 0.975rem;
 		line-height: 1.9;
 		color: var(--muted);
 	}
@@ -171,7 +220,7 @@
 			padding: 20px;
 		}
 		.figure-top {
-			font-size: 9px;
+			font-size: 13px;
 		}
 		.distance-stat {
 			margin-top: 30px;

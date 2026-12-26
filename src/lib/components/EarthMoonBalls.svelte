@@ -20,7 +20,7 @@
 	});
 </script>
 
-<figure class="earth-moon-balls" aria-labelledby="balls-title">
+<figure class="earth-moon-balls experiment" aria-labelledby="balls-title">
 	<h3 id="balls-title">농구공 지구, 테니스공 달</h3>
 	<p class="setup">지구를 농구공만큼 줄이면 달은 테니스공 정도가 돼요.</p>
 	<div class="ball-pair">
@@ -130,9 +130,6 @@
 	.earth-moon-balls {
 		margin: 28px 0 40px;
 		padding: 28px;
-		border-radius: 12px;
-		background: var(--deep);
-		color: #edf3f1;
 	}
 	h3 {
 		margin: 0 0 14px;
@@ -202,22 +199,6 @@
 	}
 	button {
 		min-width: 64px;
-		min-height: 44px;
-		padding: 10px 16px;
-		border: 1px solid #85aeb4;
-		border-radius: 4px;
-		background: transparent;
-		color: #edf3f1;
-		cursor: pointer;
-		font: inherit;
-	}
-	button[aria-pressed='true'] {
-		background: #28545c;
-		border-color: #c3e1e2;
-	}
-	button:disabled {
-		opacity: 0.6;
-		cursor: default;
 	}
 	.earth-moon-balls .answer {
 		margin: 20px 0 0;

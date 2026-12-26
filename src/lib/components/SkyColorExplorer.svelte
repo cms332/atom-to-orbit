@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PlaybackIcon from './PlaybackIcon.svelte';
 	import { onMount } from 'svelte';
 	import { SKY_MODEL, sampleDirectBeam, skyExplanation } from '$lib/data/sky-colors';
 	import ArticleDisclosure from './ArticleDisclosure.svelte';
@@ -73,7 +74,7 @@
 </script>
 
 <figure
-	class="sky-explorer"
+	class="sky-explorer experiment"
 	bind:this={root}
 	data-testid="sky-explorer"
 	data-elevation={elevation}
@@ -118,6 +119,25 @@
 	<SkyLandscape {elevation} />
 	<p class="diagram-heading">공기 속에서는 어떤 일이 일어날까요?</p>
 	<SkyRayDiagram {elevation} {emphasis} />
+	{#if mounted}
+		<div class="actions">
+			<button class="play" type="button" onclick={highlight}
+				><PlaybackIcon playing={false} />빛의 길 보기</button
+			>
+			<button
+				type="button"
+				onclick={() => {
+					setElevation(70);
+					live = '처음의 높은 태양으로 돌아왔어요.';
+				}}>처음으로</button
+			>
+		</div>
+		<p class="small">
+			{reduced
+				? '움직임 없이 두 빛의 길을 함께 강조해요.'
+				: '2초 동안 길을 차례로 강조해요. 실제 빛의 속도를 나타내지는 않아요.'}
+		</p>
+	{/if}
 	<ol class="ray-legend">
 		<li>
 			<strong>하늘에서 우리 눈으로 오는 빛</strong><span>공기에서 방향을 바꿔 눈으로 와요.</span>
@@ -132,23 +152,7 @@
 		점선은 파란빛, 짧은 점선은 초록빛, 실선은 빨간빛이에요. 빨간빛도 일부 흩어지고, 파란빛도 일부
 		통과해요.
 	</p>
-	{#if mounted}
-		<div class="actions">
-			<button type="button" onclick={highlight}>빛의 길 보기</button>
-			<button
-				type="button"
-				onclick={() => {
-					setElevation(70);
-					live = '처음의 높은 태양으로 돌아왔어요.';
-				}}>처음으로</button
-			>
-		</div>
-		<p class="small">
-			{reduced
-				? '움직임 없이 두 빛의 길을 함께 강조해요.'
-				: '2초 동안 길을 차례로 강조해요. 실제 빛의 속도를 나타내지는 않아요.'}
-		</p>
-	{:else}
+	{#if !mounted}
 		<p class="diagram-heading">태양이 낮을 때의 같은 풍경과 빛의 길</p>
 		<SkyLandscape elevation={5} /><SkyRayDiagram elevation={5} />
 		<p>{skyExplanation(5)}</p>
@@ -202,9 +206,6 @@
 	.sky-explorer {
 		margin: 30px 0 0;
 		padding: 28px;
-		border-radius: 10px;
-		background: var(--deep);
-		color: #edf4f1;
 		--muted: #b7ced1;
 		--teal: #b7dce4;
 	}
@@ -227,26 +228,6 @@
 		gap: 8px;
 		flex-wrap: wrap;
 	}
-	button {
-		font: inherit;
-		font-size: 14px;
-		min-height: 44px;
-		border: 1px solid #7babb5;
-		border-radius: 5px;
-		color: #edf4f1;
-		background: transparent;
-		padding: 10px 15px;
-		cursor: pointer;
-	}
-	button[aria-pressed='true'] {
-		background: #d2e4e3;
-		color: #12353e;
-	}
-	button:focus-visible,
-	input:focus-visible {
-		outline: 2px solid #f1be85;
-		outline-offset: 4px;
-	}
 	.range-label {
 		display: flex;
 		justify-content: space-between;
@@ -259,7 +240,6 @@
 	input {
 		width: 100%;
 		height: 44px;
-		accent-color: #9cc9d0;
 		cursor: pointer;
 	}
 	.explanation {

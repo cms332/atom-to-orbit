@@ -97,7 +97,7 @@
 	});
 </script>
 
-<figure class="lab" id="submarine-lab">
+<figure class="lab experiment" id="submarine-lab">
 	<figcaption>물속 실험 <span>작은 무인 잠수함</span></figcaption>
 	<div class="panels">
 		<div class="ocean">
@@ -228,7 +228,7 @@
 		<p>지금 움직임 <strong>{motion}</strong></p>
 	</div>
 	{#if ready}
-		<div class="actions" aria-label="물탱크 조절" role="group">
+		<div class="actions preset-row" aria-label="물탱크 조절" role="group">
 			{#each [{ liters: 20, label: '물 채우기' }, { liters: 10, label: '균형 맞추기' }, { liters: 0, label: '공기로 물 밀어내기' }] as action (action.liters)}
 				<button aria-pressed={targetL === action.liters} onclick={() => adjust(action.liters)}
 					>{action.label}</button
@@ -236,7 +236,7 @@
 			{/each}
 		</div>
 		<div class="playback">
-			<button disabled={!canResume} onclick={() => (playing ? pause() : run())}
+			<button class="play" disabled={!canResume} onclick={() => (playing ? pause() : run())}
 				><PlaybackIcon {playing} />{playing ? '잠깐 멈춤' : '계속 보기'}</button
 			>
 			<button onclick={reset}>처음으로</button>
@@ -279,9 +279,6 @@
 	.lab {
 		margin: 24px 0;
 		padding: clamp(15px, 3vw, 28px);
-		border-radius: 12px;
-		background: #102e37;
-		color: #f4f5ee;
 	}
 	figcaption {
 		font-size: 20px;
@@ -404,21 +401,6 @@
 		align-items: center;
 		justify-content: center;
 		gap: 7px;
-		min-height: 44px;
-		padding: 7px 11px;
-		border: 1px solid #96acae;
-		border-radius: 5px;
-		color: inherit;
-		background: transparent;
-		font-size: 14px;
-	}
-	button[aria-pressed='true'] {
-		background: #f0cfa4;
-		color: #182f38;
-		border-color: #f0cfa4;
-	}
-	button:disabled {
-		opacity: 0.5;
 	}
 	details {
 		border: 0;

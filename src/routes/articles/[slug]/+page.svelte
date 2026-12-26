@@ -53,9 +53,47 @@
 	import { sourceById } from '$lib/data/science';
 	import { articleImage } from '$lib/content/article-images';
 	import { nextStories } from '$lib/content/articles';
+	import { readingGuides } from '$lib/content/reading-guides';
+	import ExperimentSketch from '$lib/components/ExperimentSketch.svelte';
+	import TopicSymbol from '$lib/components/TopicSymbol.svelte';
 	import type { PageData } from './$types';
 	let { data }: { data: PageData } = $props();
 	let article = $derived(data.article);
+	const activity = $derived(readingGuides[article.diagram].activity);
+	let currentSection = $state('');
+	function followSections(node: HTMLElement) {
+		const sections = [...node.querySelectorAll<HTMLElement>('.chapter')];
+		currentSection = '';
+		if (!('IntersectionObserver' in window)) return;
+		let observer: IntersectionObserver | undefined;
+		// A narrow horizontal strip stays inside even a very tall experiment.
+		// IntersectionObserver percentage margins are relative to the viewport width.
+		function observe() {
+			observer?.disconnect();
+			const line = Math.min(160, Math.round(window.innerHeight * 0.23));
+			const bottom = Math.max(0, window.innerHeight - line - 1);
+			const visible = new Set<Element>();
+			observer = new IntersectionObserver(
+				(entries) => {
+					for (const entry of entries) {
+						if (entry.isIntersecting) visible.add(entry.target);
+						else visible.delete(entry.target);
+					}
+					currentSection = [...visible].at(-1)?.querySelector('h2')?.id ?? '';
+				},
+				{ rootMargin: `-${line}px 0px -${bottom}px 0px` }
+			);
+			for (const section of sections) observer.observe(section);
+		}
+		observe();
+		window.addEventListener('resize', observe);
+		return {
+			destroy() {
+				window.removeEventListener('resize', observe);
+				observer?.disconnect();
+			}
+		};
+	}
 	const articleUrl = $derived(`https://a2o.kr/articles/${article.slug}/`);
 	let noonOffset = $state(0);
 	const iceExperiment = $derived(
@@ -133,15 +171,48 @@
 	{@html schemaMarkup}
 </svelte:head>
 {#key article.slug}
-	<article class="wrap page-content" use:revealSourceReferences>
+	<article class="wrap page-content" use:revealSourceReferences use:followSections>
 		<header
 			class="article-header reading"
 			class:experiment-first={['coaster', 'loudness', 'motion-graphs'].includes(article.diagram)}
 		>
-			<a class="text-link" href="/articles/">← 과학 이야기</a>
-			<p class="article-category">{article.category}</p>
+			<a class="text-link" href="/articles/"
+				><svg
+					width="18"
+					height="18"
+					viewBox="0 0 18 18"
+					stroke="currentColor"
+					fill="none"
+					stroke-width="1.6"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+					aria-hidden="true"><path d="M8 3 2 9l6 6M2 9h14" /></svg
+				>과학 이야기</a
+			>
+			<span class="separator" aria-hidden="true">/</span>
+			<a class="article-category" href={`/articles/?topic=${article.categoryId}`}
+				><TopicSymbol topic={article.categoryId} />{article.category}</a
+			>
 			<h1>{article.title}</h1>
 			<p class="intro">{article.intro}</p>
+			{#if activity}
+				<a class="try-link" href="#try-it">
+					<span class="experiment-art"><ExperimentSketch diagram={article.diagram} /></span>
+					<span>{activity.label}</span>
+					<svg
+						class="jump-arrow"
+						width="24"
+						height="24"
+						viewBox="0 0 24 24"
+						stroke="currentColor"
+						fill="none"
+						stroke-width="1.8"
+						stroke-linecap="round"
+						stroke-linejoin="round"
+						aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" /></svg
+					>
+				</a>
+			{/if}
 		</header>
 		<div class="reading article-body">
 			{#each article.opening ?? [] as paragraph (paragraph)}<p>{paragraph}</p>{/each}
@@ -156,17 +227,22 @@
 			{/if}
 			{#if iceExperiment}<IceMeltCup experiment={iceExperiment} />{/if}
 			{#if article.diagram === 'motion'}<MotionSpeeds sourceIds={article.sourceIds} />{/if}
-			<nav class="article-nav" aria-label="이 글의 순서">
-				<span class="contents-label">이 글의 순서</span>
-				<ol>
-					{#each article.sections as section, i (section.title)}<li>
-							<a href={`#question-${i + 1}`}
-								><span aria-hidden="true">0{i + 1}</span>{section.title}</a
-							>
-						</li>{/each}
-				</ol>
-			</nav>
-			{#each article.sections as section, i (section.title)}<section>
+			<div class="contents-rail">
+				<nav class="article-nav" aria-label="이 글의 순서">
+					<span class="contents-label">이 글의 순서</span>
+					<ol>
+						{#each article.sections as section, i (section.title)}<li>
+								<a
+									href={`#question-${i + 1}`}
+									aria-current={currentSection === `question-${i + 1}` ? 'location' : undefined}
+									><span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span
+									>{section.title}</a
+								>
+							</li>{/each}
+					</ol>
+				</nav>
+			</div>
+			{#each article.sections as section, i (section.title)}<section class="chapter">
 					<h2 id={`question-${i + 1}`}>{section.title}</h2>
 					<p>{section.text}</p>
 					{#each section.paragraphs ?? [] as paragraph (paragraph)}<p>{paragraph}</p>{/each}
@@ -206,63 +282,70 @@
 									>[{article.sourceIds.indexOf(id) + 1}]</a
 								>{/each}
 						</div>{/if}
-					{#if section.visual === 'thunder-travel'}<ThunderTravel />{/if}
-					{#if section.visual === 'straw-pressure'}<StrawPressureLab />{/if}
-					{#if section.visual === 'bell-comparison'}<SpaceSoundLab />{/if}
-					{#if section.visual === 'siren-pass'}<SirenLab />{/if}
-					{#if section.visual === 'moon-road'}<MoonDriveLab />{/if}
-					{#if section.visual === 'rain-shape'}<RaindropLab />{/if}
-					{#if section.visual === 'rain-faucet'}<FaucetDrops />{/if}
-					{#if section.visual === 'rain-breakup'}<RainBreakup />{/if}
-					{#if section.visual === 'suit-radio'}<figure class="radio-diagram">
-							<img
-								src="/suit-radio.svg"
-								width="480"
-								height="157"
-								alt="마이크가 목소리를 받으면 두 우주복 사이를 전파 신호가 건너고, 이어폰이 다시 소리를 내요."
-							/>
-						</figure>{/if}
-					{#if section.visual === 'gravity-jump'}<GravityJump />{/if}
-					{#if section.visual === 'submarine-cutaway'}
-						<figure class="submarine-cutaway">
-							<img
-								src="/submarine-cutaway.svg"
-								alt="잠수함 단면. 물이 드나드는 양쪽 탱크 사이에는 벽으로 나눈 마른 방이 있어요."
-								width="440"
-								height="180"
-							/>
-							<figcaption>사람이 타는 잠수함의 안쪽을 보기 쉽게 그렸어요.</figcaption>
-						</figure>
+					{#if section.visual && !['drive-times', 'thunder-speeds', 'thunder-waits'].includes(section.visual)}
+						{@const target = activity?.visual === section.visual}
+						<div class="figure-slot" id={target ? 'try-it' : undefined} tabindex="-1">
+							{#if section.visual === 'thunder-travel'}<ThunderTravel />{/if}
+							{#if section.visual === 'straw-pressure'}<StrawPressureLab />{/if}
+							{#if section.visual === 'bell-comparison'}<SpaceSoundLab />{/if}
+							{#if section.visual === 'siren-pass'}<SirenLab />{/if}
+							{#if section.visual === 'moon-road'}<MoonDriveLab />{/if}
+							{#if section.visual === 'rain-shape'}<RaindropLab />{/if}
+							{#if section.visual === 'rain-faucet'}<FaucetDrops />{/if}
+							{#if section.visual === 'rain-breakup'}<RainBreakup />{/if}
+							{#if section.visual === 'suit-radio'}<figure class="radio-diagram">
+									<img
+										src="/suit-radio.svg"
+										width="480"
+										height="157"
+										alt="마이크가 목소리를 받으면 두 우주복 사이를 전파 신호가 건너고, 이어폰이 다시 소리를 내요."
+									/>
+								</figure>{/if}
+							{#if section.visual === 'gravity-jump'}<GravityJump />{/if}
+							{#if section.visual === 'submarine-cutaway'}
+								<figure class="submarine-cutaway">
+									<img
+										src="/submarine-cutaway.svg"
+										alt="잠수함 단면. 물이 드나드는 양쪽 탱크 사이에는 벽으로 나눈 마른 방이 있어요."
+										width="440"
+										height="180"
+									/>
+									<figcaption>사람이 타는 잠수함의 안쪽을 보기 쉽게 그렸어요.</figcaption>
+								</figure>
+							{/if}
+							{#if section.visual === 'submarine-lab'}<SubmarineLab />{/if}
+							{#if section.visual === 'train-jump'}<TrainJumpLab />{/if}
+							{#if section.visual === 'ball-orbit'}<BallOrbitLab />{/if}
+							{#if article.diagram === 'gravity-jump' && section.sourceIds?.includes('jump-apollo')}<a
+									class="text-link"
+									href={sourceById('jump-apollo').url}>NASA 영상에서 존 영의 점프 보기 ↗</a
+								>{/if}
+							{#if section.visual === 'ice-volume' && iceExperiment}<IceVolumeBar
+									experiment={iceExperiment}
+								/>{/if}
+							{#if section.visual === 'season-tilt'}<SeasonTilt bind:noonOffset />{/if}
+							{#if section.visual === 'daylight-comparison'}<DaylightComparison
+									bind:noonOffset
+								/>{/if}
+							{#if section.visual === 'falling-rooms'}<FallingRooms />{/if}
+							{#if section.visual === 'station-orbit'}<StationOrbit />{/if}
+							{#if section.visual === 'moon-rotation'}<MoonRotationExplorer />{/if}
+							{#if section.visual === 'moon-lighting'}<MoonLighting />{/if}
+							{#if section.visual === 'light-travel'}<LightTravelExplorer />{/if}
+							{#if section.visual === 'sky-colors'}<SkyColorExplorer />{/if}
+							{#if section.visual === 'sky-comparison'}<SkyComparison />{/if}
+							{#if section.visual === 'inertia'}<TrainInertia
+								/>{:else if section.visual === 'frames'}<MotionFrames
+								/>{:else if section.visual === 'atomic-distance'}<AtomicSpaceScale
+								/>{:else if section.visual === 'atomic-probability'}<AtomicProbability
+								/>{:else if section.visual === 'atomic-reference'}<AtomicReference
+								/>{:else if section.visual === 'atom-ball-moon'}<AtomBallMoon
+								/>{:else if section.visual === 'log-steps'}<LogScaleSteps
+								/>{:else if section.visual === 'earth-moon-distance'}<MoonDistance
+									inArticle
+								/>{:else if section.visual === 'earth-moon-balls'}<EarthMoonBalls />{/if}
+						</div>
 					{/if}
-					{#if section.visual === 'submarine-lab'}<SubmarineLab />{/if}
-					{#if section.visual === 'train-jump'}<TrainJumpLab />{/if}
-					{#if section.visual === 'ball-orbit'}<BallOrbitLab />{/if}
-					{#if article.diagram === 'gravity-jump' && section.sourceIds?.includes('jump-apollo')}<a
-							class="text-link"
-							href={sourceById('jump-apollo').url}>NASA 영상에서 존 영의 점프 보기 ↗</a
-						>{/if}
-					{#if section.visual === 'ice-volume' && iceExperiment}<IceVolumeBar
-							experiment={iceExperiment}
-						/>{/if}
-					{#if section.visual === 'season-tilt'}<SeasonTilt bind:noonOffset />{/if}
-					{#if section.visual === 'daylight-comparison'}<DaylightComparison bind:noonOffset />{/if}
-					{#if section.visual === 'falling-rooms'}<FallingRooms />{/if}
-					{#if section.visual === 'station-orbit'}<StationOrbit />{/if}
-					{#if section.visual === 'moon-rotation'}<MoonRotationExplorer />{/if}
-					{#if section.visual === 'moon-lighting'}<MoonLighting />{/if}
-					{#if section.visual === 'light-travel'}<LightTravelExplorer />{/if}
-					{#if section.visual === 'sky-colors'}<SkyColorExplorer />{/if}
-					{#if section.visual === 'sky-comparison'}<SkyComparison />{/if}
-					{#if section.visual === 'inertia'}<TrainInertia
-						/>{:else if section.visual === 'frames'}<MotionFrames
-						/>{:else if section.visual === 'atomic-distance'}<AtomicSpaceScale
-						/>{:else if section.visual === 'atomic-probability'}<AtomicProbability
-						/>{:else if section.visual === 'atomic-reference'}<AtomicReference
-						/>{:else if section.visual === 'atom-ball-moon'}<AtomBallMoon
-						/>{:else if section.visual === 'log-steps'}<LogScaleSteps
-						/>{:else if section.visual === 'earth-moon-distance'}<MoonDistance
-							inArticle
-						/>{:else if section.visual === 'earth-moon-balls'}<EarthMoonBalls />{/if}
 				</section>{/each}
 			{#if article.closing}<section class="article-closing">
 					<h2>{article.closing.title}</h2>
@@ -297,7 +380,7 @@
 					관찰할 때는 태양 자체를 보지 말고 주변 하늘과 구름을 살펴보세요. 해 질 무렵에도 태양을
 					직접 바라보지 않습니다. <a
 						href="#source-sky-safety"
-						aria-label="태양 관찰 주의사항의 출처">[5]</a
+						aria-label="[5] 태양 관찰 주의사항의 출처">[5]</a
 					>
 				</p>
 				<ArticleDisclosure label="왜 보라색 하늘은 아닐까요?">
@@ -566,7 +649,9 @@
 				<h2>다음 이야기</h2>
 				{#each nextStories[article.diagram] as other (other.slug)}<a
 						class="text-link"
-						href={`/articles/${other.slug}/`}>{other.title} →</a
+						href={`/articles/${other.slug}/`}
+						><TopicSymbol topic={other.categoryId} /><span>{other.title}</span>
+						<span aria-hidden="true">→</span></a
 					>{/each}
 				<a class="all-stories" href="/articles/">과학 이야기 전체 보기 →</a>
 			</div>
@@ -641,84 +726,246 @@
 	.explorer-invitation h2 {
 		margin-top: 0;
 	}
-	.article-nav {
-		margin-block: 36px 40px;
+	.chapter {
+		display: flow-root;
 	}
-	.article-header .article-category,
+	.chapter > h2 {
+		margin-top: clamp(34px, 4.25vw, 54px);
+		font-size: clamp(1.48rem, 2.2vw, 1.875rem);
+		line-height: 1.4;
+	}
+	.chapter > h2 + p {
+		margin-top: 0;
+	}
+	.chapter > :last-child {
+		margin-bottom: 0;
+	}
+	.figure-slot {
+		scroll-margin-top: 24px;
+		min-width: 0;
+	}
+	.figure-slot:focus-visible {
+		outline: 3px solid var(--teal);
+		outline-offset: 5px;
+		border-radius: 12px;
+	}
+	.contents-rail {
+		margin-top: 32px;
+	}
+	.article-nav {
+		padding: 22px 24px;
+		background: var(--soft-teal);
+		border-radius: 10px;
+	}
+	.article-category,
 	.contents-label {
-		font-size: 13px;
-		font-weight: 650;
+		font-size: 0.9375rem;
+		font-weight: 700;
 		color: var(--teal);
 	}
 	.article-nav ol {
 		list-style: none;
-		margin: 12px 0 0;
+		margin: 8px 0 0;
 		padding: 0;
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 4px 24px;
+		gap: 2px 24px;
 	}
 	.article-nav li {
 		margin: 0;
-		font-size: 14px;
-		line-height: 1.6;
+		font-size: 0.96875rem;
+		line-height: 1.55;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
 	}
 	.article-nav a {
 		display: flex;
-		align-items: center;
-		gap: 12px;
+		align-items: baseline;
+		gap: 10px;
 		min-height: 44px;
+		padding-block: 10px;
 		text-decoration: none;
-	}
-	.article-nav a:focus-visible {
-		text-decoration: underline;
-	}
-	@media (hover: hover) and (pointer: fine) {
-		.article-nav a:hover {
-			text-decoration: underline;
-		}
+		color: var(--reading-ink);
+		font-weight: 570;
 	}
 	.article-nav a span {
-		font: 11px var(--font-mono);
-		color: var(--muted);
+		flex: none;
+		white-space: nowrap;
+		font: 600 0.875rem var(--font-mono);
+		color: var(--teal);
 	}
-	h2[id] {
-		scroll-margin-top: 30px;
+	.article-nav a[aria-current='location'] {
+		color: var(--teal);
+		font-weight: 750;
 	}
-	@media (max-width: 600px) {
-		.article-nav ol {
-			grid-template-columns: 1fr;
+	.article-nav a:focus-visible,
+	.article-category:focus-visible {
+		text-decoration: underline;
+	}
+	@media (hover: hover) {
+		.article-nav a:hover,
+		.article-category:hover {
+			color: var(--teal);
+			text-decoration: underline;
+		}
+		.reading .try-link:hover {
+			background: #d9eae7;
+			color: var(--ink);
+		}
+		.reading .try-link:hover .jump-arrow {
+			transform: translateY(3px);
 		}
 	}
+	h2[id] {
+		scroll-margin-top: 26px;
+	}
 	.article-header {
-		padding-top: 38px;
-	}
-	.article-header .article-category {
-		margin: 32px 0 0;
-	}
-	.article-header.experiment-first {
+		padding-top: 32px;
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
-		justify-content: space-between;
-		padding-top: 14px;
+		gap: 0 14px;
 	}
-	.experiment-first .article-category,
-	.experiment-first .intro {
-		margin: 0;
+	.article-category,
+	.article-header .text-link {
+		display: inline-flex;
+		gap: 7px;
+		align-items: center;
+		min-height: 44px;
+		text-decoration: none;
+		font-size: 0.9375rem;
+		color: var(--teal);
+		border: 0;
 	}
-	.experiment-first h1 {
-		width: 100%;
-		margin: 14px 0;
-		font-size: clamp(32px, 4vw, 48px);
+	.separator {
+		color: var(--link-rule);
+	}
+	.article-header .text-link {
+		color: var(--reading-ink);
+	}
+	.article-header.experiment-first {
+		padding-top: 18px;
 	}
 	h1 {
-		font-size: clamp(35px, 4.5vw, 58px);
-		line-height: 1.3;
-		margin: 20px 0 24px;
+		width: 100%;
+		margin: 18px 0;
+		font-size: clamp(2.1rem, 4.2vw, 3.375rem);
+		line-height: 1.28;
+		font-weight: 800;
 	}
-	.intro {
-		font-size: 19px;
+	.experiment-first h1 {
+		font-size: clamp(2rem, 3.95vw, 3rem);
+		margin: 12px 0;
+	}
+	.article-header .intro {
+		flex-basis: 100%;
+		font-size: clamp(1.0625rem, 1.55vw, 1.25rem);
+		line-height: 1.75;
+		margin: 0;
+		text-wrap: pretty;
+		color: var(--reading-ink);
+	}
+	.reading .try-link {
+		display: grid;
+		grid-template-columns: clamp(88px, 20vw, 152px) minmax(0, 1fr) auto;
+		width: 100%;
+		gap: clamp(12px, 2.2vw, 22px);
+		align-items: center;
+		padding: 0 20px 0 0;
+		color: var(--teal);
+		font-size: clamp(1rem, 1.4vw, 1.1875rem);
+		line-height: 1.5;
+		font-weight: 750;
+		text-decoration: none;
+		background: var(--soft-teal);
+		border-radius: var(--figure-radius);
+		margin: 24px 0 8px;
+		word-break: keep-all;
+		text-wrap: balance;
+		overflow-wrap: anywhere;
+	}
+	.experiment-art {
+		align-self: stretch;
+		display: grid;
+		align-items: center;
+		min-height: 68px;
+		background: var(--instrument);
+		border-radius: var(--figure-radius) 0 0 var(--figure-radius);
+		overflow: hidden;
+	}
+	.try-link > span:nth-child(2) {
+		padding-block: 12px;
+	}
+	.jump-arrow {
+		transition: transform var(--motion-fast);
+	}
+	.try-link:active {
+		background: #d3e5e3;
+	}
+	@media (max-width: 420px) {
+		.reading .try-link {
+			grid-template-columns: 26% minmax(0, 1fr) auto;
+			padding-right: 10px;
+			gap: 10px;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.reading .try-link:hover .jump-arrow {
+			transform: none;
+		}
+	}
+	@media (min-width: 1140px) {
+		article.wrap {
+			position: relative;
+			max-width: 1096px;
+		}
+		.article-header,
+		.article-body {
+			margin-inline: 0;
+		}
+		.contents-rail {
+			position: absolute;
+			inset: 38px 0 100px calc(720px + clamp(48px, 5vw, 88px));
+			margin: 0;
+		}
+		.article-nav {
+			position: sticky;
+			top: 30px;
+			padding: 8px;
+			background: none;
+			border-radius: 0;
+			max-height: calc(100dvh - 60px);
+			overflow: auto;
+		}
+		.contents-label {
+			display: block;
+			font-size: 1rem;
+			margin: 0 0 14px 16px;
+		}
+		.article-nav ol {
+			display: block;
+			border-inline-start: 1px solid #bfd0ce;
+		}
+		.article-nav a {
+			padding: 12px 8px 12px 16px;
+		}
+		.article-nav a[aria-current='location'] {
+			background: var(--soft-teal);
+			color: var(--teal);
+			font-weight: 720;
+			box-shadow: -3px 0 var(--teal);
+		}
+	}
+	@media (max-width: 600px) {
+		.article-nav ol {
+			grid-template-columns: minmax(0, 1fr);
+		}
+		.article-nav {
+			padding: 18px;
+		}
+		.article-nav li {
+			font-size: 0.9375rem;
+		}
 	}
 	.article-sources {
 		margin-top: 32px;
@@ -740,29 +987,54 @@
 		font-size: 13px;
 	}
 	.next {
-		margin-top: 44px;
+		margin-top: 54px;
 	}
 	.next h2 {
 		margin-top: 0;
 	}
 	.next > .text-link {
-		display: block;
-		width: fit-content;
-		margin-top: 8px;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		align-items: center;
+		gap: 14px;
+		color: var(--reading-ink);
+		padding-block: 16px;
+		border-color: #bfcecb;
+		font-size: 1.0625rem;
+		line-height: 1.65;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
+	}
+	.next > .text-link :global(svg),
+	.next > .text-link span:last-child {
+		color: var(--teal);
+	}
+	.next a:is(:focus-visible, :hover) {
+		color: var(--teal);
+		text-decoration: underline;
 	}
 	.next .all-stories {
 		display: inline-block;
-		margin-top: 24px;
+		margin-top: 20px;
+		min-height: 44px;
 		padding: 12px 0;
-		font-size: 15px;
+		font-size: 1rem;
 		color: var(--teal);
 	}
 	@media (max-width: 767px) {
-		.intro {
-			font-size: 17px;
+		.article-header,
+		.article-header.experiment-first {
+			padding-top: 14px;
 		}
 		.article-header {
-			padding-top: 25px;
+			gap: 0 9px;
+		}
+		.article-header h1 {
+			margin: 12px 0 14px;
+		}
+		.reading .try-link {
+			margin-top: 16px;
+			font-size: 0.9375rem;
 		}
 	}
 </style>

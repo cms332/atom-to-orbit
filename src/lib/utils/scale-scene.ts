@@ -27,6 +27,19 @@ export function sceneLength(
 	return referencePixels * 10 ** (Math.log10(meters) - exponent);
 }
 
+/** Centre similar neighbours without a jump when two pairs are adjacent.
+ * Only the camera position and the other objects' opacity can change.
+ */
+export function sceneFrame(position: number, pairs: readonly number[]) {
+	const first = pairs.find((a) => position > a - 0.5 && position < a + 1.5);
+	if (first === undefined) return { slot: position, first, strength: 0 };
+	const edge = Math.max(first, Math.min(first + 1, position));
+	const blend = 1 - 2 * Math.abs(position - edge);
+	const strength = blend * blend * (3 - 2 * blend);
+	const slot = position + (first + 0.5 - edge) * strength;
+	return { slot, first, strength };
+}
+
 /** Visible lower surface of a circle larger than the viewport, without huge SVG coordinates. */
 export function circleSurface(
 	radius: number,

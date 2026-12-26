@@ -12,7 +12,7 @@ export function GET() {
 	// deep in a story, to update the catalogue date.
 	const catalogueLastModified = articles.reduce(
 		(latest, a) => (a.date && a.date > latest ? a.date : latest),
-		'2026-12-12' // Revised catalogue introduction and eight new story cards.
+		'2026-12-13' // New observation prompts and catalogue navigation.
 	);
 	const urls = [
 		entry('/', catalogueLastModified),

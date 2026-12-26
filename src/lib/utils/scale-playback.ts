@@ -24,7 +24,7 @@ export function playbackPlan(
 		throw new RangeError('finite cursor and strictly increasing stops required');
 	let elapsed = 0;
 	let cursor = from;
-	// Playback is explicitly requested. Reduce its speed rather than jumping the camera.
+	// Keep both the home tour and manual playback continuous at a gentler speed.
 	const durationFactor = reducedMotion ? 1.5 : 1;
 	return stops
 		.filter((stop) => stop >= from - 1e-10)

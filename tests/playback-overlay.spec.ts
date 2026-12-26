@@ -13,6 +13,8 @@ test('larger playback overlays the extended SVG headroom and aligns with SCALE',
 			await page.evaluate(() => document.fonts.ready);
 			const panel = page.getByRole('region', { name: '로그 스케일 탐험기' });
 			const play = panel.getByRole('button', { name: '자동 재생', exact: true });
+			if (route === '/')
+				await panel.getByRole('button', { name: '일시 정지', exact: true }).click();
 			await expect(play).toBeEnabled();
 			const canvas = (await panel.getByTestId('scale-scene').boundingBox())!;
 			const button = (await play.boundingBox())!;

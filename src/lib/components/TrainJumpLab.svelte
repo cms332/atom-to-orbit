@@ -73,13 +73,13 @@
 		if (document.hidden) stop();
 	}}
 />
-<figure class="lab" id="train-jump">
+<figure class="lab experiment" id="train-jump">
 	<figcaption>같은 순간, 두 친구의 눈</figcaption>
 	<p>
 		허리의 점은 사람을, 바닥의 동그라미는 뛰어오른 자리를 표시해요. 땅에 꽂힌 깃발도 찾아보세요.
 	</p>
 	{#if ready}
-		<div class="speeds" role="group" aria-label="기차 속도">
+		<div class="speeds preset-row" role="group" aria-label="기차 속도">
 			<span>기차 속도</span>
 			{#each trainSpeedsKmh as speed (speed)}
 				<button aria-pressed={speed === speedKmh} onclick={() => selectSpeed(speed)}
@@ -165,9 +165,6 @@
 	.lab {
 		margin: 28px 0;
 		padding: clamp(16px, 3vw, 28px);
-		border-radius: 12px;
-		background: #102e37;
-		color: #f4f6ef;
 	}
 	figcaption {
 		font-size: 21px;
@@ -202,21 +199,6 @@
 		font-size: 14px;
 		font-weight: 650;
 	}
-	button {
-		min-height: 44px;
-		padding: 7px 12px;
-		border: 1px solid #94b0b2;
-		border-radius: 5px;
-		background: transparent;
-		color: inherit;
-		font-size: 14px;
-	}
-	button[aria-pressed='true'],
-	.play {
-		background: #f1cea1;
-		color: #16303a;
-		border-color: #f1cea1;
-	}
 	.scenes {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -248,11 +230,6 @@
 		font-size: 14px;
 		margin: 16px 0 10px;
 	}
-	.play {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-	}
 	label {
 		margin: 12px 0 0;
 		gap: 0;
@@ -261,7 +238,6 @@
 		width: 100%;
 		min-height: 44px;
 		margin: 0;
-		accent-color: #eaca99;
 	}
 	details {
 		color: #cee0dd;

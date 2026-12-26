@@ -12,6 +12,8 @@ test('article format and source disclosures are consistent across all articles',
 	for (const article of articles) {
 		await page.goto(`/articles/${article.slug}/`);
 		await expect(page.locator('.article-header h1')).toHaveText(article.title);
+		// A generic div cannot expose the accessible name of a set of controls.
+		await expect(page.locator('article div[aria-label]:not([role])')).toHaveCount(0);
 		await expect(page.locator('.article-header time')).toHaveCount(0);
 		await expect(page.locator('.article-header')).not.toContainText(/분 읽기/);
 		for (const disclosure of await page.locator('article .article-disclosure').all())
@@ -28,9 +30,14 @@ test('article format and source disclosures are consistent across all articles',
 					? 6
 					: ['moon-face', 'winter-days', 'coaster'].includes(article.diagram)
 						? 5
-						: ['sky-colors', 'thunder', 'melting-ice', 'gravity-jump', 'raindrop'].includes(
-									article.diagram
-							  )
+						: [
+									'sky-colors',
+									'thunder',
+									'melting-ice',
+									'gravity-jump',
+									'raindrop',
+									'atomic-space'
+							  ].includes(article.diagram)
 							? 4
 							: ['moon', 'starlight', 'submarine', 'drinking-straw'].includes(article.diagram)
 								? 2
@@ -157,6 +164,10 @@ test('article sources and figure references open without JavaScript', async ({
 		const sources = page.locator('.sources-disclosure');
 		await expect(sources).not.toHaveAttribute('open');
 		if (article.diagram === 'atomic-space') {
+			const rule = page.locator('.chapter details').filter({ hasText: '파울리 배타 원리' });
+			await expect(rule).not.toHaveAttribute('open');
+			await rule.locator('summary').click();
+			await expect(rule.getByText(/완전히 똑같은 양자 상태/)).toBeVisible();
 			await expect(page.locator('article input[type="range"]:disabled')).toHaveCount(2);
 			await expect(page.locator('.atomic-distance')).toContainText('약 315');
 			await expect(page.locator('.probability-result')).toContainText('10.8%');

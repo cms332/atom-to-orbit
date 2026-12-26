@@ -26,7 +26,7 @@
 	});
 </script>
 
-<figure class="lab" id="straw-pressure" aria-labelledby="straw-lab-title">
+<figure class="lab experiment" id="straw-pressure" aria-labelledby="straw-lab-title">
 	<figcaption><h3 id="straw-lab-title">공기의 압력으로 물 높이 바꾸기</h3></figcaption>
 	<div class="measurement">
 		<span>빨대 속 물이 올라온 높이</span><strong>{heightCm} <small>cm</small></strong>
@@ -93,9 +93,6 @@
 	.lab {
 		margin: 24px 0;
 		padding: clamp(16px, 4vw, 32px);
-		background: #102e36;
-		color: #f0f4f2;
-		border-radius: 12px;
 	}
 	h3 {
 		margin: 0;
@@ -131,36 +128,14 @@
 		margin: 12px 0 18px;
 	}
 	button {
-		font: inherit;
 		font-size: 15px;
-		min-height: 44px;
-		padding: 8px 14px;
-		color: inherit;
-		background: transparent;
-		border: 1px solid #91abae;
-		border-radius: 5px;
-		cursor: pointer;
-	}
-	button[aria-pressed='true'] {
-		background: #f3d0a5;
-		border-color: #f3d0a5;
-		color: #152c32;
-	}
-	button:focus-visible,
-	input:focus-visible,
-	summary:focus-visible,
-	a:focus-visible {
-		outline: 3px solid #ffce94;
-		outline-offset: 3px;
 	}
 	label {
 		font-size: 15px;
 	}
 	input {
 		display: block;
-		accent-color: #b0dbdb;
 		width: 100%;
-		min-height: 32px;
 		margin: 0;
 	}
 	.ends,

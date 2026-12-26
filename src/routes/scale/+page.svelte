@@ -30,43 +30,55 @@
 <div class="wrap page-content">
 	<div class="page-intro">
 		<h1>크기 탐험</h1>
-		<p>
-			10의 거듭제곱으로 이해하는 크기의 세계.<br />대상의 굵기·지름·길이·높이를 같은 눈금 위에서
-			살펴보세요.
+		<p class="interactive">
+			대상을 고르거나 눈금을 움직여 보세요. 오른쪽으로 한 칸 가면 자가 재는 길이가 10배가 돼요.
 		</p>
+		<noscript
+			><p>
+				금성과 지구를 같은 비율로 그렸어요. 다른 크기도 <a href="#data-title"
+					>아래 표에서 비교해 보세요.</a
+				>
+			</p></noscript
+		>
 	</div>
-	<p class="note">
-		눈금을 움직이거나 대상을 골라 보세요. 비교하는 치수와 측정 기준을 함께 표시합니다.
-	</p>
 	<ScaleExplorer bind:exponent onSelectionChange={updateSelection} />
 	<details>
 		<summary>왜 로그 눈금인가요?</summary>
 		<p>
-			작은 길이부터 큰 길이까지 한 화면에서 읽기 위한 눈금입니다. 10⁻¹⁰ m부터 태양의 지름까지, 한 칸
-			오른쪽으로 갈 때마다 길이가 10배가 됩니다. 예를 들어 1 m → 10 m와 10 m → 100 m는 같은
-			간격입니다.
+			보통 자에서 한 칸씩 가면 1cm, 2cm, 3cm처럼 같은 길이만큼 늘어나요. 이 자에서는 1m, 10m,
+			100m처럼 열 배씩 커져요. 이렇게 같은 비율로 커지는 눈금을 <strong>로그 눈금</strong>이라고
+			해요.
+		</p>
+		<p>
+			덕분에 아주 작은 원자부터 태양까지 한 자에 담을 수 있어요. 자가 더 긴 길이를 보여 주면 방금
+			보던 물건은 화면에서 작아져요. 지도에서 멀리 떨어진 도시까지 보려고 화면을 줄이는 것과 같아요.
 		</p>
 	</details>
 	<section class="table-section" aria-labelledby="data-title">
 		<div class="section-heading">
 			<div>
-				<h2 id="data-title">그림 뒤의 숫자들.</h2>
+				<h2 id="data-title">어디를 재었을까요?</h2>
 			</div>
-			<p>인터랙션 없이도 모든 값을 읽을 수 있습니다.<br />원자료와 환산식을 함께 확인하세요.</p>
+			<p>
+				머리카락은 굵기, 고래는 몸길이를 재요. 그림에서 비교한 길이와 그 값을 어디서 찾았는지
+				살펴보세요.
+			</p>
 		</div>
 		<div class="data-table-scroll">
 			<table>
-				<caption>대표 길이 데이터 · 출처 확인 2026-10-19</caption><thead
+				<caption>크기와 측정 기준 · 출처 확인 2026-10-19</caption><thead
 					><tr
 						><th scope="col">대상</th><th scope="col">측정 기준</th><th scope="col">SI 미터</th><th
 							scope="col">환산값</th
 						><th scope="col">출처</th></tr
 					></thead
 				><tbody
-					>{#each objects as object (object.id)}<tr
+					>{#each objects as object (object.id)}<tr id="measure-{object.id}" tabindex="-1"
 							><th scope="row" role="rowheader">{object.nameKo}</th><td role="cell"
 								><span class="cell-label" aria-hidden="true">측정 기준</span><span
-									>{object.measurement}<br />{qualifications[object.approximation]}</span
+									>{object.measurement}<span class="kind"
+										>{qualifications[object.approximation]}</span
+									></span
 								></td
 							>
 							<td role="cell"
@@ -89,13 +101,35 @@
 			</table>
 		</div>
 		<p class="note">
-			생물의 대표 예시·평균·최대 크기와 사물의 명목·규격 치수를 구분했습니다. 포보스는 긴 축,
-			베스타는 평균 지름, 행성은 체적 평균 지름을 비교합니다.
+			생물은 한 가지 예, 평균이나 최대 크기를 구별해서 적었어요. 물건은 제품에 적힌 크기나 정해진
+			규격을 썼어요. 포보스는 가장 긴 쪽을 재고, 베스타는 평균 지름을 써요. 행성은 부피가 똑같은
+			공으로 바꿨을 때의 지름을 썼어요.
 		</p>
 	</section>
 </div>
 
 <style>
+	.page-intro p {
+		max-width: 50rem;
+	}
+	@media (scripting: none) {
+		.interactive {
+			display: none;
+		}
+	}
+	.table-section .section-heading {
+		display: block;
+	}
+	.table-section .section-heading p {
+		max-width: 46rem;
+		margin-top: 12px;
+		font-size: 1rem;
+	}
+	.table-section td a {
+		display: inline-block;
+		align-content: center;
+		min-height: 44px;
+	}
 	.cell-label {
 		display: none;
 	}
@@ -116,7 +150,18 @@
 	td:last-child {
 		min-width: 220px;
 	}
-	@media (max-width: 767px) {
+	.kind {
+		display: block;
+		color: var(--muted);
+	}
+	tbody tr {
+		scroll-margin-block-start: 24px;
+	}
+	tbody tr:target {
+		outline: 2px solid var(--teal);
+		outline-offset: -2px;
+	}
+	@media (max-width: 890px) {
 		.data-table-scroll {
 			overflow: visible;
 			border: 0;
@@ -125,12 +170,12 @@
 		table {
 			display: block;
 			background: none;
-			font-size: 14px;
+			font-size: 0.9375rem;
 		}
 		caption {
 			display: block;
-			padding: 0 0 20px;
-			font-size: 12px;
+			padding: 0 0 16px;
+			font-size: 0.8125rem;
 			color: var(--muted);
 		}
 		thead {
@@ -143,44 +188,81 @@
 		}
 		tbody {
 			display: grid;
-			gap: 24px;
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 20em), 1fr));
+			column-gap: 32px;
 		}
-		tr {
-			display: block;
-			border: 1px solid var(--line);
-			background: var(--surface);
-			border-radius: 8px;
-			padding: 18px;
+		tbody tr {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(min(100%, 8em), 1fr));
+			column-gap: 14px;
+			align-content: start;
+			padding: 20px 0;
+			border-top: 1px solid var(--line);
 		}
-		th:first-child {
-			display: block;
-			background: none;
-			padding: 0 0 16px;
-			min-width: 0;
-			font-size: 18px;
-			border-bottom: 1px solid var(--line);
+		tbody tr:target {
+			outline-offset: 5px;
 		}
+		th:first-child,
 		td,
 		td:last-child,
 		td:nth-child(3),
 		td:nth-child(4) {
-			display: grid;
-			grid-template-columns: 84px minmax(0, 1fr);
-			gap: 12px;
-			padding: 12px 0;
+			display: block;
 			min-width: 0;
+			padding: 0;
 			white-space: normal;
 			border: 0;
 			font-family: var(--font-sans);
 			overflow-wrap: anywhere;
 		}
+		th:first-child,
+		td:nth-child(2),
 		td:last-child {
-			padding-bottom: 0;
+			grid-column: 1 / -1;
+		}
+		th:first-child {
+			font-size: 1.1875rem;
+			line-height: 1.45;
+			background: none;
+		}
+		td:nth-child(2) {
+			margin: 4px 0 12px;
+		}
+		.kind {
+			display: inline;
+		}
+		.kind::before {
+			content: ' · ';
+		}
+		td:nth-child(3),
+		td:nth-child(4) {
+			font-size: 1rem;
+			font-weight: 650;
+			line-height: 1.55;
+			padding-bottom: 6px;
+		}
+		td:nth-child(4) {
+			color: var(--teal);
+		}
+		td:last-child {
+			font-size: 0.875rem;
+			color: var(--muted);
 		}
 		.cell-label {
 			display: block;
 			color: var(--muted);
-			font-size: 12px;
+			font-size: 0.8125rem;
+			font-weight: 550;
+		}
+		td:nth-child(2) .cell-label {
+			display: none;
+		}
+		td:last-child .cell-label {
+			display: inline;
+			margin-right: 8px;
+		}
+		td:last-child a {
+			max-width: 100%;
 		}
 	}
 </style>

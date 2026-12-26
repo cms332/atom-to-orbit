@@ -147,7 +147,7 @@
 	});
 </script>
 
-<figure id="coaster" class="coaster" aria-label="롤러코스터 실험">
+<figure id="coaster" class="coaster experiment" aria-label="롤러코스터 실험">
 	{#if ready}
 		<div class="stages" role="group" aria-label="실험 장면" bind:this={stageButtons}>
 			{#each stages as name (name)}
@@ -327,50 +327,17 @@
 
 <style>
 	.coaster {
-		background: #102e36;
-		color: #f2f7f1;
-		border-radius: 12px;
 		margin: 24px 0;
 		padding: clamp(16px, 3vw, 28px);
 		font-size: 15px;
 		line-height: 1.6;
-		font-variant-numeric: tabular-nums;
 		word-break: keep-all;
-	}
-	button {
-		font: inherit;
-		font-weight: 600;
-		border-radius: 5px;
-		border: 1px solid #80a5a7;
-		background: transparent;
-		color: inherit;
-		min-height: 44px;
-		padding: 6px 13px;
-		cursor: pointer;
-		line-height: 1.45;
-	}
-	.coaster :is(button, input, a, summary):focus-visible {
-		outline: 3px solid #ffcc96;
-		outline-offset: 3px;
 	}
 	.stages {
 		scroll-margin-top: 100px;
 		display: grid;
 		grid-template-columns: repeat(5, 1fr);
 		margin: -6px 0 20px;
-	}
-	.stages button {
-		border-radius: 0;
-		padding: 6px 0;
-		border: 0;
-		border-bottom: 1px solid #46666a;
-		color: #c2dcdc;
-	}
-	.stages button[aria-pressed='true'] {
-		color: #ffd39c;
-		border-bottom: 3px solid;
-		font-weight: 750;
-		padding-bottom: 4px;
 	}
 	.conditions,
 	.options,
@@ -477,7 +444,6 @@
 		cursor: pointer;
 	}
 	input {
-		accent-color: #ffcb8d;
 		cursor: pointer;
 		margin: 0;
 	}
@@ -507,11 +473,6 @@
 	.choices button {
 		font-size: 14px;
 	}
-	.choices [aria-pressed='true'] {
-		background: #c0dfdc;
-		color: #102e36;
-		border-color: #c0dfdc;
-	}
 	.transport {
 		flex-wrap: wrap;
 		margin: 16px 0 8px;
@@ -521,14 +482,6 @@
 		font-size: 14px;
 	}
 	.play {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 7px;
-		background: #ffcf98;
-		border-color: #ffcf98;
-		color: #102e36;
-		font-weight: 750;
 		padding: 10px 18px;
 	}
 	.feedback,
@@ -579,14 +532,6 @@
 	.model-notes a {
 		color: inherit;
 		font-size: inherit;
-	}
-	@media (hover: hover) {
-		button:hover {
-			border-color: #ffd39c;
-		}
-		.stages button:hover {
-			color: #ffd39c;
-		}
 	}
 	@media (max-width: 600px) {
 		.coaster {

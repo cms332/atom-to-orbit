@@ -114,7 +114,7 @@
 		if (document.hidden) stop();
 	}}
 />
-<figure class="lab" id="ball-orbit">
+<figure class="lab experiment" id="ball-orbit">
 	<figcaption>공 하나로 찾는 지구 궤도</figcaption>
 	<p class="setup">출발 높이 400km · 옆으로 출발 · 공기 저항 생략</p>
 	{#if ready}
@@ -267,10 +267,6 @@
 	.lab {
 		margin: 28px 0;
 		padding: clamp(16px, 4vw, 28px);
-		border-radius: 12px;
-		color: #f4f6ef;
-		background: #112f37;
-		font-variant-numeric: tabular-nums;
 	}
 	figcaption {
 		font-size: clamp(20px, 3vw, 24px);
@@ -306,7 +302,12 @@
 		font-size: 15px;
 		font-weight: 650;
 	}
+	.speed-input > div {
+		min-width: 0;
+	}
 	.speed-input input {
+		min-width: 0;
+		max-width: 100%;
 		font: inherit;
 		font-variant-numeric: tabular-nums;
 		color: #162f37;
@@ -315,26 +316,11 @@
 		border-radius: 4px;
 		padding: 6px 9px;
 		width: 9.5em;
-		min-height: 42px;
+		min-height: var(--control-height);
+		font-size: 1rem;
 	}
 	button {
-		min-height: 44px;
-		padding: 7px 10px;
-		border: 1px solid #92adac;
-		border-radius: 5px;
-		background: transparent;
-		color: #f3f5ee;
-		font: inherit;
 		font-size: 13px;
-	}
-	button:disabled {
-		opacity: 0.55;
-	}
-	button[aria-pressed='true'],
-	button.play {
-		background: #f0cca2;
-		color: #19303a;
-		border-color: #f0cca2;
 	}
 	.viewer {
 		margin: 16px 0 8px;
@@ -358,6 +344,23 @@
 	}
 	.views button {
 		min-height: 44px;
+	}
+	@media (max-width: 760px) {
+		.presets {
+			display: grid;
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+			gap: 6px;
+		}
+		.presets button {
+			grid-column: span 2;
+			padding-inline: 3px;
+		}
+		.presets button:nth-child(4) {
+			grid-column: 1/-1;
+		}
+		.presets button:nth-child(n + 5) {
+			grid-column: span 3;
+		}
 	}
 	.readings {
 		display: grid;
@@ -387,12 +390,6 @@
 		min-height: 1.7em;
 		color: #fff0d8;
 	}
-	.play {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		font-weight: 650;
-	}
 	.range {
 		display: block;
 		font-size: 14px;
@@ -403,7 +400,6 @@
 		display: block;
 		width: 100%;
 		min-height: 44px;
-		accent-color: #f2c99a;
 		margin: 0;
 	}
 	.history {

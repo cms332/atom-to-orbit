@@ -1,0 +1,123 @@
+/* Experiments share interaction cues. Drawings and graph hit areas own their geometry. */
+.experiment {
+	--choice: var(--control-selected);
+	--action: var(--instrument-accent);
+	--on-action: var(--control-ink);
+	--button-line: var(--control-border);
+	--control-accent: var(--instrument-accent);
+	--ring: var(--instrument-focus);
+	--hover-fill: var(--instrument-raised);
+	color: var(--on-deep);
+	background: var(--instrument);
+	border-radius: var(--figure-radius);
+	font-variant-numeric: tabular-nums;
+}
+
+.experiment-paper {
+	--choice: var(--teal);
+	--action: var(--ink);
+	--on-action: var(--surface);
+	--button-line: var(--teal);
+	--control-accent: var(--teal);
+	--ring: var(--focus);
+	--hover-fill: var(--surface);
+	color: var(--ink);
+	background: var(--soft-teal);
+}
+
+.experiment :where(button:not(.chart button)) {
+	min-height: var(--control-height);
+	padding: 7px 12px;
+	border: 1px solid var(--button-line);
+	border-radius: var(--action-radius);
+	color: inherit;
+	background: transparent;
+	font-size: 0.875rem;
+	font-weight: 600;
+	line-height: 1.45;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+	cursor: pointer;
+}
+
+.experiment :where(button[aria-pressed='true']:not(.chart button)) {
+	color: var(--on-action);
+	background: var(--choice);
+	border-color: var(--choice);
+}
+
+.experiment button.play {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	color: var(--on-action);
+	background: var(--action);
+	border-color: var(--action);
+	font-weight: 750;
+}
+
+.experiment :where(button:disabled:not(.chart button), input:disabled) {
+	opacity: 0.55;
+	cursor: default;
+}
+
+.experiment .stages button {
+	border-radius: 0;
+	padding: 6px 2px;
+	border: 0;
+	border-bottom: 1px solid var(--instrument-line);
+	color: var(--on-deep-muted);
+	background: transparent;
+	text-wrap: balance;
+}
+.experiment .stages button[aria-pressed='true'] {
+	color: var(--action);
+	border-bottom: 3px solid;
+	padding-bottom: 4px;
+	font-weight: 750;
+}
+
+@media (max-width: 600px) {
+	.experiment .preset-row > button {
+		flex: 1 1 0;
+		min-width: 0;
+		font-size: 0.8125rem;
+		padding-inline: 3px;
+		text-wrap: balance;
+	}
+}
+
+.experiment input {
+	accent-color: var(--control-accent);
+}
+.experiment :where(input[type='range']:not(.vertical, .speed-rail input)) {
+	min-height: var(--control-height);
+	cursor: pointer;
+}
+.experiment :is(button, a, input, summary):focus-visible {
+	outline: 3px solid var(--ring);
+	outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+	.experiment :where(button:not(.chart button, .stages button)):enabled:hover {
+		border-color: var(--action);
+	}
+	.experiment
+		:where(button:not(.chart button, .stages button, .play, [aria-pressed='true'])):enabled:hover {
+		background: var(--hover-fill);
+	}
+	.experiment button.play:enabled:hover {
+		background: color-mix(in srgb, var(--action), white 14%);
+	}
+	.experiment .stages button:enabled:hover {
+		color: var(--action);
+	}
+}
+@media (forced-colors: active) {
+	.experiment button[aria-pressed='true'] {
+		outline: 2px solid Highlight;
+		outline-offset: -4px;
+	}
+}

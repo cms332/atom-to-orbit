@@ -31,7 +31,7 @@
 	}
 </script>
 
-<figure class="rain-instrument" id="rain-shape" aria-labelledby="rain-title">
+<figure class="rain-instrument experiment" id="rain-shape" aria-labelledby="rain-title">
 	<figcaption><h3 id="rain-title">빗방울 모양 관찰하기</h3></figcaption>
 	<p class="note">빗방울을 따라 내려가며 옆에서 크게 본 모습이에요.</p>
 	<RainShape {diameter} {air} {compare} {stretch} />
@@ -50,11 +50,12 @@
 			aria-valuetext={diameter.toFixed(1) + '밀리미터. ' + observation}
 			oninput={(e) => choose(Number(e.currentTarget.value))}
 		/>
-		<div class="buttons" role="group" aria-label="크기가 다른 방울 고르기">
-			{#each presets as preset (preset.d)}<button
-					aria-pressed={diameter === preset.d}
-					onclick={() => choose(preset.d)}>{preset.name} · {preset.d.toFixed(1)}mm</button
-				>{/each}
+		<div class="buttons preset-row" role="group" aria-label="크기가 다른 방울 고르기">
+			{#each presets as preset (preset.d)}
+				<button aria-pressed={diameter === preset.d} onclick={() => choose(preset.d)}>
+					{preset.name} <span class="size">· {preset.d.toFixed(1)}mm</span>
+				</button>
+			{/each}
 		</div>
 	{/if}
 	<p class="note">
@@ -121,12 +122,16 @@
 	.reading span {
 		font-size: 16px;
 	}
+	@media (max-width: 600px) {
+		.size {
+			display: block;
+		}
+	}
 	input[type='range'] {
 		display: block;
 		width: 100%;
 		height: 36px;
 		margin: 0;
-		accent-color: #f2ca9e;
 	}
 	.options {
 		display: flex;
@@ -139,8 +144,5 @@
 		align-items: center;
 		gap: 6px;
 		min-height: 44px;
-	}
-	.options input {
-		accent-color: #f2ca9e;
 	}
 </style>
