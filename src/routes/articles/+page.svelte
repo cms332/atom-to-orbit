@@ -398,6 +398,7 @@
 		.filters a {
 			font-size: 0.875rem;
 			background: var(--soft-teal);
+			transition: none;
 			padding: 7px 3px;
 			min-height: 44px;
 			color: var(--reading-ink);
