@@ -37,10 +37,10 @@
 		if (document.hidden) experiment.pause();
 	}}
 />
-<figure class="ice-lab" id="ice-cup">
+<figure class="ice-lab experiment" id="ice-cup">
 	<figcaption><h2>얼음이 다 녹으면 물높이는 어떻게 될까요?</h2></figcaption>
 	{#if ready}
-		<div class="choices" role="group" aria-label="내 예상">
+		<div class="choices preset-row" role="group" aria-label="내 예상">
 			{#each choices as choice (choice)}
 				<button aria-pressed={prediction === choice} onclick={() => (prediction = choice)}
 					>{choice}</button
@@ -74,7 +74,7 @@
 		/>
 		<div class="buttons">
 			<button
-				class="primary-action"
+				class="play"
 				onclick={() => (experiment.playing ? experiment.pause() : experiment.play())}
 				><PlaybackIcon playing={experiment.playing} />{experiment.playing
 					? '잠깐 멈춤'
@@ -113,9 +113,6 @@
 
 <style>
 	.ice-lab {
-		background: #102d35;
-		color: #f4f6f2;
-		border-radius: 12px;
 		margin: 20px 0 36px;
 		padding: clamp(16px, 3.5vw, 28px);
 		scroll-margin-top: 16px;
@@ -133,29 +130,10 @@
 		gap: 8px;
 	}
 	button {
-		min-height: 44px;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		gap: 8px;
-		background: none;
-		color: inherit;
-		border: 1px solid #85a5a9;
-		border-radius: 5px;
-		padding: 7px 12px;
-		font: inherit;
-		font-size: 14px;
-		cursor: pointer;
-	}
-	button[aria-pressed='true'] {
-		background: #31535b;
-		border-color: #efd0aa;
-		box-shadow: inset 0 0 0 1px #efd0aa;
-	}
-	.primary-action {
-		background: #efd0aa;
-		color: #152c33;
-		border-color: #efd0aa;
 	}
 	.drawing {
 		width: 100%;
@@ -177,7 +155,6 @@
 		width: 100%;
 		margin: 0;
 		min-height: 44px;
-		accent-color: #efca9e;
 	}
 	.ice-lab p {
 		color: #c4d8d9;
@@ -198,7 +175,6 @@
 		color: #cce8e6;
 	}
 	summary {
-		display: list-item;
 		min-height: 44px;
 		padding: 12px 0;
 		cursor: pointer;
@@ -207,10 +183,6 @@
 	.ice-lab .model-notes {
 		margin-top: 8px;
 		border: 0;
-	}
-	input:focus-visible {
-		outline: 2px solid #f5d1a8;
-		outline-offset: -2px;
 	}
 	@media (max-width: 480px) {
 		.choices {

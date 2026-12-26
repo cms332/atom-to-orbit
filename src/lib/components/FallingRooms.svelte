@@ -51,9 +51,13 @@
 		if (document.hidden) stop();
 	}}
 />
-<figure class="fall-lab" id="falling-rooms">
+<figure class="fall-lab experiment" id="falling-rooms">
 	<figcaption><h3>방도 함께 떨어지면, 공은 어떻게 될까요?</h3></figcaption>
-	<p>두 공을 놓는 순간, 두 번째 방도 함께 떨어져요.</p>
+	<p>
+		두 공을 놓는 순간, 두 번째 방도 함께 떨어져요. <span class="ruler-note"
+			>바깥 눈금은 움직이지 않아요.</span
+		>
+	</p>
 	<div class="rooms">
 		{#each [false, true] as falling (falling)}
 			{@const shift = falling ? motion.distance * pixelsPerMeter : 0}
@@ -103,7 +107,7 @@
 	</div>
 	{#if ready}
 		<div class="controls">
-			<button onclick={toggle}
+			<button class="play" onclick={toggle}
 				><PlaybackIcon {playing} />{playing
 					? '일시정지'
 					: progress === 0
@@ -124,7 +128,7 @@
 				oninput={(e) => seek(+e.currentTarget.value)}
 			/></label
 		>
-		<div class="controls steps" aria-label="장면 직접 선택">
+		<div class="controls steps" role="group" aria-label="장면 직접 선택">
 			{#each ['처음', '중간', '마지막'] as name, i (name)}<button
 					aria-pressed={progress === i / 2}
 					onclick={() => seek(i / 2)}>{name}</button
@@ -155,9 +159,6 @@
 	.fall-lab {
 		margin: 32px 0;
 		padding: 28px;
-		border-radius: 14px;
-		background: #102e37;
-		color: #f2f6f3;
 	}
 	h3 {
 		margin: 0 0 10px;
@@ -167,6 +168,9 @@
 		color: #c2d2d5;
 		font-size: 14px;
 		line-height: 1.8;
+	}
+	.ruler-note {
+		display: none;
 	}
 	.rooms {
 		display: grid;
@@ -208,20 +212,9 @@
 		gap: 8px;
 	}
 	button {
-		min-height: 44px;
-		border: 1px solid #84a4a8;
-		border-radius: 5px;
-		background: transparent;
-		color: inherit;
-		padding: 8px 12px;
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
-	}
-	.controls:first-of-type button:first-child,
-	button[aria-pressed='true'] {
-		background: #efc99b;
-		color: #162a33;
 	}
 	label {
 		display: block;
@@ -236,7 +229,7 @@
 		display: block;
 		width: 100%;
 		min-height: 44px;
-		accent-color: #efc99b;
+		margin: 0;
 	}
 	.steps {
 		margin-bottom: 22px;
@@ -264,14 +257,49 @@
 		.fall-lab {
 			padding: 20px 16px;
 		}
+		.ruler-note {
+			display: inline;
+		}
+		svg text {
+			display: none;
+		}
 		.rooms {
-			grid-template-columns: 1fr;
-			gap: 28px;
+			column-gap: 12px;
+			row-gap: 0;
+			margin: 18px 0;
 		}
 		.rooms figure {
-			max-width: 320px;
-			width: 100%;
-			margin: auto;
+			display: grid;
+			grid-row: span 4;
+			grid-template-rows: subgrid;
+		}
+		.rooms figcaption {
+			align-self: center;
+			line-height: 1.5;
+			word-break: keep-all;
+			text-wrap: balance;
+			font-size: 0.875rem;
+		}
+		.rooms svg {
+			align-self: start;
+		}
+		.rooms .gap,
+		.rooms .result {
+			display: block;
+			font-size: 0.8125rem;
+			line-height: 1.55;
+			text-align: center;
+			text-wrap: balance;
+		}
+		.rooms strong {
+			display: block;
+			font-size: 1.125rem;
+		}
+		.steps button {
+			flex: 1 1 auto;
+		}
+		label {
+			margin: 16px 0 4px;
 		}
 		label span {
 			float: none;

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import DriveRoad from './DriveRoad.svelte';
+	import TopicSymbol from './TopicSymbol.svelte';
 	import SoundAir from './SoundAir.svelte';
 	import CoasterRail from './CoasterRail.svelte';
 	import RainShape from './RainShape.svelte';
@@ -13,6 +14,7 @@
 	import IceCupDrawing from './IceCupDrawing.svelte';
 	import WinterDaysThumbnail from './WinterDaysThumbnail.svelte';
 	import FloatingThumbnail from './FloatingThumbnail.svelte';
+	import { readingGuides } from '$lib/content/reading-guides';
 	import type { Article } from '$lib/content/articles';
 	import MoonOrbitPanel from './MoonOrbitPanel.svelte';
 	import Diagram from './Diagram.svelte';
@@ -20,15 +22,16 @@
 	import AtomicSpaceThumbnail from './AtomicSpaceThumbnail.svelte';
 	import StarlightThumbnail from './StarlightThumbnail.svelte';
 	import SkyColorThumbnail from './SkyColorThumbnail.svelte';
-	let { article, headingLevel = 3 }: { article: Article; headingLevel?: 2 | 3 } = $props();
+	let {
+		article,
+		headingLevel = 3,
+		compact = false
+	}: { article: Article; headingLevel?: 2 | 3; compact?: boolean } = $props();
 </script>
 
-<article class="article-card">
-	<a
-		href={`/articles/${article.slug}/`}
-		aria-labelledby={`article-title-${article.slug}`}
-		aria-describedby={`article-intro-${article.slug}`}
-		><div class="article-art">
+<article class="article-card linked-card" class:compact>
+	{#if !compact}
+		<div class="article-art" data-diagram={article.diagram}>
 			{#if article.diagram === 'motion-graphs'}<div class="instrument-thumbnail">
 					<DriveRoad thumbnail />
 				</div>
@@ -111,19 +114,47 @@
 					></svg
 				>{/if}
 		</div>
-		<div class="article-meta">{article.category}</div>
-		<svelte:element
-			this={headingLevel === 2 ? 'h2' : 'h3'}
-			class="article-title"
-			id={`article-title-${article.slug}`}>{article.title}</svelte:element
+	{/if}
+	<div class="article-meta"><TopicSymbol topic={article.categoryId} />{article.category}</div>
+	<svg
+		class="arrow"
+		aria-hidden="true"
+		width="20"
+		height="20"
+		viewBox="0 0 20 20"
+		fill="none"
+		stroke="currentColor"
+		stroke-width="1.65"
+		stroke-linecap="round"
+		stroke-linejoin="round"><path d="M4 16 16 4M5 4h11v11" /></svg
+	>
+	<svelte:element
+		this={headingLevel === 2 ? 'h2' : 'h3'}
+		class="article-title"
+		id={`article-title-${article.slug}`}
+	>
+		<a href={`/articles/${article.slug}/`} aria-describedby={`article-intro-${article.slug}`}
+			>{article.title}</a
 		>
-		<p id={`article-intro-${article.slug}`}>{article.intro}</p>
-	</a>
+	</svelte:element>
+	<p class:sr-only={compact} id={`article-intro-${article.slug}`}>
+		{readingGuides[article.diagram].cue}
+	</p>
 </article>
 
 <style>
+	.article-art[data-diagram='ball-orbit'] {
+		background: #102c36;
+	}
+	.article-art[data-diagram='thunder'],
+	.article-art[data-diagram='floating'] {
+		background: #102e37;
+	}
+	.article-art:is([data-diagram='raindrop'], [data-diagram='moon-drive']) .instrument-thumbnail {
+		background: #15373f;
+	}
 	.instrument-thumbnail {
-		background: #102e36;
+		background: var(--instrument);
 		height: 100%;
 		border-radius: inherit;
 	}
@@ -146,60 +177,117 @@
 	}
 	.article-card {
 		min-width: 0;
-		border-top: 1px solid #afc5c3;
-		padding-top: 16px;
-	}
-	.article-card a {
-		display: block;
-		text-decoration: none;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		align-items: start;
+		align-content: start;
+		column-gap: 12px;
+		container-type: inline-size;
 	}
 	.article-art {
-		height: 180px;
+		grid-column: 1 / -1;
+		height: clamp(150px, 49cqw, 218px);
+		margin-bottom: 16px;
 		background: var(--soft-teal);
-		margin-bottom: 23px;
-		border-radius: 7px;
+		border-radius: var(--figure-radius);
+		overflow: hidden;
 	}
 	.article-art img,
 	.article-art :global(svg) {
 		width: 100%;
 		height: 100%;
 		display: block;
+		object-fit: contain;
 	}
 	.article-meta {
-		font-size: 11px;
-		color: var(--teal);
 		display: flex;
-		justify-content: space-between;
+		align-items: center;
+		gap: 7px;
+		color: var(--teal);
+		font-size: 0.875rem;
+		font-weight: 680;
+		line-height: 1.5;
+	}
+	.arrow {
+		color: var(--teal);
+		align-self: center;
+	}
+	.compact {
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		padding-block: 16px;
+		border-bottom: 1px solid var(--line);
+		align-items: center;
+	}
+	.compact .article-meta {
+		grid-column: 1 / 3;
+	}
+	.compact .arrow {
+		grid-column: 3;
+		grid-row: 1 / 3;
+	}
+	.compact .article-title {
+		font-size: 1.0625rem;
+		grid-column: 1 / 3;
+		margin: 5px 0 0;
+		font-weight: 680;
+		text-wrap: pretty;
+		line-height: 1.55;
+	}
+	@container (min-width: 32rem) {
+		.compact .article-meta {
+			grid-area: 1 / 1;
+			width: 6.75rem;
+		}
+		.compact .article-title {
+			grid-area: 1 / 2;
+			font-size: 1.125rem;
+			margin: 0;
+		}
+		.compact .arrow {
+			grid-row: 1;
+		}
+	}
+	.article-card:focus-within .arrow {
+		color: var(--ink);
 	}
 	.article-title {
-		font-size: 23px;
-		line-height: 1.5;
-		margin: 14px 0 11px;
+		grid-column: 1/-1;
+		font-size: clamp(1.25rem, 6.1cqw, 1.5rem);
+		font-weight: 750;
+		line-height: 1.4;
+		margin: 8px 0 0;
 	}
-	p {
-		font-size: 16px;
-		line-height: 1.85;
-		color: var(--muted);
-		margin: 0;
+	p:not(.sr-only) {
+		grid-column: 1/-1;
+		font-size: 1rem;
+		line-height: 1.65;
+		margin: 9px 0 0;
+		text-wrap: pretty;
 	}
-	a:focus-visible .article-title {
+	.article-title a:focus-visible {
 		color: var(--teal);
 		text-decoration: underline;
-		text-underline-offset: 5px;
 	}
 	@media (hover: hover) and (pointer: fine) {
-		a:hover .article-title {
+		.article-title a:hover {
 			color: var(--teal);
 			text-decoration: underline;
-			text-underline-offset: 5px;
 		}
 	}
-	@media (max-width: 600px) {
-		.article-art {
-			height: 160px;
+	@media (prefers-reduced-motion: no-preference) and (hover: hover) {
+		.arrow {
+			transition: transform var(--motion-fast);
 		}
-		.article-title {
-			font-size: 22px;
+		.article-card:hover .arrow {
+			transform: translate(2px, -2px);
+		}
+	}
+	@container (max-width: 325px) {
+		.article-art {
+			margin-bottom: 12px;
+		}
+		p:not(.sr-only) {
+			font-size: 0.9375rem;
 		}
 	}
 </style>

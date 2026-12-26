@@ -11,7 +11,7 @@
 	const total = $derived(volumes.submergedMl + volumes.meltwaterMl);
 </script>
 
-<figure id="ice-volume">
+<figure class="experiment experiment-paper" id="ice-volume">
 	<figcaption><h3>얼음이 차지하던 자리만큼 물이 생겨요</h3></figcaption>
 	<div class="quantities">
 		<div>
@@ -47,10 +47,7 @@
 
 <style>
 	figure {
-		background: var(--soft-teal);
-		color: var(--ink);
 		padding: clamp(16px, 3.5vw, 28px);
-		border-radius: 10px;
 		margin: 24px 0;
 		scroll-margin-top: 20px;
 	}
@@ -112,20 +109,7 @@
 		flex-wrap: wrap;
 	}
 	button {
-		min-height: 44px;
 		min-width: 44px;
-		padding: 8px 10px;
-		border: 1px solid #62888d;
-		border-radius: 5px;
-		color: var(--ink);
-		background: transparent;
-		font: inherit;
-		font-size: 14px;
-		cursor: pointer;
-	}
-	button[aria-pressed='true'] {
-		background: #245b64;
-		color: white;
 	}
 	figure .caption {
 		font-size: 14px;

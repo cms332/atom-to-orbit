@@ -29,7 +29,7 @@
 	});
 </script>
 
-<figure class="atomic-distance" aria-labelledby="atomic-distance-title">
+<figure class="atomic-distance experiment" aria-labelledby="atomic-distance-title">
 	<p class="eyebrow">핵을 1cm 구슬로 키운 수소 원자 모형</p>
 	<h3 id="atomic-distance-title">한눈에 보는 크기 비교</h3>
 	<table class="distance-facts">
@@ -109,7 +109,7 @@
 		{/if}
 	</p>
 	<div class="controls">
-		<div class="presets" aria-label="거리 보기 선택">
+		<div class="presets" role="group" aria-label="거리 보기 선택">
 			<button disabled={!ready} aria-pressed={zoom === 1} onclick={() => (zoom = 1)}
 				>핵 가까이</button
 			>
@@ -163,9 +163,6 @@
 	.atomic-distance {
 		margin: 32px 0 40px;
 		padding: 28px;
-		border-radius: 10px;
-		background: var(--deep);
-		color: #edf3f1;
 	}
 	.eyebrow {
 		color: #a9c6c9;
@@ -190,6 +187,9 @@
 		padding-bottom: 8px;
 	}
 	.distance-facts th {
+		word-break: keep-all;
+		text-wrap: balance;
+		overflow-wrap: anywhere;
 		text-align: left;
 		font-weight: 500;
 		color: #c1d3d4;
@@ -201,6 +201,7 @@
 		background: transparent;
 	}
 	.distance-facts td {
+		text-align: right;
 		padding: 12px 0;
 		border: 0;
 	}
@@ -246,22 +247,7 @@
 		margin-bottom: 24px;
 	}
 	button {
-		min-height: 44px;
-		background: transparent;
-		border: 1px solid #6b9398;
-		color: #e8f2f1;
-		padding: 10px 14px;
-		border-radius: 4px;
-		cursor: pointer;
 		font-size: 13px;
-	}
-	button[aria-pressed='true'] {
-		background: #28545c;
-		border-color: #9dc6ca;
-	}
-	button:disabled {
-		cursor: default;
-		opacity: 0.6;
 	}
 	label {
 		display: flex;
@@ -272,7 +258,6 @@
 	input {
 		width: 100%;
 		height: 44px;
-		accent-color: #b6dade;
 		margin: 4px 0 0;
 	}
 	.range-ends {

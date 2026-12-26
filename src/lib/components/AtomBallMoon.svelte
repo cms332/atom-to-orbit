@@ -106,6 +106,7 @@
 
 <style>
 	.atom-ball-moon {
+		container-type: inline-size;
 		margin: 30px 0 40px;
 		padding: 28px;
 		border: 1px solid var(--line);
@@ -178,6 +179,16 @@
 		}
 		h3 {
 			font-size: 22px;
+		}
+	}
+	@container (max-width: 14em) {
+		.comparison {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 24px;
+		}
+		.diameter strong {
+			white-space: normal;
+			overflow-wrap: anywhere;
 		}
 	}
 </style>

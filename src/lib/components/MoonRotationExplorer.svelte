@@ -47,7 +47,7 @@
 		if (document.hidden) stop();
 	}}
 />
-<figure class="lab" id="moon-rotation">
+<figure class="lab experiment" id="moon-rotation">
 	<h3>달에 붙인 표식을 따라가요</h3>
 	<div class="panels">
 		{#each [true, false] as spinning (spinning)}
@@ -57,7 +57,7 @@
 			</figure>{/each}
 	</div>
 	{#if ready}
-		<div class="controls">
+		<div class="controls positions">
 			{#each steps as label, i (label)}<button
 					aria-pressed={turn === i / 4}
 					onclick={() => seek(i / 4)}>{label}</button
@@ -74,7 +74,9 @@
 			/></label
 		>
 		<div class="controls">
-			<button onclick={toggle}><PlaybackIcon {playing} /> {playing ? '정지' : '재생'}</button>
+			<button class="play" onclick={toggle}
+				><PlaybackIcon {playing} /> {playing ? '정지' : '재생'}</button
+			>
 		</div>
 	{/if}
 	<p>
@@ -96,10 +98,7 @@
 
 <style>
 	.lab {
-		background: #102b33;
-		color: #f5f5ed;
 		padding: clamp(14px, 3vw, 28px);
-		border-radius: 10px;
 		margin: 24px 0;
 	}
 	.lab h3 {
@@ -117,10 +116,14 @@
 	.panels figcaption {
 		text-align: center;
 		font-weight: 650;
-		font-size: clamp(12px, 2.5vw, 16px);
+		font-size: clamp(13px, 2.5vw, 16px);
+		word-break: keep-all;
+		text-wrap: balance;
+		line-height: 1.45;
 		min-height: 2.8em;
 	}
 	.panels :global(svg) {
+		aspect-ratio: 7 / 6;
 		width: 100%;
 		display: block;
 	}
@@ -129,17 +132,9 @@
 		flex-wrap: wrap;
 		gap: 6px;
 	}
-	.controls button {
-		background: transparent;
-		color: inherit;
-		border: 1px solid #84a4a8;
-		padding: 6px 10px;
-		border-radius: 5px;
-		min-height: 44px;
-	}
-	.controls button[aria-pressed='true'] {
-		background: #efcca1;
-		color: #172d31;
+	.positions button {
+		flex: 1 0 3.15em;
+		padding-inline: 2px;
 	}
 	.lab label,
 	.lab small {
@@ -149,8 +144,7 @@
 	.lab input {
 		display: block;
 		width: 100%;
-		accent-color: #efcca1;
-		min-height: 36px;
+		margin: 0;
 	}
 	.lab details {
 		margin-block: 12px;
@@ -166,19 +160,36 @@
 	}
 	@media (max-width: 480px) {
 		.panels {
-			grid-template-columns: 1fr;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			column-gap: 4px;
+			row-gap: 2px;
+			margin: 0 -6px 12px;
 		}
 		.panels figure {
 			display: grid;
-			grid-template-columns: minmax(65px, 1fr) minmax(0, 2fr);
+			grid-row: span 2;
+			grid-template-rows: subgrid;
 			align-items: center;
 		}
 		.panels figcaption {
-			min-height: 0;
-			text-align: left;
+			display: grid;
+			place-items: center;
+			min-height: 2.9em;
+			line-height: 1.45;
+			font-size: 0.875rem;
+			overflow-wrap: anywhere;
 		}
 		.panels :global(svg) {
-			max-height: 160px;
+			aspect-ratio: 1;
+		}
+		.panels :global(text) {
+			font-size: 16px;
+		}
+	}
+	@media (max-width: 360px) {
+		.positions button {
+			font-size: 0.8125rem;
+			padding-inline: 1px;
 		}
 	}
 </style>

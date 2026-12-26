@@ -193,7 +193,7 @@
 {#snippet soundButton(which: 'reference' | 'current', name: string)}
 	{@const active = which === playback}
 	<button
-		class:primary-sound={which === 'current'}
+		class:play={which === 'current'}
 		disabled={muted || volume === 0 || (which === 'current' && !current.amplitude)}
 		onclick={() => listen(which)}
 	>
@@ -246,7 +246,7 @@
 	</div>
 {/snippet}
 
-<figure class="sound-lab" id="sound-lab" aria-label="소리의 크기와 높낮이 실험">
+<figure class="sound-lab experiment" id="sound-lab" aria-label="소리의 크기와 높낮이 실험">
 	{#if !ready}
 		<SoundAir />
 		<h3>같은 음을 작게, 크게</h3>
@@ -434,13 +434,9 @@
 	.sound-lab {
 		margin: 24px 0;
 		padding: clamp(16px, 3vw, 28px);
-		border-radius: 12px;
-		background: #102e36;
-		color: #eff6f3;
 		font-size: 15px;
 		line-height: 1.6;
 		word-break: keep-all;
-		font-variant-numeric: tabular-nums;
 	}
 	.sound-lab p {
 		margin: 8px 0;
@@ -465,44 +461,13 @@
 		color: #a6e7de;
 		text-underline-offset: 4px;
 	}
-	button {
-		cursor: pointer;
-		min-height: 44px;
-		background: transparent;
-		border: 1px solid #8aa9ac;
-		padding: 7px 12px;
-		border-radius: 5px;
-		color: inherit;
-		line-height: 1.45;
-		font-size: 14px;
-		font-weight: 650;
-	}
-	.sound-lab :is(button, input, a, summary):focus-visible {
-		outline: 3px solid #ffca92;
-		outline-offset: 3px;
-	}
-	button:disabled {
-		cursor: default;
-		opacity: 0.55;
-	}
 	.stages {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 		margin: -6px 0 20px;
 	}
 	.stages button {
-		padding: 6px 0;
-		text-wrap: balance;
-		border: none;
-		border-radius: 0;
-		border-bottom: 1px solid #45676b;
-		color: #c0dcdb;
 		font-size: 15px;
-	}
-	.stages button[aria-pressed='true'] {
-		color: #ffd19c;
-		border-bottom: 3px solid;
-		padding-bottom: 4px;
 	}
 	.air {
 		scroll-margin-top: 80px;
@@ -558,7 +523,6 @@
 	input {
 		margin: 0;
 		cursor: pointer;
-		accent-color: #ffcb93;
 	}
 	input[type='range'] {
 		flex: 1;
@@ -572,11 +536,6 @@
 	}
 	.choice button {
 		flex: 1;
-	}
-	.choice button[aria-pressed='true'] {
-		color: #102e36;
-		background: #bde5df;
-		border-color: #bde5df;
 	}
 	.buttons {
 		margin: 14px 0 10px;
@@ -593,11 +552,6 @@
 		min-width: 158px;
 		padding: 10px 16px;
 		font-size: 15px;
-	}
-	.primary-sound {
-		color: #142e36;
-		background: #ffd19e;
-		border-color: #ffd19e;
 	}
 	.extras {
 		justify-content: space-between;
@@ -624,14 +578,7 @@
 	th,
 	td {
 		padding: 6px 3px;
-	}
-	@media (hover: hover) {
-		button:enabled:hover {
-			border-color: #ffcf93;
-		}
-		.stages button:hover {
-			color: #ffcf93;
-		}
+		overflow-wrap: anywhere;
 	}
 	@media (max-width: 680px) {
 		.pair {
@@ -649,6 +596,7 @@
 		}
 		.choice button {
 			padding: 6px 3px;
+			overflow-wrap: anywhere;
 		}
 		.range {
 			gap: 7px;

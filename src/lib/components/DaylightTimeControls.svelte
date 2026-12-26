@@ -54,23 +54,10 @@
 		width: 100%;
 		min-height: 44px;
 		margin: 0;
-		accent-color: var(--control-accent);
 	}
 	.presets {
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
-	}
-	button {
-		min-height: 44px;
-		padding: 8px 12px;
-		border: 1px solid var(--control-accent);
-		border-radius: 5px;
-		background: transparent;
-		color: inherit;
-	}
-	button[aria-pressed='true'] {
-		background: var(--control-accent);
-		color: var(--control-on-accent);
 	}
 </style>

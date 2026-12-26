@@ -26,6 +26,9 @@ test('both Earth axes stay parallel and each sun-facing half is illuminated', as
 					const point = new DOMPoint(x, 0)
 						.matrixTransform(globe.getScreenCTM()!)
 						.matrixTransform(light.getScreenCTM()!.inverse());
+					// A page offset can leave y=-2e-13 after the two CTM transforms.
+					// Chromium misclassifies that point on the arc's horizontal seam.
+					if (Math.abs(point.y) < 1e-9) point.y = 0;
 					return light.isPointInFill(point);
 				};
 				return {

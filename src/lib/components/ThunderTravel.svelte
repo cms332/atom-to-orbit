@@ -123,7 +123,7 @@
 	}}
 />
 <svelte:window onpagehide={leave} />
-<figure id="thunder-travel" class="lab">
+<figure id="thunder-travel" class="lab experiment">
 	<figcaption><h3>번개가 치면, 천둥은 언제 들릴까요?</h3></figcaption>
 	<div class="panel-heading">
 		<span>번개가 친 뒤</span><strong aria-live="off">{elapsed.toFixed(1)}<small>초</small></strong>
@@ -228,7 +228,7 @@
 				>{/each}
 		</div>
 		<div class="actions">
-			<button class="sound" onclick={() => start(true)}
+			<button class="play" onclick={() => start(true)}
 				><PlaybackIcon playing={false} />소리와 함께 시작</button
 			><button onclick={() => start(false)}><PlaybackIcon playing={false} />소리 없이 시작</button>
 			{#if phase === 'preparing' || phase === 'running' || (phase === 'arrived' && context)}<button
@@ -268,9 +268,6 @@
 	.lab {
 		margin: 32px 0;
 		padding: clamp(16px, 4vw, 28px);
-		background: #102e37;
-		color: #f2f6f3;
-		border-radius: 14px;
 	}
 	h3 {
 		margin: 0 0 22px;
@@ -349,28 +346,12 @@
 		width: 100%;
 		min-height: 44px;
 		margin: 0;
-		accent-color: #edcda2;
 	}
 	button {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		gap: 7px;
-		min-height: 44px;
-		border-radius: 5px;
-		border: 1px solid #82a4a8;
-		background: transparent;
-		color: inherit;
-		padding: 8px 12px;
-	}
-	button[aria-pressed='true'] {
-		background: #30525b;
-		border-color: #e4c6a3;
-	}
-	.sound {
-		background: #efc99b;
-		color: #162a33;
-		border-color: #efc99b;
 	}
 	.actions {
 		margin-top: 16px;

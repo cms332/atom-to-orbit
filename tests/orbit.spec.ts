@@ -993,7 +993,12 @@ test('story framing adapts to tablet, landscape, chapter height and enlarged tex
 	await page.goto('/orbit/');
 	const canvas = page.getByTestId('orbit-canvas');
 	await expect(page.getByTestId('orbit-explorer')).toHaveAttribute('data-status', 'ready');
-	await page.getByRole('button', { name: '스토리', exact: true }).click();
+	const story = page.getByRole('button', { name: '스토리', exact: true });
+	await story.click();
+	// Pause chapter changes for the layout captures. The planets keep moving.
+	await expect(story).toHaveAttribute('aria-pressed', 'true');
+	await story.click();
+	await expect(story).toHaveAttribute('aria-pressed', 'false');
 	for (let chapter = 2; chapter <= 5; chapter++) {
 		await page.getByRole('button', { name: '다음 이야기', exact: true }).click();
 		if (![3, 4, 5].includes(chapter)) continue;
@@ -1052,6 +1057,9 @@ test('story framing adapts to tablet, landscape, chapter height and enlarged tex
 	await page.setViewportSize({ width: info.project.name === 'mobile' ? 320 : 650, height: 892 });
 	await page.addStyleTag({ content: '.story p,.story h2,.story-count{font-size:200% !important}' });
 	await expectUncoveredSun(page);
+	// Chapter five follows Earth and the Sun even when the other labels cannot all fit.
+	await expect(page.getByRole('button', { name: '태양 가까이 보기', exact: true })).toBeVisible();
+	await expect(page.getByRole('button', { name: '지구 가까이 보기', exact: true })).toBeVisible();
 	await page.screenshot({
 		path: `artifacts/orbit-story-layout/${info.project.name}-large-story-text.png`,
 		fullPage: true

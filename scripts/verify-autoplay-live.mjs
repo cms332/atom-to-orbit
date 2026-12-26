@@ -16,7 +16,7 @@ try {
 	page.on('pageerror', (error) => errors.push(error.message));
 	await page.goto(base);
 	const panel = page.getByRole('region', { name: '로그 스케일 탐험기' });
-	await panel.getByRole('button', { name: '자동 재생', exact: true }).click();
+	await panel.getByRole('button', { name: '일시 정지', exact: true }).waitFor();
 	const started = await page.evaluate(() => performance.now());
 	const states = [];
 	async function sample(stage) {

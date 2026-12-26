@@ -40,8 +40,11 @@ try {
 		await page.goto(`${base}${setup.route}`);
 		await page.evaluate(() => document.fonts.ready);
 		const panel = page.getByRole('region', { name: '로그 스케일 탐험기' });
-		// Off-screen microscopic bodies are intentionally culled at the initial Earth camera.
-		await panel.getByRole('button', { name: '자동 재생', exact: true }).click();
+		if (setup.route === '/') {
+			await panel.getByRole('button', { name: '일시 정지', exact: true }).waitFor();
+		} else {
+			await panel.getByRole('button', { name: '자동 재생', exact: true }).click();
+		}
 		const atom = Math.log10(
 			Number(await panel.locator('[data-object="atom"]').getAttribute('data-meters'))
 		);

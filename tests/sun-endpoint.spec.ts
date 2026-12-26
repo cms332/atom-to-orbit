@@ -13,14 +13,21 @@ test('home and full explorer end exactly at the Sun for keyboard, pointer and sh
 		const panel = page.getByRole('region', { name: '로그 스케일 탐험기' });
 		const slider = panel.getByRole('slider');
 		const sun = panel.getByTestId('scale-scene').locator('[data-object="sun"]');
+		await expect(slider).toBeEnabled();
 		const reference = testInfo.project.name === 'desktop' ? 180 : 120;
-		await expect(panel.getByRole('heading', { name: '지구', exact: true })).toBeVisible();
+		if (route === '/') {
+			await expect(panel.getByRole('button', { name: '일시 정지', exact: true })).toBeVisible();
+			await slider.press('Home');
+			await expect(panel.locator('[data-object="atom"]')).toBeVisible();
+		} else {
+			await expect(panel.getByRole('heading', { name: '지구', exact: true })).toBeVisible();
+		}
 		await expect(panel.getByTestId('scale-scene')).toHaveAttribute(
 			'data-reference-pixels',
 			String(reference)
 		);
 		await panel.screenshot({
-			path: `artifacts/larger-scene/${testInfo.project.name}-${route === '/' ? 'home' : 'scale'}-earth.png`
+			path: `artifacts/larger-scene/${testInfo.project.name}-${route === '/' ? 'home-atom' : 'scale-earth'}.png`
 		});
 		await slider.focus();
 		await slider.press('End');
@@ -57,7 +64,7 @@ test('home and full explorer end exactly at the Sun for keyboard, pointer and sh
 		expect(Number(await slider.inputValue())).toBeLessThan(MAX_EXPONENT);
 		await slider.press('Home');
 		await expect(slider).toHaveValue('-10');
-		await panel.getByText('SCALE EXPLORER', { exact: true }).click();
+		await panel.getByText('크기 비교', { exact: true }).click();
 		await panel.screenshot({
 			path: `artifacts/larger-scene/${testInfo.project.name}-${route === '/' ? 'home' : 'scale'}-atom.png`
 		});
@@ -79,7 +86,7 @@ test('home and full explorer end exactly at the Sun for keyboard, pointer and sh
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 			true
 		);
-		await panel.getByText('SCALE EXPLORER', { exact: true }).click();
+		await panel.getByText('크기 비교', { exact: true }).click();
 		await panel.screenshot({
 			path: `artifacts/larger-scene/${testInfo.project.name}-${route === '/' ? 'home' : 'scale'}-sun.png`
 		});

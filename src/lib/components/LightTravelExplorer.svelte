@@ -103,7 +103,7 @@
 </script>
 
 <figure
-	class="light-travel"
+	class="light-travel experiment"
 	aria-labelledby={`${uid}-title`}
 	data-testid="light-travel"
 	data-target={target.id}
@@ -237,7 +237,7 @@
 		</p>
 	{/if}
 	<div class="playback">
-		<button type="button" data-testid="light-play" disabled={!mounted} onclick={play}
+		<button type="button" class="play" data-testid="light-play" disabled={!mounted} onclick={play}
 			><PlaybackIcon {playing} />
 			{playing
 				? '일시 정지'
@@ -325,9 +325,6 @@
 	.light-travel {
 		margin: 36px 0 28px;
 		padding: 32px;
-		border-radius: 14px;
-		background: var(--deep);
-		color: #d8e6e8;
 	}
 	.light-travel .eyebrow {
 		font-size: 12px;
@@ -346,32 +343,8 @@
 		flex-wrap: wrap;
 		gap: 8px;
 	}
-	button {
-		min-height: 44px;
-		padding: 10px 14px;
-		background: transparent;
-		color: #d8e6e8;
-		border: 1px solid #78959b;
-		border-radius: 5px;
-		font: inherit;
-		font-size: 14px;
-		cursor: pointer;
-	}
-	button[aria-pressed='true'] {
-		background: #ead0ad;
-		color: #102d35;
-		border-color: #ead0ad;
-		font-weight: 700;
-	}
-	button:focus-visible,
-	input:focus-visible {
-		outline: 3px solid #efbd83;
-		outline-offset: 4px;
-	}
-	button:disabled,
-	input:disabled {
-		cursor: default;
-		opacity: 0.65;
+	.targets button {
+		min-width: var(--control-height);
 	}
 	.target-reading {
 		display: grid;
@@ -485,11 +458,6 @@
 		color: #b1c8cd;
 		margin: 0 0 16px;
 	}
-	.playback button:first-child {
-		color: #102d35;
-		background: #ead0ad;
-		border-color: #ead0ad;
-	}
 	.slider-label {
 		font-size: 13px;
 		margin-top: 24px;
@@ -499,7 +467,6 @@
 		width: 100%;
 		height: 44px;
 		margin: 0;
-		accent-color: #b7d9dc;
 		cursor: pointer;
 	}
 	.endpoints {
@@ -569,19 +536,63 @@
 	}
 	@media (max-width: 600px) {
 		.light-travel {
-			padding: 24px 18px;
+			padding: 20px 16px;
 			margin-inline: -4px;
 		}
+		.light-travel .eyebrow {
+			margin-bottom: 5px;
+		}
+		h3 {
+			font-size: 1.3125rem;
+			margin-bottom: 14px;
+		}
+		.targets {
+			display: grid;
+			grid-template-columns: minmax(44px, 1fr) minmax(48px, 1fr) minmax(0, 2.15fr);
+			gap: 6px;
+		}
 		.targets button {
-			font-size: 13px;
-			padding-inline: 11px;
+			font-size: 0.8125rem;
+			padding-inline: 3px;
+		}
+		.targets button:nth-child(4) {
+			grid-column: span 2;
 		}
 		.target-reading {
-			grid-template-columns: 1fr;
-			gap: 18px;
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+			align-items: center;
+			gap: 12px;
+			margin-top: 20px;
+			word-break: keep-all;
+			overflow-wrap: anywhere;
 		}
-		.target-note {
-			min-height: 5.4em;
+		h4 {
+			font-size: 1.125rem;
+			margin: 3px 0;
+		}
+		.travel-time {
+			text-align: right;
+		}
+		.travel-time span {
+			text-wrap: balance;
+			line-height: 1.5;
+		}
+		.travel-time strong {
+			font: 750 clamp(1.0625rem, 5.3vw, 1.5rem)/1.4 var(--font-sans);
+			font-variant-numeric: tabular-nums;
+			margin-top: 4px;
+		}
+		.light-travel .target-note {
+			margin-top: 12px;
+		}
+		.light-path {
+			margin: 12px 0 3.5em;
+		}
+		.light-travel .arrival {
+			margin: 12px 0;
+		}
+		.playback button {
+			padding-inline: 9px;
 		}
 		svg text {
 			font-size: 25px;

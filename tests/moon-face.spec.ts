@@ -30,6 +30,13 @@ test('half orbit faces Earth only in the rotating model', async ({ page }) => {
 		expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
 			true
 		);
+		const panes = await page
+			.locator('.lab .panels svg')
+			.evaluateAll((panels) => panels.map((panel) => panel.getBoundingClientRect().toJSON()));
+		expect(panes).toHaveLength(2);
+		expect(panes[0].right).toBeLessThanOrEqual(panes[1].left);
+		expect(Math.abs(panes[0].top - panes[1].top)).toBeLessThan(1);
+		expect(Math.abs(panes[0].width - panes[1].width)).toBeLessThan(1);
 		for (const [name, selector] of [
 			['rotation', '.lab'],
 			['light', '.lights'],

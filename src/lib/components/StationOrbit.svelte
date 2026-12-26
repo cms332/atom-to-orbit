@@ -16,7 +16,7 @@
 	});
 </script>
 
-<figure class="station-orbit" id="station-orbit">
+<figure class="station-orbit experiment experiment-paper" id="station-orbit">
 	<figcaption><h3>지구 둘레로 계속 떨어지는 길</h3></figcaption>
 	<svg
 		viewBox="0 0 440 410"
@@ -87,7 +87,7 @@
 			><b class="gravity">⇢</b> 지구가 끄는 방향</span
 		>
 	</div>
-	{#if ready}<div class="controls" aria-label="정거장 위치 선택">
+	{#if ready}<div class="controls" role="group" aria-label="정거장 위치 선택">
 			{#each ['위쪽', '오른쪽', '아래쪽', '왼쪽'] as label, i (label)}<button
 					aria-pressed={position === i}
 					onclick={() => (position = i)}>{label}</button
@@ -115,8 +115,6 @@
 	.station-orbit {
 		margin: 32px 0;
 		padding: 28px;
-		background: var(--soft-teal);
-		border-radius: 14px;
 	}
 	h3 {
 		font-size: 21px;
@@ -149,18 +147,6 @@
 		gap: 8px;
 		flex-wrap: wrap;
 		margin: 20px 0;
-	}
-	button {
-		min-height: 44px;
-		border: 1px solid var(--teal);
-		border-radius: 5px;
-		background: transparent;
-		color: var(--ink);
-		padding: 8px 12px;
-	}
-	button[aria-pressed='true'] {
-		background: var(--teal);
-		color: white;
 	}
 	figcaption,
 	p {

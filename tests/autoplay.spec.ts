@@ -63,21 +63,25 @@ test('tour moves, holds, pauses, resumes and yields to manual navigation on both
 	await page.emulateMedia({ reducedMotion: 'no-preference' });
 	await page.clock.install();
 	for (const route of ['/', '/scale/?object=earth']) {
+		// Freeze before navigation so the home tour's first frame is observable.
+		await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
 		await page.goto(route);
 		await page.evaluate(() => document.fonts.ready);
 		const panel = page.getByRole('region', { name: '로그 스케일 탐험기' });
 		const play = panel.getByRole('button', { name: '자동 재생', exact: true });
 		const pause = panel.getByRole('button', { name: '일시 정지', exact: true });
 		const slider = panel.getByRole('slider');
-		await expect(play).toBeEnabled();
+		await expect(route === '/' ? pause : play).toBeEnabled();
 		const historyLength = await page.evaluate(() => history.length);
 		await expect(panel.getByTestId('scale-scene')).toHaveAttribute(
 			'data-reference-pixels',
 			testInfo.project.name === 'desktop' ? '180' : '120'
 		);
-		await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
 		await expect(page.getByText('키로 이동', { exact: false })).toHaveCount(0);
-		await play.click();
+		if (route !== '/') {
+			await expect(panel.getByRole('heading', { name: '지구', exact: true })).toBeVisible();
+			await play.click();
+		}
 		await expect(pause).toBeVisible();
 		await expect(slider).toHaveValue(String(MIN_EXPONENT));
 		await page.clock.runFor(350);
@@ -137,13 +141,14 @@ test('tour moves, holds, pauses, resumes and yields to manual navigation on both
 		const duration = playbackPlan(MIN_EXPONENT, stops).at(-1)!.end;
 		await page.clock.fastForward(duration + 100);
 		await expect(play).toBeVisible();
+		await page.clock.fastForward(5000);
 		await expect(slider).toHaveValue(String(MAX_EXPONENT));
 		await expect(panel.getByTestId('selected-value')).toHaveText(
 			scientific(objects.at(-1)!.meters)
 		);
 		if (route !== '/') await expect(page).toHaveURL(/\/scale\/\?object=sun$/);
 		expect(await page.evaluate(() => history.length)).toBe(historyLength);
-		await panel.getByText('SCALE EXPLORER', { exact: true }).click();
+		await panel.getByText('크기 비교', { exact: true }).click();
 		await panel.screenshot({
 			path: `artifacts/autoplay/${testInfo.project.name}-${route === '/' ? 'home' : 'scale'}-complete-sun.png`
 		});
@@ -168,31 +173,69 @@ test('tour moves, holds, pauses, resumes and yields to manual navigation on both
 	expect(errors).toEqual([]);
 });
 
+test('a background home starts only on first view and stays paused on return', async ({ page }) => {
+	await page.addInitScript(() => {
+		Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+	});
+	const setHidden = (hidden: boolean) =>
+		page.evaluate((value) => {
+			Object.defineProperty(document, 'hidden', { configurable: true, value });
+			document.dispatchEvent(new Event('visibilitychange'));
+		}, hidden);
+	await page.clock.install();
+	await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
+	await page.goto('/');
+	const panel = page.getByRole('region', { name: '로그 스케일 탐험기' });
+	const slider = panel.getByRole('slider');
+	const play = panel.getByRole('button', { name: '자동 재생', exact: true });
+	await expect(play).toBeEnabled();
+	await page.clock.fastForward(5000);
+	await expectCursor(slider, MIN_EXPONENT);
+
+	await setHidden(false);
+	await expect(panel.getByRole('button', { name: '일시 정지' })).toBeEnabled();
+	await expect(panel.locator('.readout')).toHaveAttribute('aria-live', 'off');
+	await page.clock.runFor(350);
+	const moving = Number(await slider.inputValue());
+	expect(moving).toBeGreaterThan(MIN_EXPONENT);
+	await setHidden(true);
+	await setHidden(false);
+	await expect(play).toBeEnabled();
+	await expect(panel.locator('.readout')).toHaveAttribute('aria-live', 'polite');
+	await page.clock.fastForward(5000);
+	await expectCursor(slider, moving);
+});
+
 test('reduced motion retains continuous travel, manual control and concrete entry points', async ({
 	page
 }, testInfo) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.clock.install();
+	await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
 	await page.goto('/');
 	const panel = page.getByRole('region', { name: '로그 스케일 탐험기' });
 	const play = panel.getByRole('button', { name: '자동 재생', exact: true });
 	const slider = panel.getByRole('slider');
-	await expect(play).toBeEnabled();
+	await expect(panel.getByRole('button', { name: '일시 정지', exact: true })).toBeEnabled();
 	const starts = page.getByRole('region', { name: '어디에서 시작할까요?' });
 	await expect(page.locator('.scale-primer')).toHaveCount(0);
 	await expect(starts.getByRole('link')).toHaveCount(3);
 	for (const id of ['dna', 'ball', 'earth']) {
 		const object = objects.find((item) => item.id === id)!;
 		const link = starts.locator(`a[href="/scale/?object=${id}"]`);
-		await expect(link).toContainText(object.measurement);
-		await expect(link).toContainText(
-			`${object.approximation === 'standard' ? '' : '약 '}${objectLength(object)}`
+		const measurement = starts.locator(`#topic-range-${id}`);
+		const length = `${object.approximation === 'standard' ? '' : '약 '}${objectLength(object)}`;
+		await expect(measurement).toBeVisible();
+		await expect(measurement).toContainText(object.measurement);
+		await expect(measurement).toContainText(length);
+		// The title names the link. The full comparison belongs in its description.
+		const description = await starts.locator(`#topic-description-${id}`).innerText();
+		await expect(link).toHaveAccessibleDescription(
+			`${description} ${object.measurement} ${length}`
 		);
 	}
 	await starts.screenshot({ path: `artifacts/autoplay/${testInfo.project.name}-entry-points.png` });
-	await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
 	const reducedPlan = playbackPlan(MIN_EXPONENT, stops, true);
-	await play.click();
 	await expectCursor(slider, MIN_EXPONENT);
 	await page.clock.runFor(reducedPlan[0].arrival + 50);
 	await expectCursor(slider, stops[0]);
@@ -215,6 +258,7 @@ test('reduced motion retains continuous travel, manual control and concrete entr
 		Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
 		document.dispatchEvent(new Event('visibilitychange'));
 		Object.defineProperty(document, 'hidden', { configurable: true, get: () => false });
+		document.dispatchEvent(new Event('visibilitychange'));
 	});
 	await expect(play).toBeVisible();
 	await page.clock.fastForward(5000);

@@ -138,7 +138,7 @@
 	});
 </script>
 
-<figure class="lab" id="space-sound" aria-labelledby="bell-title">
+<figure class="lab experiment" id="space-sound" aria-labelledby="bell-title">
 	<figcaption><h3 id="bell-title">같은 종, 다른 두 공간</h3></figcaption>
 	<div class="chambers">
 		{#each [true, false] as air (air)}
@@ -167,7 +167,7 @@
 	{#if ready}
 		<div class="controls">
 			<button
-				class="primary-control"
+				class="play"
 				type="button"
 				onclick={() =>
 					playback === 'running'
@@ -234,9 +234,6 @@
 	.lab {
 		margin: 24px 0;
 		padding: clamp(16px, 3vw, 28px);
-		background: #102e36;
-		color: #f0f4f2;
-		border-radius: 12px;
 	}
 	h3,
 	h4,
@@ -272,39 +269,6 @@
 	}
 	.listening {
 		margin-top: 8px;
-	}
-	button {
-		font: inherit;
-		font-size: 14px;
-		min-height: 44px;
-		border: 1px solid #78989c;
-		background: transparent;
-		color: inherit;
-		border-radius: 5px;
-		padding: 8px 12px;
-		cursor: pointer;
-	}
-	.primary-control {
-		display: inline-flex;
-		align-items: center;
-		gap: 8px;
-		background: #f3cfa4;
-		color: #172e33;
-		border-color: #f3cfa4;
-	}
-	button[aria-pressed='true'] {
-		background: #d0e3de;
-		color: #15333b;
-	}
-	button:disabled {
-		opacity: 0.58;
-		cursor: default;
-	}
-	button:focus-visible,
-	summary:focus-visible,
-	a:focus-visible {
-		outline: 3px solid #ffce94;
-		outline-offset: 2px;
 	}
 	.lab .result {
 		font-weight: 650;

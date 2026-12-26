@@ -26,13 +26,14 @@ export const sirenSources: ScienceSource[] = [
 export const sirenArticle: Article = {
 	slug: 'why-sirens-change-pitch',
 	date: '2026-12-12',
+	updated: '2026-12-13',
 	title: '사이렌 소리는 왜 지나갈 때 달라질까?',
 	category: '빛과 소리',
 	categoryId: 'light-and-sound',
 	diagram: 'siren',
 	intro:
 		'길옆에 서 있는데 구급차가 다가와요. 차가 내 곁을 지나자 사이렌의 음이 쑥 내려가는 것처럼 들려요. 운전석에서 소리를 바꾼 걸까요?',
-	takeaway: '그림 속 차는 처음부터 끝까지 ‘삐—’ 하고 한 가지 음만 내요. 길옆에서 들으면 어떨까요?',
+	takeaway: '구급차는 사이렌의 음높이를 그대로 두고 달려요. 길옆에서 들으면 어떨까요?',
 	sourceIds: [...sirenSources.map((s) => s.id), 'thunder-speed'],
 	sections: [
 		{
@@ -72,7 +73,7 @@ export const sirenArticle: Article = {
 			title: '큰 소리와 높은 소리는 어떻게 다를까요?',
 			text: '노래 한 소절을 작게 흥얼거리다가 같은 음으로 목소리만 키워 보세요. 더 크게 불러도 음은 그대로일 수 있지요.',
 			paragraphs: [
-				'실제 구급차가 다가오면 소리도 점점 커져요. 이번 실험에서는 소리의 크기를 일정하게 맞췄어요. 그래도 차가 지나가면 음이 내려가는 걸 들을 수 있지요.'
+				'‘기준 소리 듣기’로 구급차 사이렌을 들어 보세요. 소리가 커졌다 작아져도 음의 높이는 그대로예요. 이번엔 차를 지나가게 해 보세요. 차가 내 곁을 지날 때 음이 쑥 내려가지요.'
 			],
 			sourceIds: ['siren-listen']
 		},

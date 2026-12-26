@@ -53,18 +53,25 @@ export function scientific(meters: number): string {
 	}
 	return `${coefficient} × 10${power(exponent)} m`;
 }
-export function converted(meters: number, significantDigits = 7): string {
+function unitFor(meters: number) {
+	return meters >= 1000
+		? ([1000, 'km'] as const)
+		: meters < 1e-6
+			? ([1e-9, 'nm'] as const)
+			: meters < 1e-3
+				? ([1e-6, 'μm'] as const)
+				: meters < 1
+					? ([1e-3, 'mm'] as const)
+					: ([1, 'm'] as const);
+}
+
+export function converted(
+	meters: number,
+	significantDigits = 7,
+	unitReferenceMeters = meters
+): string {
 	toPosition(meters);
-	const [factor, unit] =
-		meters >= 1000
-			? ([1000, 'km'] as const)
-			: meters < 1e-6
-				? ([1e-9, 'nm'] as const)
-				: meters < 1e-3
-					? ([1e-6, 'μm'] as const)
-					: meters < 1
-						? ([1e-3, 'mm'] as const)
-						: ([1, 'm'] as const);
+	const [factor, unit] = unitFor(unitReferenceMeters);
 	return `${new Intl.NumberFormat('ko-KR', { maximumSignificantDigits: meters < 1e-6 ? Math.min(3, significantDigits) : significantDigits }).format(meters / factor)} ${unit}`;
 }
 export function objectLength(object: { meters: number; displayDigits?: number }): string {

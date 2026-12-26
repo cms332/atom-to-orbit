@@ -1,9 +1,14 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
+	import { mainLinks } from '$lib/navigation';
+	import NavMark from './NavMark.svelte';
 
 	let mounted = $state(false);
 	let scrollY = $state<number>();
 	let viewportHeight = $state(0);
+	let viewportWidth = $state(0);
+	let overExperiment = $state(false);
 	let footerNote: HTMLParagraphElement;
 	let noteBottom = $state(Infinity);
 	let pageHeight = $state(0);
@@ -13,6 +18,27 @@
 	);
 	const visible = $derived(scrollRange > 0 && (scrollY ?? 0) > 0 && (scrollY ?? 0) >= revealAt);
 	const footerStop = $derived(Math.max(0, (scrollY ?? 0) + viewportHeight - noteBottom));
+
+	// Let the experiment use the entire screen when a control or drawing would be covered.
+	$effect(() => {
+		if (!page.params.slug || !viewportWidth || !viewportHeight) return;
+		const overlapping = new Set<Element>();
+		const corner = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (entry.isIntersecting) overlapping.add(entry.target);
+					else overlapping.delete(entry.target);
+				}
+				overExperiment = overlapping.size > 0;
+			},
+			{ rootMargin: `${76 - viewportHeight}px -12px -12px ${76 - viewportWidth}px` }
+		);
+		document.querySelectorAll('article .experiment').forEach((panel) => corner.observe(panel));
+		return () => {
+			corner.disconnect();
+			overExperiment = false;
+		};
+	});
 
 	function measureStop() {
 		if (!footerNote) return;
@@ -30,7 +56,12 @@
 	});
 </script>
 
-<svelte:window bind:scrollY bind:innerHeight={viewportHeight} onresize={measureStop} />
+<svelte:window
+	bind:scrollY
+	bind:innerHeight={viewportHeight}
+	bind:innerWidth={viewportWidth}
+	onresize={measureStop}
+/>
 
 <footer>
 	<div class="wrap">
@@ -48,6 +79,7 @@
 		<a
 			class="back-to-top"
 			class:floating={mounted}
+			class:obscured={overExperiment}
 			style:--footer-stop={`${footerStop}px`}
 			hidden={mounted && !visible}
 			href="#page-top"
@@ -66,6 +98,11 @@
 			</svg>
 		</a>
 		<div class="footer-bottom">
+			<nav aria-label="하단 탐색">
+				{#each mainLinks as [href, , label] (href)}
+					<a {href}><NavMark {href} />{label}</a>
+				{/each}
+			</nav>
 			<span>© 2026 A2O — Atom to Orbit</span>
 		</div>
 	</div>
@@ -127,6 +164,9 @@
 	.back-to-top[hidden] {
 		display: none;
 	}
+	.back-to-top.obscured:not(:focus-visible) {
+		visibility: hidden;
+	}
 	.back-to-top.floating {
 		position: fixed;
 		right: max(20px, env(safe-area-inset-right));
@@ -149,14 +189,36 @@
 	.footer-bottom {
 		border-top: 1px solid #31515b;
 		margin-top: 37px;
-		padding-top: 21px;
+		padding-top: 16px;
+		align-items: center;
 		color: #a6c1c3;
 		display: flex;
 		justify-content: space-between;
 		gap: 15px;
 		font:
-			10px system-ui,
+			12px system-ui,
 			sans-serif;
+	}
+	nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 clamp(12px, 3vw, 32px);
+	}
+	nav a {
+		display: inline-flex;
+		align-items: center;
+		min-height: var(--control-height);
+		gap: 7px;
+		font: 600 0.875rem/1.5 var(--font-sans);
+		color: var(--on-deep);
+		text-decoration: none;
+	}
+	nav a:hover,
+	nav a:focus-visible {
+		color: var(--instrument-accent);
+	}
+	footer a:focus-visible {
+		outline-color: var(--instrument-focus);
 	}
 	@media (max-width: 767px) {
 		.footer-logo img {
@@ -174,7 +236,15 @@
 		}
 		.footer-bottom {
 			display: grid;
+			gap: 12px;
 			line-height: 1.8;
+		}
+		nav {
+			justify-content: space-between;
+		}
+		nav a {
+			gap: 5px;
+			font-size: 0.8125rem;
 		}
 	}
 </style>

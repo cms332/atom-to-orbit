@@ -13,8 +13,26 @@
 >
 
 <OrbitExperience />
-<div class="wrap notes" id="orbit-model">
-	<details class="model-notes">
+<div class="wrap notes">
+	<section class="viewpoints" aria-labelledby="viewpoints-title">
+		<div>
+			<h2 id="viewpoints-title">지구가 지나온 길이<br />왜 다르게 보일까요?</h2>
+			<a href="/articles/why-earth-feels-still/" class="text-link"
+				>움직이는 지구 이야기 읽기 <span aria-hidden="true">↗</span></a
+			>
+		</div>
+		<div>
+			<p>
+				<strong>‘태양계’</strong>에서는 태양을 기준으로 지구가 지나간 자리를 이어요. 한 해가 지나면
+				지구는 태양 둘레를 한 바퀴 돌아요.
+			</p>
+			<p>
+				<strong>‘은하 궤적’</strong>에서는 태양이 움직인 거리까지 더해요. 한 해 뒤 지구가 태양 옆
+				같은 자리로 돌아와도, 태양과 지구는 은하 속에서 함께 멀리 와 있어요.
+			</p>
+		</div>
+	</section>
+	<details id="orbit-model" class="model-notes">
 		<summary>이 장면의 과학적 근사와 출처</summary>
 		<div class="model-grid">
 			<div>
@@ -63,19 +81,27 @@
 			자전·조명·고리 무늬와 배경 별은 설명용 표현이며, 실제 관측 시각의 표면 방향이나 별자리 지도가
 			아닙니다.
 		</p>
+		<h2>표에서 행성의 길을 읽어 봐요</h2>
+		<p>
+			행성이 도는 타원에서 가장 긴 지름의 절반을 <strong>긴반지름</strong>이라고 해요. 지구는 약
+			1AU예요. 1AU는 지구와 태양 사이의 평균 거리와 비슷해요.
+			<strong>이심률</strong>은 타원이 얼마나 길쭉한지 알려 줘요. 원이면 0이고, 길쭉할수록 1에
+			가까워져요. <strong>공전 주기</strong>는 태양을 한 바퀴 도는 데 걸리는 시간이에요.
+		</p>
 		<div class="data-scroll">
 			<table>
 				<caption>J2000 대표 궤도 수치 · AU / 지구년</caption><thead
 					><tr
-						><th scope="col">행성</th><th scope="col">긴반지름</th><th scope="col">이심률</th><th
-							scope="col">공전 주기</th
-						></tr
+						><th scope="col">행성</th><th scope="col">긴반지름 (AU)</th><th scope="col">이심률</th
+						><th scope="col">공전 주기 (년)</th></tr
 					></thead
 				><tbody
 					>{#each orbitPlanets as planet (planet.id)}<tr
-							><th scope="row">{planet.name}</th><td>{planet.a[0].toFixed(3)}</td><td
-								>{planet.e[0].toFixed(4)}</td
-							><td>{orbitPeriod(planet).toFixed(2)}</td></tr
+							><th scope="row">{planet.name}</th>
+							<td><span aria-hidden="true">긴반지름 (AU)</span>{planet.a[0].toFixed(3)}</td>
+							<td><span aria-hidden="true">이심률</span>{planet.e[0].toFixed(4)}</td>
+							<td><span aria-hidden="true">공전 주기 (년)</span>{orbitPeriod(planet).toFixed(2)}</td
+							></tr
 						>{/each}</tbody
 				>
 			</table>
@@ -119,13 +145,37 @@
 		padding-block: 24px 40px;
 		scroll-margin-top: 24px;
 	}
+	.viewpoints {
+		display: grid;
+		grid-template-columns: 0.85fr 1.35fr;
+		gap: 20px clamp(32px, 6vw, 90px);
+		padding-block: 24px 42px;
+		border-bottom: 1px solid var(--line);
+	}
+	.viewpoints h2 {
+		font-size: clamp(1.55rem, 2.5vw, 2.25rem);
+		line-height: 1.35;
+		margin-top: 0;
+	}
+	.viewpoints p {
+		color: var(--reading-ink);
+		font-size: clamp(1rem, 1.3vw, 1.125rem);
+		margin: 0;
+	}
+	.viewpoints p + p {
+		margin-top: 12px;
+	}
+	.viewpoints strong {
+		color: var(--teal);
+	}
 	details {
+		scroll-margin-top: 24px;
 		border-bottom: 1px solid var(--line);
 	}
 	summary {
 		min-height: 48px;
 		align-content: center;
-		font-size: 14px;
+		font-size: 1rem;
 		color: var(--muted);
 		cursor: pointer;
 	}
@@ -145,8 +195,12 @@
 		gap: 64px;
 	}
 	.data-scroll {
+		container-type: inline-size;
 		overflow: auto;
 		margin-block: 32px;
+	}
+	td span {
+		display: none;
 	}
 	table {
 		width: 100%;
@@ -166,6 +220,9 @@
 	}
 	thead {
 		background: var(--soft-teal);
+	}
+	th {
+		word-break: keep-all;
 	}
 	tbody tr:nth-child(even) {
 		background: #eef2ed;
@@ -189,6 +246,7 @@
 		margin: 0;
 	}
 	@media (max-width: 767px) {
+		.viewpoints,
 		.model-grid,
 		.sources {
 			grid-template-columns: minmax(0, 1fr);
@@ -197,7 +255,34 @@
 		th,
 		td {
 			padding: 10px 8px;
-			font-size: 12px;
+			font-size: 13px;
+		}
+	}
+	@container (max-width: 21em) {
+		table,
+		caption,
+		tbody,
+		tr,
+		th {
+			display: block;
+		}
+		thead {
+			position: absolute;
+			width: 1px;
+			height: 1px;
+			overflow: hidden;
+			clip-path: inset(50%);
+		}
+		td {
+			display: flex;
+			flex-wrap: wrap;
+			gap: 0 8px;
+			justify-content: space-between;
+			padding-block: 6px;
+		}
+		td span {
+			display: inline;
+			color: var(--muted);
 		}
 	}
 </style>

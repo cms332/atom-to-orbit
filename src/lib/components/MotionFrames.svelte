@@ -116,7 +116,7 @@
 {/snippet}
 
 <figure
-	class="motion-frames"
+	class="motion-frames experiment experiment-paper"
 	aria-label="같은 운동, 다른 기준"
 	data-testid="motion-frame-comparison"
 	data-frame={frame}
@@ -155,7 +155,7 @@
 	</p>
 	<button
 		type="button"
-		class="playback-button"
+		class="playback-button play"
 		data-testid="motion-playback"
 		disabled={!mounted}
 		aria-label={`${frame === 'solar' ? '태양' : '은하'} 기준 ${playing ? '일시 정지' : '재생하기'}`}
@@ -170,7 +170,7 @@
 		{playing ? '일시 정지' : '재생하기'}
 	</button>
 	<div class="drawing" id={`${uid}-drawing`}>{@render drawing(frame, phase)}</div>
-	<div class="legend" aria-label="도식 범례">
+	<div class="legend" role="group" aria-label="도식 범례">
 		<span><i class="earth"></i>지구와 지나온 길</span><span><i class="sun"></i>태양</span><span
 			><i class="start"></i>출발 위치</span
 		>
@@ -223,9 +223,7 @@
 	.motion-frames {
 		margin: 32px 0 40px;
 		padding: 26px;
-		background: var(--soft-teal);
 		border: 1px solid var(--line);
-		border-radius: 12px;
 	}
 	h3 {
 		font-size: 20px;
@@ -236,28 +234,7 @@
 		flex-wrap: wrap;
 		gap: 6px;
 	}
-	button {
-		min-height: 44px;
-		padding: 10px 18px;
-		border: 1px solid var(--teal);
-		border-radius: 5px;
-		background: transparent;
-		color: var(--teal);
-		cursor: pointer;
-		font-size: 14px;
-		font-weight: 650;
-	}
-	button[aria-pressed='true'] {
-		background: var(--teal);
-		color: white;
-	}
-	button:disabled {
-		cursor: default;
-	}
 	.playback-button {
-		display: inline-flex;
-		align-items: center;
-		gap: 9px;
 		margin-top: 16px;
 		min-width: 128px;
 	}
@@ -319,7 +296,6 @@
 		min-width: 0;
 		margin: 0;
 		min-height: 44px;
-		accent-color: var(--teal);
 	}
 	.time-labels {
 		grid-column: 1 / -1;

@@ -318,7 +318,17 @@
 					onclick={() => {
 						settings = false;
 						settingsButton?.focus();
-					}}>×</button
+					}}
+					><svg
+						width="20"
+						height="20"
+						viewBox="0 0 20 20"
+						fill="none"
+						stroke="currentColor"
+						stroke-width="1.7"
+						stroke-linecap="round"
+						aria-hidden="true"><path d="M4 4l12 12M4 16 16 4" /></svg
+					></button
 				>
 			</div>
 			<label for="planet-select">가까이 보기</label><select
@@ -392,25 +402,61 @@
 	<div class="bottom-ui" bind:this={bottomUi}>
 		{#if story}<div class="story" aria-live="polite" bind:this={storyPanel}>
 				<div class="story-count">
-					<span>이야기 {chapter + 1} / {orbitChapters.length}</span>
+					<span
+						>이야기 {chapter + 1} / {orbitChapters.length}{storyFinished
+							? ' · 끝'
+							: storyPaused
+								? ' · 일시 정지'
+								: ''}</span
+					>
 					<div>
 						<button
 							type="button"
 							aria-label="이전 이야기"
 							disabled={chapter === 0}
-							onclick={() => step(chapter - 1)}>←</button
+							onclick={() => step(chapter - 1)}
+						>
+							<svg
+								width="20"
+								height="20"
+								viewBox="0 0 20 20"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="1.6"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"><path d="M17 10H3l6-6m-6 6 6 6" /></svg
+							></button
 						><button
 							type="button"
 							aria-label="다음 이야기"
 							disabled={chapter === orbitChapters.length - 1}
-							onclick={() => step(chapter + 1)}>→</button
+							onclick={() => step(chapter + 1)}
+						>
+							<svg
+								width="20"
+								height="20"
+								viewBox="0 0 20 20"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="1.6"
+								stroke-linecap="round"
+								stroke-linejoin="round"
+								aria-hidden="true"><path d="M3 10h14l-6-6m6 6-6 6" /></svg
+							></button
 						>
 					</div>
 				</div>
 				<h2>{currentChapter.title}</h2>
 				<p>{currentChapter.text}</p>
 			</div>
-		{:else}<p class="gesture-hint">드래그로 회전 · 스크롤 / 핀치로 확대</p>{/if}
+		{:else if ready}
+			<p class="gesture-hint">
+				<span class="with-mouse">끌어서 돌려 보고 휠로 확대해 보세요.</span><span class="with-touch"
+					>한 손가락으로 돌리고 두 손가락으로 확대해요.</span
+				>
+			</p>
+		{/if}
 		<nav class="dock" aria-label="궤도 보기">
 			<button
 				type="button"
@@ -456,6 +502,7 @@
 
 <style>
 	.orbit-stage {
+		--ring: var(--instrument-focus);
 		position: relative;
 		isolation: isolate;
 		background: #07171e;
@@ -490,24 +537,43 @@
 		padding: 6px 10px;
 		min-height: 36px;
 		background: transparent;
-		font-size: 12px;
+		font-size: 13px;
+		font-weight: 650;
+		line-height: 1.35;
 		white-space: nowrap;
 		cursor: pointer;
 		pointer-events: auto;
 		border-radius: 4px;
-		text-shadow: 0 1px 3px #000;
+		paint-order: stroke fill;
+		-webkit-text-stroke: 3px #07171e;
+		text-shadow: 0 1px 4px #07171e;
+	}
+	.webgl-host :global(.orbit-labels button:is(:hover, :focus-visible)) {
+		background: #07171ede;
+		outline: 1px solid currentColor;
+	}
+	.webgl-host :global(.orbit-labels .leader) {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 1px;
+		height: 1px;
+		transform-origin: 0 50%;
+		opacity: 0.65;
 	}
 	.webgl-host :global(.orbit-labels button[hidden]) {
 		display: none;
 	}
 	.stage-heading {
 		position: absolute;
+		max-width: calc(100% - 108px);
 		left: max(32px, calc((100% - 1376px) / 2));
 		top: 30px;
 		pointer-events: none;
 	}
 	.eyebrow {
 		font: 11px/1.5 var(--font-mono);
+		overflow-wrap: anywhere;
 		color: #b7c6c8;
 		margin: 0 0 10px;
 	}
@@ -530,20 +596,28 @@
 	button {
 		color: inherit;
 		cursor: pointer;
-		border: 1px solid #52666d;
-		background: #102832;
-		border-radius: 6px;
-		min-height: 44px;
+		border: 1px solid var(--control-border);
+		background: var(--deep);
+		border-radius: var(--action-radius);
+		min-height: var(--control-height);
 	}
 	button:disabled {
 		opacity: 0.42;
 		cursor: default;
 	}
-	button:hover:not(:disabled) {
-		background: #213b44;
+	@media (hover: hover) and (pointer: fine) {
+		button:enabled:hover {
+			border-color: var(--instrument-accent);
+		}
+		.story-count button:enabled:hover,
+		.settings-heading button:enabled:hover {
+			background: var(--instrument-raised);
+		}
 	}
-	button:active:not(:disabled) {
-		transform: translateY(1px);
+	@media (prefers-reduced-motion: no-preference) {
+		button:active:not(:disabled) {
+			transform: translateY(1px);
+		}
 	}
 	.icon-button {
 		display: inline-grid;
@@ -592,9 +666,22 @@
 	.bottom-ui nav {
 		pointer-events: auto;
 	}
+	.with-touch {
+		display: none;
+	}
+	@media (pointer: coarse) {
+		.with-mouse {
+			display: none;
+		}
+		.with-touch {
+			display: inline;
+		}
+	}
 	.gesture-hint {
-		color: #b9cacd;
-		font-size: 12px;
+		color: #c2d2d5;
+		font-size: 0.9375rem;
+		text-align: center;
+		text-wrap: balance;
 		margin: 0 0 16px;
 		text-shadow: 0 1px 5px #07171e;
 	}
@@ -620,21 +707,27 @@
 		white-space: nowrap;
 	}
 	.dock button[aria-pressed='true'],
+	.mode-options button[aria-pressed='true'],
+	.stage-actions button[aria-expanded='true'] {
+		color: var(--control-ink);
+		border-color: var(--control-selected);
+		background: var(--control-selected);
+	}
 	.dock .story-button[data-active='true'] {
-		color: #f4cb96;
-		border-color: #a57e51;
-		background: #342d24;
+		color: var(--control-ink);
+		border-color: var(--instrument-accent);
+		background: var(--instrument-accent);
 	}
 	.dock .story-button {
-		color: #f4cb96;
+		color: var(--instrument-accent);
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
 		gap: 6px;
 	}
 	.scale-note {
-		color: #b7c7ca;
-		font-size: 11px;
+		color: var(--on-deep-muted);
+		font-size: 13px;
 		margin: 12px 0 0;
 		display: flex;
 		gap: 20px;
@@ -666,14 +759,25 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		color: #f2d3ae;
-		font-size: 11px;
+		color: var(--instrument-accent);
+		font-size: 0.875rem;
+		font-variant-numeric: tabular-nums;
+		font-weight: 650;
+		line-height: 1.4;
+		gap: 8px;
+	}
+	.story-count > div {
+		display: flex;
+		flex-shrink: 0;
+		gap: 4px;
 	}
 	.story-count button {
+		display: grid;
+		place-items: center;
 		width: 44px;
-		background: transparent;
-		border: 0;
-		font-size: 20px;
+		background: #10283280;
+		border-color: var(--instrument-line);
+		color: var(--on-deep);
 	}
 	.settings {
 		position: absolute;
@@ -695,10 +799,9 @@
 		align-items: center;
 		margin-bottom: 8px;
 	}
-	.settings :is(button, select, input, a):focus-visible,
-	.stage-actions button:focus-visible {
-		outline: none;
-		box-shadow: inset 0 0 0 1px #d6a16a;
+	.orbit-stage :is(button, input, a):focus-visible {
+		outline: 3px solid var(--instrument-focus);
+		outline-offset: 3px;
 	}
 	.settings-heading h2 {
 		font-size: 18px;
@@ -720,10 +823,10 @@
 		padding: 10px;
 		background: #172f38;
 		color: #f4f6f2;
-		border: 1px solid #657c85;
-		border-radius: 5px;
-		min-height: 44px;
-		font-size: 14px;
+		border: 1px solid var(--control-border);
+		border-radius: var(--action-radius);
+		min-height: var(--control-height);
+		font-size: 1rem;
 	}
 	fieldset {
 		padding: 0;
@@ -738,14 +841,12 @@
 	}
 	.mode-options button {
 		padding: 7px;
-		font-size: 12px;
-	}
-	.mode-options button[aria-pressed='true'] {
-		border-color: #d6a16a;
-		color: #f4cb96;
+		font-size: 0.875rem;
+		word-break: keep-all;
+		font-weight: 600;
 	}
 	.setting-note {
-		font-size: 12px;
+		font-size: 0.875rem;
 		line-height: 1.7;
 		color: #bbcdd0;
 		margin: 9px 0 18px;
@@ -753,8 +854,8 @@
 	.checks {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 4px 16px;
-		font-size: 12px;
+		gap: 4px 12px;
+		font-size: 0.875rem;
 		border-block: 1px solid #3a535d;
 		padding-block: 8px;
 	}
@@ -762,21 +863,29 @@
 		display: inline-flex;
 		align-items: center;
 		gap: 7px;
-		min-height: 40px;
+		min-height: var(--control-height);
+		cursor: pointer;
 	}
 	input {
-		accent-color: #d6a16a;
+		accent-color: var(--instrument-accent);
+		cursor: pointer;
+	}
+	input[type='checkbox'] {
+		width: 17px;
+		height: 17px;
+		margin: 0;
 	}
 	input[type='range'] {
 		width: 100%;
-		min-height: 32px;
+		min-height: var(--control-height);
+		margin: 0;
 	}
 	.model-link {
 		display: block;
 		padding-top: 10px;
 		min-height: 44px;
-		color: #efc798;
-		font-size: 12px;
+		color: var(--instrument-accent);
+		font-size: 0.875rem;
 	}
 	.loading {
 		position: absolute;
@@ -810,7 +919,7 @@
 			right: 20px;
 		}
 		.view-caption {
-			font-size: 12px;
+			font-size: 14px;
 		}
 		.settings {
 			top: 78px;
@@ -834,10 +943,10 @@
 			flex-wrap: wrap;
 			justify-content: center;
 			gap: 4px 12px;
-			font-size: 10px;
+			font-size: 12px;
 		}
 		.gesture-hint {
-			font-size: 11px;
+			font-size: 0.85rem;
 			margin-bottom: 14px;
 		}
 		.story {
@@ -882,6 +991,12 @@
 	@media (prefers-reduced-motion: reduce) {
 		button {
 			transition: none;
+		}
+	}
+	@media (scripting: none) {
+		.stage-actions,
+		.dock {
+			display: none;
 		}
 	}
 	@media (max-height: 600px) and (min-width: 600px) {
