@@ -213,7 +213,7 @@
 				<strong>표시 모형 · 태양의 은하 이동 성분은 1/20 · 천체 기호는 크기 비례 아님.</strong>
 				실제 3D 궤적의 모습은 시선에 따라 달라집니다. J2000 + 8년부터 약 1년을 계산했으며 실시간 위치가
 				아닙니다.
-				<a href="#source-motion-jpl">계산의 출처 ↗</a>
+				<a href="#source-motion-jpl">계산의 출처</a>
 			</p>
 		</ArticleDisclosure>
 	</figcaption>

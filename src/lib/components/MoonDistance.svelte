@@ -103,11 +103,11 @@
 					태양에서 달까지의 시간은 포함하지 않습니다. NASA의 384,400km는 평균 거리를 설명하는
 					대표값이며, Moon Fact Sheet의 궤도 긴반지름과 같은 값입니다.
 				</p>
-				<a href="#source-earth">NASA · Earth Fact Sheet ↗</a><br />
-				<a href="#source-moon">NASA · Moon Fact Sheet ↗</a>
-				<a href="#source-moon-jpl-model">NASA/JPL · 공 모형 활동 ↗</a>
-				<a href="#source-moon-webb-light">NASA · 달빛의 이동 시간 ↗</a>
-				<a href="#source-moon-light-speed">NIST · 빛의 속도 ↗</a>
+				<a href="#source-earth">NASA · Earth Fact Sheet</a><br />
+				<a href="#source-moon">NASA · Moon Fact Sheet</a>
+				<a href="#source-moon-jpl-model">NASA/JPL · 공 모형 활동</a>
+				<a href="#source-moon-webb-light">NASA · 달빛의 이동 시간</a>
+				<a href="#source-moon-light-speed">NIST · 빛의 속도</a>
 			</ArticleDisclosure>
 		{:else}
 			<strong>지구를 열 개씩 세 묶음, 약 30개 늘어놓은 길이예요.</strong>
@@ -207,7 +207,6 @@
 		justify-content: center;
 		min-width: 44px;
 		min-height: 44px;
-		color: var(--teal);
 	}
 	.article figcaption .drawing-note {
 		margin: 0 0 12px;

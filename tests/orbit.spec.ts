@@ -4,6 +4,16 @@ import { orbitBodySizes } from '../src/lib/data/orbit-body-sizes';
 
 const calmFinalRate = (0.169 / 1.5) * 0.8;
 
+async function openOrbitWithNames(page: Page) {
+	await page.goto('/orbit/');
+	await expect(page.getByTestId('orbit-explorer')).toHaveAttribute('data-status', 'ready');
+	await page.getByRole('button', { name: '설정', exact: true }).click();
+	await page.getByRole('checkbox', { name: '이름', exact: true }).check();
+	await page.getByRole('button', { name: '설정 닫기' }).click();
+	await expect(page.locator('.orbit-labels')).toBeVisible();
+	return page.getByTestId('orbit-canvas');
+}
+
 async function expectUncoveredBody(page: Page, body: 'sun' | 'earth') {
 	const canvas = page.getByTestId('orbit-canvas');
 	await expect(canvas).toHaveAttribute('data-transitioning', 'false');
@@ -224,6 +234,8 @@ test('continuous motion, three-button dock and inner-planet solar entry survive 
 	const panel = page.getByTestId('orbit-explorer');
 	const canvas = page.getByTestId('orbit-canvas');
 	await expect(panel).toHaveAttribute('data-status', 'ready', { timeout: 20000 });
+	const labels = page.locator('.orbit-labels');
+	await expect(labels).toHaveJSProperty('hidden', true);
 	await expect(canvas).toHaveAttribute('data-camera-controls', isMobile ? 'trackball' : 'orbit');
 	await expect(page.getByRole('navigation', { name: '궤도 보기' }).getByRole('button')).toHaveText([
 		/스토리/,
@@ -264,6 +276,14 @@ test('continuous motion, three-button dock and inner-planet solar entry survive 
 		await expectGalacticComposition(page);
 	}
 	await page.getByRole('button', { name: '설정', exact: true }).click();
+	const names = page.getByRole('checkbox', { name: '이름', exact: true });
+	await expect(names).not.toBeChecked();
+	await names.check();
+	await expect(page.getByRole('button', { name: '태양 가까이 보기' })).toBeVisible();
+	await names.uncheck();
+	await expect(labels).toBeHidden();
+	await expect(page.getByLabel('이동 궤적', { exact: true })).toBeChecked();
+	await expect(page.getByLabel('공전 궤도', { exact: true })).toBeChecked();
 	await page.getByRole('button', { name: '실제 속도 비율', exact: true }).click();
 	await expect(canvas).toHaveAttribute('data-speed-factor', '1');
 	await page.getByRole('button', { name: '시각적 강조', exact: true }).click();
@@ -304,6 +324,7 @@ test('continuous motion, three-button dock and inner-planet solar entry survive 
 		.click();
 	await expect(panel).toHaveAttribute('data-status', 'ready');
 	await expect(canvas).toHaveCount(1);
+	await expect(labels).toHaveJSProperty('hidden', true);
 	await expect(canvas).toHaveAttribute('data-frame', 'galactic');
 	await expect(canvas).toHaveAttribute('data-years-per-second', '0.169');
 	await expectGalacticComposition(page);
@@ -404,9 +425,7 @@ test('mobile gestures recover from mixed inputs, capture loss and cancellation w
 	const errors: string[] = [];
 	page.on('pageerror', (error) => errors.push(error.message));
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await page.goto('/orbit/');
-	await expect(page.getByTestId('orbit-explorer')).toHaveAttribute('data-status', 'ready');
-	const canvas = page.getByTestId('orbit-canvas');
+	const canvas = await openOrbitWithNames(page);
 	const cdp = await page.context().newCDPSession(page);
 	const direction = () =>
 		canvas.evaluate((element) => {
@@ -669,9 +688,7 @@ test('all six story chapters advance automatically with moving geometry under re
 }, info) => {
 	test.setTimeout(100000);
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await page.goto('/orbit/');
-	const canvas = page.getByTestId('orbit-canvas');
-	await expect(page.getByTestId('orbit-explorer')).toHaveAttribute('data-status', 'ready');
+	const canvas = await openOrbitWithNames(page);
 	const story = page.getByRole('button', { name: '스토리', exact: true });
 	await story.click();
 	const storyStart = Date.now();
@@ -768,9 +785,7 @@ test('opening and final Earth views survive resize, follow motion and keep trans
 }, info) => {
 	test.setTimeout(60000);
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await page.goto('/orbit/');
-	const canvas = page.getByTestId('orbit-canvas');
-	await expect(page.getByTestId('orbit-explorer')).toHaveAttribute('data-status', 'ready');
+	const canvas = await openOrbitWithNames(page);
 	await page.getByRole('button', { name: '스토리', exact: true }).click();
 	await expect(page.locator('.story h2')).toHaveText('우리의 집 지구');
 	const focusDistance = () =>
@@ -902,9 +917,7 @@ test('opening and final Earth views survive resize, follow motion and keep trans
 test('chapter three reuses Galactic motion and chapter four preserves the former broadside journey', async ({
 	page
 }, info) => {
-	await page.goto('/orbit/');
-	const canvas = page.getByTestId('orbit-canvas');
-	await expect(page.getByTestId('orbit-explorer')).toHaveAttribute('data-status', 'ready');
+	const canvas = await openOrbitWithNames(page);
 	await expect(canvas).toHaveAttribute('data-transitioning', 'false');
 	const direction = () =>
 		canvas.evaluate((element) => {
@@ -990,9 +1003,7 @@ test('story framing adapts to tablet, landscape, chapter height and enlarged tex
 	test.setTimeout(60000);
 	await page.emulateMedia({ reducedMotion: 'reduce' });
 	await page.setViewportSize({ width: info.project.name === 'mobile' ? 390 : 650, height: 892 });
-	await page.goto('/orbit/');
-	const canvas = page.getByTestId('orbit-canvas');
-	await expect(page.getByTestId('orbit-explorer')).toHaveAttribute('data-status', 'ready');
+	const canvas = await openOrbitWithNames(page);
 	const story = page.getByRole('button', { name: '스토리', exact: true });
 	await story.click();
 	// Pause chapter changes for the layout captures. The planets keep moving.
@@ -1095,9 +1106,7 @@ test('picking a celestial body pauses and retains its story chapter', async ({
 	isMobile
 }) => {
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await page.goto('/orbit/');
-	const canvas = page.getByTestId('orbit-canvas');
-	await expect(page.getByTestId('orbit-explorer')).toHaveAttribute('data-status', 'ready');
+	const canvas = await openOrbitWithNames(page);
 	await page.getByRole('button', { name: '스토리', exact: true }).click();
 	await page.getByRole('button', { name: '다음 이야기', exact: true }).click();
 	await expect(canvas).toHaveAttribute('data-preset', 'top');
@@ -1280,10 +1289,8 @@ test('free story camera pauses the chapter, preserves its scene and resumes prog
 }, info) => {
 	test.setTimeout(70000);
 	await page.emulateMedia({ reducedMotion: 'reduce' });
-	await page.goto('/orbit/');
-	const canvas = page.getByTestId('orbit-canvas');
+	const canvas = await openOrbitWithNames(page);
 	const story = page.getByRole('button', { name: '스토리', exact: true });
-	await expect(page.getByTestId('orbit-explorer')).toHaveAttribute('data-status', 'ready');
 	await story.click();
 	await page.getByRole('button', { name: '다음 이야기', exact: true }).click();
 	await expect(canvas).toHaveAttribute('data-preset', 'top');
@@ -1409,6 +1416,7 @@ test('scientific fallback survives missing JavaScript and missing WebGL', async 
 	const page = await context.newPage();
 	await page.goto('http://127.0.0.1:4173/orbit/');
 	await expect(page.locator('noscript p')).toBeVisible();
+	await expect(page.locator('.fallback .body-name:visible')).toHaveCount(5);
 	await page.getByText('이 장면의 과학적 근사와 출처', { exact: true }).click();
 	await expect(page.locator('tbody tr')).toHaveCount(8);
 	await context.close();
@@ -1424,6 +1432,7 @@ test('scientific fallback survives missing JavaScript and missing WebGL', async 
 	const blockedPage = await blocked.newPage();
 	await blockedPage.goto('http://127.0.0.1:4173/orbit/');
 	await expect(blockedPage.getByTestId('orbit-explorer')).toHaveAttribute('data-status', 'error');
+	await expect(blockedPage.locator('.fallback .body-name:visible')).toHaveCount(5);
 	await expect(blockedPage.getByRole('button', { name: '다시 시도', exact: true })).toBeVisible();
 	await blocked.close();
 });
@@ -1434,9 +1443,9 @@ test('mobile dock, settings, navigation and enlarged text stay inside the viewpo
 }, info) => {
 	await page.goto('/');
 	await expect(page.locator('.hero-actions').getByRole('link')).toHaveText([
-		'크기 탐험하기 ↗',
-		'궤도 탐험하기 ↗',
-		'과학 이야기 읽기 →'
+		'크기 탐험하기',
+		'궤도 탐험하기',
+		'과학 이야기 읽기'
 	]);
 	if (isMobile) await page.getByRole('button', { name: '메뉴', exact: true }).click();
 	await page

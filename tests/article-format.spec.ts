@@ -12,6 +12,18 @@ test('article format and source disclosures are consistent across all articles',
 	for (const article of articles) {
 		await page.goto(`/articles/${article.slug}/`);
 		await expect(page.locator('.article-header h1')).toHaveText(article.title);
+		const inconsistent = await page
+			.locator('main a')
+			.evaluateAll((links) =>
+				links
+					.filter(
+						(link) =>
+							getComputedStyle(link).textDecorationLine.includes('underline') ||
+							/[↗→↓]\s*$/.test(link.textContent ?? '')
+					)
+					.map((link) => link.getAttribute('href'))
+			);
+		expect(inconsistent, article.slug).toEqual([]);
 		// A generic div cannot expose the accessible name of a set of controls.
 		await expect(page.locator('article div[aria-label]:not([role])')).toHaveCount(0);
 		await expect(page.locator('.article-header time')).toHaveCount(0);
@@ -72,9 +84,9 @@ test('article format and source disclosures are consistent across all articles',
 		).toEqual(['explorer-invitation', 'article-sources', 'next']);
 		await expect(page.locator('.explorer-invitation h2')).toHaveText('직접 탐험해 보세요.');
 		await expect(page.locator('.next h2')).toHaveText('다음 이야기');
-		await expect(page.locator('.next a[href="/articles/"]')).toHaveText('과학 이야기 전체 보기 →');
+		await expect(page.locator('.next a[href="/articles/"]')).toHaveText('과학 이야기 전체 보기');
 		await expect(page.locator('.next .text-link')).toHaveText(
-			nextStories[article.diagram].map((other) => other.title + ' →')
+			nextStories[article.diagram].map((other) => other.title)
 		);
 		await page.evaluate(() => document.fonts.ready);
 		await page

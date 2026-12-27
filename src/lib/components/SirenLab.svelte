@@ -440,7 +440,7 @@
 			이 장면에서 기준음은 {emittedHz(speed)}Hz, 귀에 도착하는 음은 약 {hz.toFixed(1)}Hz예요.
 			Hz(헤르츠)는 1초 동안 떨리는 횟수예요. 지나가는 느낌이 나도록 소리의 크기와 방향도 조절했어요.
 			차와 비행기, 사람은 알아보기 쉽게 키웠어요.
-			<a href="#source-siren-doppler">음높이 계산의 근거 ↗</a>
+			<a href="#source-siren-doppler">음높이 계산의 근거</a>
 		</p>
 	</details>
 </figure>
@@ -683,7 +683,6 @@
 	.model-notes summary {
 		padding: 8px 0;
 	}
-	.model-notes a,
 	.lab .model-notes p {
 		color: inherit;
 	}

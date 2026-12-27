@@ -160,7 +160,7 @@
 				아닙니다. 표시 범위 밖에도 확률이 이어집니다. 구간 확률은 F(x)=1−exp(−2x)(1+2x+2x²)를 두
 				끝점에서 빼서 구합니다. 선택 폭은 ±0.10a₀이며 핵 중심에서는 0 아래를 제외합니다.
 			</p>
-			<a href="#source-atom-space-hydrogen">[2] 파동함수와 확률 분포의 출처 ↗</a>
+			<a href="#source-atom-space-hydrogen">[2] 파동함수와 확률 분포의 출처</a>
 		</ArticleDisclosure>
 		<noscript
 			><p class="fallback">

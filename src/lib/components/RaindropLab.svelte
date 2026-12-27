@@ -98,7 +98,7 @@
 		</p>
 		<p>
 			흐름선과 흔들림은 관찰을 돕는 설명용 표시예요. <a href="#source-rain-outline"
-				>윤곽선 자료 보기 ↗</a
+				>윤곽선 자료 보기</a
 			>
 		</p>
 	</details>

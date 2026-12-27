@@ -148,7 +148,7 @@
 				끝까지 확대하면 핵의 지름을 브라우저의 1cm 기준에 맞춥니다. 기기나 브라우저 배율에 따라 실제
 				자로 잰 길이는 다를 수 있습니다.
 			</p>
-			<a href="#source-atom-space-constants">[1] 길이와 상수의 출처 ↗</a>
+			<a href="#source-atom-space-constants">[1] 길이와 상수의 출처</a>
 		</ArticleDisclosure>
 		<noscript
 			><p class="fallback">
@@ -278,8 +278,7 @@
 		margin: 0;
 		color: #c1d3d4;
 	}
-	figcaption :global(summary),
-	figcaption :global(a) {
+	figcaption :global(summary) {
 		color: #b4dfe3;
 	}
 	figcaption :global(.disclosure-content) {

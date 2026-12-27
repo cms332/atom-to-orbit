@@ -144,6 +144,7 @@ export function createOrbitRenderer(
 	scene.add(glow);
 	const labels = document.createElement('div');
 	labels.className = 'orbit-labels';
+	labels.hidden = true;
 	host.append(labels);
 	const labelSizes = new Map<Element, LabelTarget>();
 	// Read actual button sizes only on layout changes, including larger text.

@@ -85,12 +85,12 @@
 		<p class="formula">D = (24 ÷ π) × arccos(−tan φ × tan δ)</p>
 		<p>
 			각도를 라디안으로 바꿔 계산하면 D의 단위는 시간이에요. 막대의 길이와 낮·밤의 판단에는
-			반올림하지 않은 값을 사용해요. <a href="#source-winter-daylight">계산 근거 ↗</a>
+			반올림하지 않은 값을 사용해요. <a href="#source-winter-daylight">계산 근거</a>
 		</p>
 		<p>
 			실제 해돋이와 해넘이에는 태양의 크기와 공기에서 빛이 휘는 현상도 영향을 줘요. 이 효과를
 			고려하면 관측되는 낮은 이 모형보다 조금 길어요. 그래서 춘분·추분에도 실제 낮과 밤이 정확히
-			12시간씩은 아니에요. <a href="#source-winter-equinox">모형과 실제의 차이 ↗</a>
+			12시간씩은 아니에요. <a href="#source-winter-equinox">모형과 실제의 차이</a>
 		</p>
 	</details>
 </figure>
@@ -258,9 +258,6 @@
 		min-height: 44px;
 		padding: 10px 0;
 		cursor: pointer;
-	}
-	a {
-		color: inherit;
 	}
 	.formula {
 		overflow-wrap: anywhere;

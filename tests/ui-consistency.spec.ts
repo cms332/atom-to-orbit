@@ -1,6 +1,71 @@
 import { expect, test } from '@playwright/test';
 import { objects } from '../src/lib/data/science';
 
+test('link markers show the destination without changing the spoken name', async ({ page }) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/articles/why-sirens-change-pitch/');
+	const forward = page.locator('.explorer-invitation p a').first();
+	const jump = page.locator('.try-link');
+	const note = page.locator('.section-references a').first();
+	const external = page.locator('.article-sources li > a').first();
+	await expect(forward).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+	await expect(jump).toHaveAttribute('href', '#try-it');
+	await expect(note).toHaveAccessibleName(/^출처 \d+/);
+	await expect(note).toHaveCSS('min-height', '44px');
+	await note.click();
+	await expect(page.locator('.article-sources li:target')).toBeInViewport();
+	await expect(external).toHaveAttribute('href', /^https:\/\//);
+
+	const markers = [];
+	for (const link of [forward, jump, external, note]) {
+		await expect(link).toHaveCSS('text-decoration-line', 'none');
+		await expect(link).not.toHaveAccessibleName(/[→↓↗]/);
+		markers.push(
+			await link.evaluate((el) => {
+				const style = getComputedStyle(el, '::after');
+				const direction = new DOMMatrix(style.transform === 'none' ? undefined : style.transform);
+				return { icon: style.maskImage, x: direction.a, y: direction.b };
+			})
+		);
+	}
+	const [right, down, outside, numbered] = markers;
+	expect(right.icon).not.toBe('none');
+	expect(right).toMatchObject({ x: 1, y: 0 });
+	expect(down).toEqual({ icon: right.icon, x: 0, y: 1 });
+	expect(outside.icon).not.toBe('none');
+	expect(outside.icon).not.toBe(right.icon);
+	expect(numbered.icon).toBe('none');
+});
+
+test('current links and keyboard focus remain distinct in navigation and filters', async ({
+	page,
+	isMobile
+}) => {
+	await page.goto('/articles/?topic=micro');
+	await expect(page.locator('.search.ready')).toBeVisible();
+	if (isMobile) await page.getByRole('button', { name: '메뉴', exact: true }).click();
+	const menu = page.locator(isMobile ? '.mobile-nav' : 'header nav');
+	for (const nav of [menu, page.locator('footer nav'), page.locator('.filters')]) {
+		const current = nav.locator('a[aria-current]');
+		await expect(current).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+		await expect(current).toHaveCSS('text-decoration-line', 'none');
+		const weights = await nav
+			.locator('a')
+			.evaluateAll((links) => links.map((a) => Number(getComputedStyle(a).fontWeight)));
+		expect(Math.max(...weights)).toBeGreaterThan(Math.min(...weights));
+	}
+	if (isMobile) await page.keyboard.press('Escape');
+	const active = page.locator('.filters a[aria-current]');
+	await active.focus();
+	await page.keyboard.press('Shift+Tab');
+	const focused = page.locator('.filters a:focus-visible');
+	await expect(focused).not.toHaveAttribute('aria-current');
+	await expect(focused).toHaveCSS('outline-style', 'solid');
+	await page.emulateMedia({ forcedColors: 'active' });
+	await expect(active).toHaveCSS('outline-style', 'solid');
+	await expect(focused).toHaveCSS('outline-style', 'solid');
+});
+
 test('home shortcuts stop the tour, keep the chosen measure and lead into the same explorer', async ({
 	page,
 	isMobile

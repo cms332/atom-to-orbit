@@ -25,7 +25,7 @@
 	let yearsPerSecond = $state(0.1);
 	let trails = $state(true);
 	let orbits = $state(true);
-	let labels = $state(true);
+	let labels = $state(false);
 	let selected = $state('sun');
 	let physicalSizes = $state(false);
 	let following = $state(false);
@@ -256,7 +256,7 @@
 	<div class="viewport" data-testid="orbit-viewport">
 		<div class="webgl-host" bind:this={host}></div>
 		{#if !ready}
-			<div class="fallback"><OrbitFallback /></div>
+			<div class="fallback"><OrbitFallback loading={status !== 'error'} /></div>
 			<div class="loading" role="status">
 				{#if status === 'error'}<p>이 기기에서 3D 화면을 표시할 수 없습니다.</p>
 					<button type="button" onclick={start}>다시 시도</button>
@@ -377,11 +377,11 @@
 				oninput={(e) => seek(Number(e.currentTarget.value))}
 			/>
 			<a
-				class="model-link"
+				class="model-link text-link"
 				href="#orbit-model"
 				onclick={() => {
 					settings = false;
-				}}>과학적 근사와 이미지 출처 ↓</a
+				}}>과학적 근사와 이미지 출처</a
 			>
 		</aside>
 	{/if}
@@ -881,10 +881,6 @@
 		margin: 0;
 	}
 	.model-link {
-		display: block;
-		padding-top: 10px;
-		min-height: 44px;
-		color: var(--instrument-accent);
 		font-size: 0.875rem;
 	}
 	.loading {

@@ -17,9 +17,7 @@
 	<section class="viewpoints" aria-labelledby="viewpoints-title">
 		<div>
 			<h2 id="viewpoints-title">지구가 지나온 길이<br />왜 다르게 보일까요?</h2>
-			<a href="/articles/why-earth-feels-still/" class="text-link"
-				>움직이는 지구 이야기 읽기 <span aria-hidden="true">↗</span></a
-			>
+			<a href="/articles/why-earth-feels-still/" class="text-link">움직이는 지구 이야기 읽기</a>
 		</div>
 		<div>
 			<p>
@@ -112,11 +110,11 @@
 		</p>
 		<ul class="sources">
 			{#each orbitSources as source (source.url)}<li>
-					<a href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a>
+					<a href={source.url} target="_blank" rel="noreferrer">{source.label}</a>
 					<p>{source.note}</p>
 				</li>{/each}
 			{#each orbitBodySizes as body (body.id)}<li>
-					<a href={body.source.url} target="_blank" rel="noreferrer">{body.source.label} ↗</a>
+					<a href={body.source.url} target="_blank" rel="noreferrer">{body.source.label}</a>
 					<p>{body.source.basis}</p>
 				</li>{/each}
 		</ul>
@@ -236,11 +234,7 @@
 		margin-top: 32px;
 	}
 	.sources a {
-		color: var(--teal);
 		font-size: 14px;
-		display: inline-block;
-		min-height: 44px;
-		align-content: center;
 	}
 	.sources p {
 		margin: 0;

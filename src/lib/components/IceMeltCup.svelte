@@ -88,7 +88,7 @@
 		<p>컵 안의 점선 테두리는 처음 얼음의 크기예요. 슬라이더를 움직여 비교해 보세요.</p>
 	{/if}
 	{#if experiment.percent === 100}<p class="follow">
-			<a href="#ice-volume">물속에서 얼음이 차지하던 자리 살펴보기 ↓</a>
+			<a class="text-link" href="#ice-volume">물속에서 얼음이 차지하던 자리 살펴보기</a>
 		</p>{/if}
 	<p class="caption">얼음이 녹은 정도를 살펴보는 모형이에요. 실제 녹는 시간은 나타내지 않아요.</p>
 	<details class="model-notes">
@@ -104,9 +104,9 @@
 		<p>
 			얼음은 정육면체 모양을 유지하며 작아져요. 남은 얼음의 무게로 물속에 잠긴 부피를 구해요. 컵
 			안의 액체 부피와 잠긴 부피를 더해 밑면 넓이 64cm²로 나누면 지금 물높이가 나와요. <a
-				href="#source-ice-glass">물높이의 원리 ↗</a
+				href="#source-ice-glass">물높이의 원리</a
 			>
-			· <a href="#source-ice-density-value">얼음 밀도의 근거 ↗</a>
+			· <a href="#source-ice-density-value">얼음 밀도의 근거</a>
 		</p>
 	</details>
 </figure>
@@ -169,10 +169,6 @@
 	}
 	.ice-lab .caption {
 		margin-top: 18px;
-	}
-	.ice-lab .follow a,
-	.ice-lab details a {
-		color: #cce8e6;
 	}
 	summary {
 		min-height: 44px;

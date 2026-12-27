@@ -19,7 +19,9 @@
 	--on-deep-muted: #c2d2d5;
 	--focus: #388399;
 	--primary-pressed: #204e5a;
-	--link-rule: #8ca5a7;
+	--muted-mark: #8ca5a7;
+	--current-link: #d7eae7;
+	--current-link-dark: #244850;
 	--font-sans: A2OSans, system-ui, -apple-system, 'Malgun Gothic', sans-serif;
 	--font-mono: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
 	--reading-ink: #344e57;
@@ -50,7 +52,7 @@ body {
 }
 a {
 	color: inherit;
-	text-underline-offset: 5px;
+	text-decoration: none;
 }
 button,
 input,
@@ -94,7 +96,6 @@ select {
 }
 .linked-card a {
 	display: block;
-	text-decoration: none;
 }
 .linked-card a::after {
 	content: '';
@@ -135,24 +136,23 @@ p {
 }
 .primary {
 	display: inline-flex;
+	max-width: 100%;
 	align-items: center;
 	justify-content: space-between;
-	gap: 28px;
+	gap: 16px;
+	line-height: 1.5;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
 	padding: 15px 23px;
 	min-height: 54px;
 	border-radius: var(--action-radius);
 	background: var(--ink);
 	color: var(--surface);
-	text-decoration: none;
 	font-size: 14px;
 	font-weight: 650;
 }
 .primary:active {
 	background: var(--primary-pressed);
-}
-.text-link:focus-visible {
-	color: var(--ink);
-	border-color: var(--ink);
 }
 @media (hover: hover) and (pointer: fine) {
 	.primary:hover {
@@ -160,10 +160,6 @@ p {
 	}
 	.primary:active {
 		background: var(--primary-pressed);
-	}
-	.text-link:hover {
-		color: var(--ink);
-		border-color: var(--ink);
 	}
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -193,14 +189,18 @@ p {
 	}
 }
 .text-link {
-	display: inline-block;
-	min-height: 44px;
-	padding: 11px 0;
-	text-decoration: none;
-	border-bottom: 1px solid var(--link-rule);
-	color: var(--teal);
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	min-height: var(--control-height);
+	padding-block: 8px;
+	max-width: 100%;
+	line-height: 1.55;
+	word-break: keep-all;
+	overflow-wrap: anywhere;
+	color: var(--link-color);
 	font-size: 0.9375rem;
-	font-weight: 650;
+	font-weight: 700;
 }
 .sr-only {
 	position: absolute;
@@ -251,7 +251,7 @@ p {
 	margin: 0;
 }
 .section-heading .text-link {
-	white-space: nowrap;
+	flex-shrink: 0;
 }
 .reading {
 	max-width: 720px;
@@ -288,9 +288,6 @@ p {
 	margin: 28px 0;
 	font-weight: 620;
 }
-.reading a {
-	color: var(--teal);
-}
 .reading a.primary {
 	color: var(--surface);
 }
@@ -316,9 +313,6 @@ td {
 th {
 	background: var(--soft-teal);
 	font-weight: 650;
-}
-td a {
-	color: var(--teal);
 }
 caption {
 	text-align: left;

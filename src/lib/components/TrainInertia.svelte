@@ -69,12 +69,12 @@
 				효과처럼 남습니다. 자전도 푸코 진자나 바람의 코리올리 효과로 관측할 수 있습니다. 일상에서
 				뚜렷이 느끼기 어렵다는 뜻이며 효과가 없다는 뜻은 아닙니다.
 			</p>
-			<a href="#source-motion-inertia">ESA · Space Science FAQ ↗</a>
-			<a href="#source-motion-freefall">NASA · 중력과 자유낙하 ↗</a>
-			<a href="#source-motion-microgravity-for-kids">NASA · 함께 떨어지는 운동 ↗</a>
-			<a href="#source-motion-tides">NOAA · 조석 효과 ↗</a>
-			<a href="#source-motion-pendulum">Smithsonian · 푸코 진자 ↗</a>
-			<a href="#source-motion-coriolis">NOAA · 코리올리 효과 ↗</a>
+			<a href="#source-motion-inertia">ESA · Space Science FAQ</a>
+			<a href="#source-motion-freefall">NASA · 중력과 자유낙하</a>
+			<a href="#source-motion-microgravity-for-kids">NASA · 함께 떨어지는 운동</a>
+			<a href="#source-motion-tides">NOAA · 조석 효과</a>
+			<a href="#source-motion-pendulum">Smithsonian · 푸코 진자</a>
+			<a href="#source-motion-coriolis">NOAA · 코리올리 효과</a>
 		</ArticleDisclosure>
 	</figcaption>
 </figure>

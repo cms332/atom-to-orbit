@@ -149,7 +149,7 @@
 		<p>
 			처음 간격은 공의 아랫면부터 바닥까지 1m예요. 중력가속도를 9.8m/s²로 두고, 낙하 거리를 ½ × 9.8
 			× 시간²으로 계산했어요. 왼쪽 공은 약 0.452초에 바닥에 닿아요. <a href="#source-float-fall"
-				>계산 근거 ↗</a
+				>계산 근거</a
 			>
 		</p>
 	</details>
@@ -249,9 +249,6 @@
 		cursor: pointer;
 		padding: 10px 0;
 		min-height: 44px;
-	}
-	a {
-		color: inherit;
 	}
 	@media (max-width: 540px) {
 		.fall-lab {

@@ -551,10 +551,6 @@
 		cursor: pointer;
 		padding: 10px 0;
 	}
-	.model-notes a {
-		color: #99ebdc;
-		text-underline-offset: 4px;
-	}
 	@media (max-width: 680px) {
 		.stages button {
 			font-size: 14px;

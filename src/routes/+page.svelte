@@ -7,12 +7,18 @@
 	import { MIN_EXPONENT, nearestObject, objectLength } from '$lib/utils/scales';
 	import MoonDistance from '$lib/components/MoonDistance.svelte';
 	import ArticleCard from '$lib/components/ArticleCard.svelte';
-	import { articles } from '$lib/content/articles';
+	import StoryShelf from '$lib/components/StoryShelf.svelte';
+	import { homeExperiments, otherStories } from '$lib/content/articles';
 	import { page } from '$app/state';
 	import { DEFAULT_EXPONENT, explorerUrl } from '$lib/utils/navigation-state';
 
 	let exponent = $state(MIN_EXPONENT);
 	let demo = $state<ScaleExplorer>();
+	let shelf = $state<StoryShelf>();
+	export const snapshot = {
+		capture: () => shelf?.position() ?? 0,
+		restore: (index: number) => shelf?.restore(index)
+	};
 	const shortcuts = [
 		['atom', '원자'],
 		['ball', '탁구공'],
@@ -78,10 +84,9 @@
 			{/each}
 		</div>
 		<div class="hero-actions">
-			<a href={continuePath} class="primary">크기 탐험하기 <span aria-hidden="true">↗</span></a><a
-				href="/orbit/"
-				class="text-link">궤도 탐험하기 ↗</a
-			><a href="/articles/" class="text-link">과학 이야기 읽기 →</a>
+			<a href={continuePath} class="primary">크기 탐험하기</a><a href="/orbit/" class="text-link"
+				>궤도 탐험하기</a
+			><a href="/articles/" class="text-link">과학 이야기 읽기</a>
 		</div>
 	</div>
 	<ScaleExplorer compact autoplay bind:exponent bind:this={demo} />
@@ -121,7 +126,7 @@
 							)}</strong
 						></span
 					>
-					<span aria-hidden="true">↗</span></small
+					<span class="link-arrow" aria-hidden="true"></span></small
 				>
 			</article>{/each}
 	</div>
@@ -130,28 +135,22 @@
 	<div>
 		<h2>지구에서 달까지,<br />얼마나 멀까?</h2>
 		<p>지구를 농구공만큼 줄인다면 달은 어디에 놓아야 할까요? 두 팔을 쭉 벌린 거리면 충분할까요?</p>
-		<a class="text-link" href="/articles/earth-moon/"
-			>지구와 달의 거리 살펴보기 <span aria-hidden="true">↗</span></a
-		>
+		<a class="text-link" href="/articles/earth-moon/">지구와 달의 거리 살펴보기</a>
 	</div>
 	<MoonDistance />
 </section>
-<section class="stories-band">
+<section class="stories-band" id="home-experiments">
 	<div class="wrap">
 		<div class="section-heading">
 			<div>
 				<h2>어떤 실험을 해 볼까요?</h2>
 			</div>
-			<a href="/articles/" class="text-link">모든 이야기 보기 ↗</a>
+			<a href="/articles/" class="text-link">모든 이야기 보기</a>
 		</div>
 		<div class="article-grid">
-			{#each articles.slice(0, 3) as article (article.slug)}<ArticleCard {article} />{/each}
+			{#each homeExperiments as article (article.slug)}<ArticleCard {article} />{/each}
 		</div>
-		<div class="story-index">
-			{#each articles.slice(3) as article (article.slug)}
-				<ArticleCard {article} compact />
-			{/each}
-		</div>
+		<StoryShelf stories={otherStories} bind:this={shelf} />
 	</div>
 </section>
 
@@ -281,14 +280,6 @@
 		word-break: keep-all;
 		overflow-wrap: anywhere;
 	}
-	.hero-actions .text-link {
-		border: 0;
-	}
-	@media (hover: hover) {
-		.hero-actions .text-link:hover {
-			text-decoration: underline;
-		}
-	}
 	@container (max-width: 465px) {
 		.hero-actions {
 			gap: 4px 22px;
@@ -348,9 +339,6 @@
 		font: 12px/1.6 var(--font-mono);
 		color: var(--teal);
 	}
-	.topic-range > span:last-child {
-		font-size: 22px;
-	}
 	.topic h3 {
 		font-size: 24px;
 		margin: 0 0 10px;
@@ -359,16 +347,6 @@
 		font-size: 16px;
 		line-height: 1.8;
 		margin: 0;
-	}
-	.topic a:focus-visible {
-		text-decoration: underline;
-		text-underline-offset: 5px;
-	}
-	@media (hover: hover) and (pointer: fine) {
-		.topic a:hover {
-			text-decoration: underline;
-			text-underline-offset: 5px;
-		}
 	}
 	.featured {
 		display: grid;
@@ -386,6 +364,7 @@
 		font-size: 16px;
 	}
 	.stories-band {
+		--story-gap: clamp(20px, 2.2vw, 34px);
 		padding-block: 81px 90px;
 		background: #f0f3ef;
 		border-block: 1px solid #dce5df;
@@ -393,13 +372,7 @@
 	.article-grid {
 		display: grid;
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: clamp(20px, 2.2vw, 34px);
-	}
-	.story-index {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		column-gap: clamp(28px, 5vw, 74px);
-		margin-top: 50px;
+		gap: var(--story-gap);
 	}
 	@media (max-width: 1100px) {
 		.hero {
@@ -443,6 +416,8 @@
 			justify-content: space-between;
 		}
 		.hero-actions a {
+			--arrow-size: 1em;
+			gap: 4px;
 			font-size: 0.875rem;
 		}
 		.hero-actions .primary {
@@ -501,10 +476,6 @@
 		}
 		.featured h2 {
 			font-size: 35px;
-		}
-		.story-index {
-			grid-template-columns: 1fr;
-			margin-top: 28px;
 		}
 		.stories-band {
 			padding-block: 54px;

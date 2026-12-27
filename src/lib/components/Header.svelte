@@ -48,7 +48,7 @@
 				alt=""
 			/><small>ATOM<br />TO ORBIT</small></a
 		>
-		<nav aria-label="주요 탐색">
+		<nav class="link-nav" aria-label="주요 탐색">
 			{#each links as [href, label] (href)}<a
 					{href}
 					aria-current={page.url.pathname.startsWith(href) ? 'page' : undefined}
@@ -79,7 +79,7 @@
 <nav
 	bind:this={mobileNav}
 	id="mobile-nav"
-	class="mobile-nav"
+	class="mobile-nav link-nav"
 	aria-label="모바일 탐색"
 	hidden={!open}
 >
@@ -87,21 +87,7 @@
 			{href}
 			onclick={() => (open = false)}
 			aria-current={page.url.pathname.startsWith(href) ? 'page' : undefined}
-			><NavMark {href} />{label}<svg
-				class="forward"
-				width="18"
-				height="18"
-				viewBox="0 0 18 18"
-				aria-hidden="true"
-				><path
-					d="M6 3l6 6-6 6"
-					fill="none"
-					stroke="currentColor"
-					stroke-width="1.6"
-					stroke-linecap="round"
-					stroke-linejoin="round"
-				/></svg
-			></a
+			><NavMark {href} />{label}</a
 		>{/each}
 </nav>
 
@@ -125,7 +111,6 @@
 		min-height: 44px;
 		flex-shrink: 0;
 		gap: 15px;
-		text-decoration: none;
 	}
 	.brand-logo {
 		display: block;
@@ -145,7 +130,7 @@
 	}
 	nav {
 		display: flex;
-		gap: clamp(24px, 3vw, 44px);
+		gap: clamp(6px, 1vw, 16px);
 	}
 	nav a {
 		display: inline-flex;
@@ -154,24 +139,8 @@
 		font-size: 1rem;
 		font-weight: 680;
 		gap: 8px;
-		position: relative;
-		text-decoration: none;
 		color: var(--reading-ink);
-		padding: 12px 0;
-	}
-	nav a:focus-visible,
-	nav a[aria-current='page'] {
-		color: var(--teal);
-	}
-	.header-inner nav a[aria-current='page']::after {
-		content: '';
-		position: absolute;
-		inset: auto 0 0;
-		height: 2px;
-		background: currentColor;
-	}
-	nav a[aria-current='page'] {
-		font-weight: 780;
+		padding: 10px 13px;
 	}
 	nav a :global(svg) {
 		color: var(--teal);
@@ -194,25 +163,18 @@
 		top: 10px;
 	}
 	@media (hover: hover) and (pointer: fine) {
-		nav a:hover {
-			color: var(--teal);
-		}
 		.menu:hover {
 			border-color: var(--teal);
-		}
-	}
-	@media (max-width: 1100px) {
-		nav {
-			gap: 24px;
 		}
 	}
 	@media (min-width: 768px) and (max-width: 880px) {
 		nav a {
 			font-size: 0.9375rem;
 			gap: 6px;
+			padding-inline: 8px;
 		}
 		nav {
-			gap: 18px;
+			gap: 4px;
 		}
 	}
 	@media (max-width: 767px) {
@@ -268,13 +230,6 @@
 			min-height: 52px;
 			border-radius: var(--action-radius);
 		}
-		.mobile-nav .forward {
-			margin-inline-start: auto;
-		}
-		.mobile-nav a[aria-current='page'] {
-			background: var(--soft-teal);
-			box-shadow: inset 3px 0 var(--teal);
-		}
 	}
 	@media (max-width: 767px) and (scripting: none) {
 		.menu {
@@ -293,6 +248,7 @@
 		}
 		.header-inner nav a {
 			font-size: 0.875rem;
+			padding-inline: 4px;
 		}
 	}
 </style>

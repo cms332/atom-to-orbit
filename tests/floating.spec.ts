@@ -94,6 +94,8 @@ test('static comparison and explanations survive without JavaScript', async ({
 	await page.getByText('몸의 질량도 사라질까요?', { exact: true }).click();
 	await expect(page.getByText(/몸을 이루는 물질의 양이 사라지지는/)).toBeVisible();
 	await page.getByText('자료 및 출처', { exact: true }).click();
-	await expect(page.getByRole('link', { name: 'NASA · What Is Microgravity? ↗' })).toBeVisible();
+	await expect(
+		page.getByRole('link', { name: 'NASA · What Is Microgravity?', exact: true })
+	).toBeVisible();
 	await page.close();
 });

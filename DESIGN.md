@@ -26,7 +26,9 @@ colors:
   instrument-focus: '#a7e4e1'
   focus: '#388399'
   primary-pressed: '#204e5a'
-  link-rule: '#8ca5a7'
+  muted-mark: '#8ca5a7'
+  current-link: '#d7eae7'
+  current-link-dark: '#244850'
 typography:
   story-body:
     fontFamily: A2OSans
@@ -69,12 +71,16 @@ components:
     backgroundColor: '{colors.bg}'
     textColor: '{colors.muted}'
   current-section:
-    backgroundColor: '{colors.soft-teal}'
-    textColor: '{colors.teal}'
+    backgroundColor: '{colors.current-link}'
+    textColor: '{colors.ink}'
+    rounded: '{rounded.action}'
   text-link:
     textColor: '{colors.teal}'
-  link-underline:
-    backgroundColor: '{colors.link-rule}'
+  inline-link:
+    backgroundColor: '{colors.soft-teal}'
+    textColor: '{colors.teal}'
+  instrument-link:
+    textColor: '{colors.control-selected}'
   focus-outline:
     backgroundColor: '{colors.focus}'
   primary:
@@ -140,6 +146,21 @@ components:
 - **실험 조작**은 `.experiment` 안에 둔다. 어두운 바탕에서 재생은 살구색, 선택한 조건은 연한 민트색, 보조 동작은 테두리로 구별한다. 종이색 실험에서는 잉크색과 청록색을 쓴다. 선택한 탭은 밑줄과 글자 굵기도 바꾼다. 움직임 줄이기 설정에서 한 단계씩 볼 수 있는 실험은 해당 조작을 우선할 수 있다. 같은 목적의 짧은 선택지는 좁은 화면에서도 한 줄에 담고, 글자를 키웠을 때 버튼 높이가 늘어나도록 한다.
 - **두 장면 비교**는 같은 시각의 그림을 한 화면에서 볼 수 있게 한다. 축척과 기준선은 그림 사이에서 일치시킨다. 그림의 작은 글자는 읽을 수 있는 크기로 밖에 배치한다. 화면 위에 떠 있는 이동 버튼이 실험을 가리지 않게 한다.
 - **이야기 찾기**는 그림 보기와 목록 보기에 같은 검색어와 주제를 적용한다. 글을 읽고 돌아오면 이전 목록으로 이어진다. 제목만 훑는 화면에서는 실험의 작은 그림을 반복하지 않는다.
+
+### 링크와 현재 위치
+
+어디로 이동할지 누르기 전에 알 수 있어야 한다. [공통 링크 스타일](src/lib/links.css)을 사용한다. 링크는 기본 상태와 마우스를 올린 상태 모두 밑줄을 쓰지 않는다.
+
+| 위치                  | 표시 방법                                                                                                              |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| 다른 페이지로 이동    | 제목이나 동작 뒤에 →를 붙인다. 상위 목록으로 돌아갈 때는 ←를 앞에 둔다.                                                |
+| 이 페이지 안에서 이동 | 실험이나 출처로 내려갈 때는 ↓, 맨 위로 돌아갈 때는 ↑를 쓴다.                                                           |
+| 외부 원자료           | 네모 밖으로 나가는 ↗를 붙인다. 외부 주소를 뜻하며 새 창 여부와는 별개다.                                               |
+| 메뉴·필터·목차        | 아이콘과 이름, 번호 등 기존 단서를 살린다. 현재 항목은 `aria-current`와 채운 배경, 굵은 글씨로 표시한다.               |
+| 이야기 카드           | 카드 전체를 하나의 링크로 누를 수 있게 한다. 화살표는 하나만 두고 제목의 색으로 반응한다.                              |
+| 문장 속 링크·각주     | 문장 속 이동 문구는 옅은 바탕으로 묶는다. 번호만 있는 출처는 대괄호와 출처 이름으로 구분하며 화살표를 반복하지 않는다. |
+
+이동은 `href`가 있는 링크, 재생이나 조건 변경은 버튼으로 만든다. 링크 문구에는 장식용 화살표를 직접 입력하지 않는다. 문장과 떨어진 단독 링크에는 `.text-link`를 붙여 누를 수 있는 높이를 44px 이상 확보한다. 어두운 실험판에서는 밝은 민트색을 사용한다. 키보드 초점은 현재 위치와 별도의 윤곽선으로 표시한다. 글자가 커지거나 줄이 바뀌어도 아이콘과 문구가 함께 보이도록 확인한다.
 
 ## Do's and Don'ts
 

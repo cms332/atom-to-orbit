@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import { articles } from '../src/lib/content/articles';
+import { articles, homeExperiments, otherStories } from '../src/lib/content/articles';
 import { objects } from '../src/lib/data/science';
 import { MAX_EXPONENT } from '../src/lib/utils/scales';
 import { SCENE_HEADROOM } from '../src/lib/utils/scale-scene';
@@ -395,6 +395,113 @@ test('WCAG automated accessibility checks on representative pages', async ({ pag
 	}
 });
 
+test('home keeps three featured stories in place and restores the other stories on return', async ({
+	page,
+	isMobile
+}) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	await page.goto('/#more-stories');
+	const shelf = page.getByRole('region', { name: '다른 과학 이야기' });
+	const stories = shelf.getByRole('link');
+	const featured = page.locator('.article-grid a');
+	const back = shelf.getByRole('button', { name: '이전 이야기' });
+	const next = shelf.getByRole('button', { name: '다음 이야기' });
+	await expect(back).toBeDisabled();
+	expect(homeExperiments.map((a) => a.diagram)).toEqual(['siren', 'gravity-jump', 'coaster']);
+	await expect(featured).toHaveText(homeExperiments.map((a) => a.title));
+	await expect(stories).toHaveText(otherStories.map((a) => a.title));
+	const covers = await shelf.locator('img').evaluateAll(async (images: HTMLImageElement[]) => {
+		await Promise.all(images.map((image) => image.decode()));
+		const svg = await (await fetch(images[0].src)).text();
+		const artwork = new DOMParser().parseFromString(svg, 'image/svg+xml');
+		return images.map((image) => artwork.querySelector(new URL(image.src).hash)?.id);
+	});
+	expect(covers).toEqual(otherStories.map((a) => a.diagram));
+	const left = (await featured.first().boundingBox())!.x;
+	const pageSize = isMobile ? 1 : 3;
+	const firstAfterScroll = stories.nth(pageSize);
+	await next.focus();
+	await page.keyboard.press('Enter');
+	await expect(stories.first()).not.toBeInViewport();
+	await expect(firstAfterScroll).toBeInViewport({ ratio: 0.99 });
+	expect((await featured.first().boundingBox())!.x).toBe(left);
+	await page.keyboard.press('Tab');
+	await expect(firstAfterScroll).toBeFocused();
+	await firstAfterScroll.click();
+	await expect(page).toHaveURL(`/articles/${otherStories[pageSize].slug}/`);
+	await page.goBack();
+	await expect(firstAfterScroll).toBeInViewport({ ratio: 0.99 });
+	await expect(back).toBeEnabled();
+	await back.click();
+	await expect(back).toBeDisabled();
+	await expect(stories.first()).toBeInViewport({ ratio: 0.99 });
+});
+
+test('a short, slow swipe turns one story in either direction without opening it', async ({
+	page,
+	isMobile
+}) => {
+	await page.setViewportSize({ width: 480, height: 650 });
+	await page.goto('/#more-stories');
+	const track = page.locator('#other-stories');
+	await expect(page.getByRole('button', { name: '다음 이야기' })).toBeEnabled();
+	await page.evaluate(() => document.fonts.ready);
+	await track.scrollIntoViewIfNeeded();
+	const box = (await track.boundingBox())!;
+	const x = Math.round(box.x + 180);
+	const y = Math.round(box.y + 75);
+	const client = isMobile ? await page.context().newCDPSession(page) : undefined;
+	const links = track.getByRole('link');
+	for (const direction of [-1, 1]) {
+		if (client) {
+			await client.send('Input.dispatchTouchEvent', {
+				type: 'touchStart',
+				touchPoints: [{ x, y }]
+			});
+			for (const dx of [4, 8, 12]) {
+				await client.send('Input.dispatchTouchEvent', {
+					type: 'touchMove',
+					touchPoints: [{ x: x + dx * direction, y }]
+				});
+			}
+			await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+		} else {
+			await page.mouse.move(x, y);
+			await page.mouse.down();
+			await page.mouse.move(x + 12 * direction, y, { steps: 4 });
+			await page.mouse.up();
+		}
+		await expect(links.nth(direction < 0 ? 1 : 0)).toBeInViewport({ ratio: 0.99 });
+		await expect(page).toHaveURL('/#more-stories');
+	}
+	await client?.detach();
+	if (isMobile) await links.first().tap();
+	else await links.first().click();
+	await expect(page).toHaveURL(`/articles/${otherStories[0].slug}/`);
+});
+
+test('keyboard navigation reveals whole story cards without horizontal page scrolling', async ({
+	page
+}) => {
+	await page.goto('/#more-stories');
+	const shelf = page.getByRole('region', { name: '다른 과학 이야기' });
+	const links = shelf.getByRole('link');
+	await expect(shelf.getByRole('button', { name: '다음 이야기' })).toBeEnabled();
+	await links.first().focus();
+	for (const [key, link] of [
+		['ArrowRight', links.nth(1)],
+		['End', links.last()],
+		['ArrowLeft', links.nth(-2)],
+		['Home', links.first()]
+	] as const) {
+		await page.keyboard.press(key);
+		await expect(link).toBeFocused();
+		await expect(link).toBeInViewport({ ratio: 0.99 });
+		await expect(link.locator('span')).toHaveCSS('opacity', '1');
+	}
+	expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
 test('without JavaScript, content and scale table remain readable', async ({
 	browser
 }, testInfo) => {
@@ -417,6 +524,13 @@ test('without JavaScript, content and scale table remain readable', async ({
 	await expect(page.locator('tbody tr')).toHaveCount(objects.length);
 	await page.goto('http://127.0.0.1:4173/');
 	expect((await page.getByTestId('scale-scene').boundingBox())!.height).toBeCloseTo(sceneHeight, 1);
+	const storyUrls = await page
+		.locator('.stories-band article a')
+		.evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+	expect(storyUrls.sort()).toEqual(articles.map((a) => `/articles/${a.slug}/`).sort());
+	await expect(page.locator('#more-stories button')).toHaveCount(0);
+	await page.locator('#other-stories a').last().focus();
+	await expect(page.locator('#other-stories a').last()).toBeInViewport({ ratio: 0.99 });
 	await page.locator('header nav a[href="/articles/"]').click();
 	await expect(page.locator('.search')).toBeHidden();
 	await expect(page.locator('.filters')).toBeHidden();

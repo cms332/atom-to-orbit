@@ -271,7 +271,7 @@
 			실제 잠수함은 여러 탱크와 방향을 조절하는 날개도 써요. 이 체험의 이동 시간은 모형에서 계산한
 			값이에요.
 		</p>
-		<p><a href="#source-sub-buoyancy">잠긴 부피와 부력의 관계 ↗</a></p>
+		<p><a href="#source-sub-buoyancy">잠긴 부피와 부력의 관계</a></p>
 	</details>
 </figure>
 
@@ -417,9 +417,6 @@
 	.lab details p {
 		font-size: 13px;
 		margin: 8px 0;
-	}
-	details a {
-		color: inherit;
 	}
 	@media (max-width: 580px) {
 		.panels {

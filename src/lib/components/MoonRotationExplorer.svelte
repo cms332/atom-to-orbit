@@ -152,9 +152,6 @@
 	.lab summary {
 		cursor: pointer;
 	}
-	.model-notes a {
-		color: inherit;
-	}
 	.lab p {
 		color: #ecf1ef;
 	}
