@@ -116,18 +116,7 @@
 		</div>
 	{/if}
 	<div class="article-meta"><TopicSymbol topic={article.categoryId} />{article.category}</div>
-	<svg
-		class="arrow"
-		aria-hidden="true"
-		width="20"
-		height="20"
-		viewBox="0 0 20 20"
-		fill="none"
-		stroke="currentColor"
-		stroke-width="1.65"
-		stroke-linecap="round"
-		stroke-linejoin="round"><path d="M4 16 16 4M5 4h11v11" /></svg
-	>
+	<span class="link-arrow" aria-hidden="true"></span>
 	<svelte:element
 		this={headingLevel === 2 ? 'h2' : 'h3'}
 		class="article-title"
@@ -208,10 +197,6 @@
 		font-weight: 680;
 		line-height: 1.5;
 	}
-	.arrow {
-		color: var(--teal);
-		align-self: center;
-	}
 	.compact {
 		grid-template-columns: auto minmax(0, 1fr) auto;
 		padding-block: 16px;
@@ -221,7 +206,7 @@
 	.compact .article-meta {
 		grid-column: 1 / 3;
 	}
-	.compact .arrow {
+	.compact .link-arrow {
 		grid-column: 3;
 		grid-row: 1 / 3;
 	}
@@ -243,12 +228,9 @@
 			font-size: 1.125rem;
 			margin: 0;
 		}
-		.compact .arrow {
+		.compact .link-arrow {
 			grid-row: 1;
 		}
-	}
-	.article-card:focus-within .arrow {
-		color: var(--ink);
 	}
 	.article-title {
 		grid-column: 1/-1;
@@ -263,24 +245,6 @@
 		line-height: 1.65;
 		margin: 9px 0 0;
 		text-wrap: pretty;
-	}
-	.article-title a:focus-visible {
-		color: var(--teal);
-		text-decoration: underline;
-	}
-	@media (hover: hover) and (pointer: fine) {
-		.article-title a:hover {
-			color: var(--teal);
-			text-decoration: underline;
-		}
-	}
-	@media (prefers-reduced-motion: no-preference) and (hover: hover) {
-		.arrow {
-			transition: transform var(--motion-fast);
-		}
-		.article-card:hover .arrow {
-			transform: translate(2px, -2px);
-		}
 	}
 	@container (max-width: 325px) {
 		.article-art {

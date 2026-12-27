@@ -256,10 +256,8 @@
 		</p>
 		<p>
 			실제 번개는 길게 뻗고, 공기의 상태도 달라져요. 여기서는 소리가 처음 닿는 때만 비교해요. 짧은
-			우르릉 소리는 모든 거리에서 같은 효과음이에요. <a href="#source-thunder-speed"
-				>음속의 근거 ↗</a
-			>
-			· <a href="#source-moon-light-speed">광속의 근거 ↗</a>
+			우르릉 소리는 모든 거리에서 같은 효과음이에요. <a href="#source-thunder-speed">음속의 근거</a>
+			· <a href="#source-moon-light-speed">광속의 근거</a>
 		</p>
 	</details>
 </figure>
@@ -376,9 +374,6 @@
 	details {
 		border: 0;
 		padding: 0;
-	}
-	a {
-		color: inherit;
 	}
 	@media (max-width: 480px) {
 		.status {

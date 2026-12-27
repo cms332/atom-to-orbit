@@ -528,8 +528,7 @@
 		padding: 8px 42px 8px 0;
 		cursor: pointer;
 	}
-	.model-notes p,
-	.model-notes a {
+	.model-notes p {
 		color: inherit;
 		font-size: inherit;
 	}

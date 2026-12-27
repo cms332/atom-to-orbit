@@ -91,8 +91,7 @@
 								></td
 							><td role="cell"
 								><span class="cell-label" aria-hidden="true">출처·환산</span><span
-									><a href={sourceById(object.sourceId).url}
-										>{sourceById(object.sourceId).label} <span aria-hidden="true">↗</span></a
+									><a href={sourceById(object.sourceId).url}>{sourceById(object.sourceId).label}</a
 									><br />{object.derivation}</span
 								></td
 							>
@@ -124,11 +123,6 @@
 		max-width: 46rem;
 		margin-top: 12px;
 		font-size: 1rem;
-	}
-	.table-section td a {
-		display: inline-block;
-		align-content: center;
-		min-height: 44px;
 	}
 	.cell-label {
 		display: none;
@@ -260,9 +254,6 @@
 		td:last-child .cell-label {
 			display: inline;
 			margin-right: 8px;
-		}
-		td:last-child a {
-			max-width: 100%;
 		}
 	}
 </style>

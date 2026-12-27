@@ -156,7 +156,7 @@
 		</p>
 		<p>
 			땅에서 본 수평 이동 거리는 기차 속도 × 시간이에요. 사람과 바닥이 같은 거리만큼 가므로 기차
-			안에서 본 앞뒤 이동은 0m예요. <a href="#source-train-relative">두 기준의 계산 근거 ↗</a>
+			안에서 본 앞뒤 이동은 0m예요. <a href="#source-train-relative">두 기준의 계산 근거</a>
 		</p>
 	</details>
 </figure>
@@ -253,9 +253,6 @@
 	}
 	.lab details p {
 		font-size: 13px;
-	}
-	a {
-		color: inherit;
 	}
 	@media (max-width: 600px) {
 		.scenes {

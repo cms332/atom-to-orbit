@@ -295,11 +295,9 @@
 							값을 썼어요.
 						</p>
 						<div class="calculation-links">
-							<a class="source-link" href="#measure-{selected.id}"
-								>표에서 {selected.nameKo} 보기 <span aria-hidden="true">↓</span></a
-							>
+							<a class="source-link" href="#measure-{selected.id}">표에서 {selected.nameKo} 보기</a>
 							<a class="source-link" href={sourceById(comparison.other.sourceId).url}
-								>{comparison.other.nameKo} 자료 보기 <span aria-hidden="true">↗</span></a
+								>{comparison.other.nameKo} 자료 보기</a
 							>
 						</div>
 					</div>
@@ -308,16 +306,15 @@
 		{/if}
 		<div class="instrument-links">
 			<div class="source-slot">
-				<a class="source-link" href={source.url}>{source.label} <span aria-hidden="true">↗</span></a
+				<a class="source-link" href={source.url}>{source.label}</a
 				>{#each objects as object (object.id)}<span
 						class="source-link source-reserve"
-						aria-hidden="true">{sourceById(object.sourceId).label} ↗</span
+						aria-hidden="true">{sourceById(object.sourceId).label}</span
 					>{/each}
 			</div>
 			{#if !compact && selected.articleSlug}<a
 					class="source-link"
-					href={`/articles/${selected.articleSlug}/`}
-					>관련 이야기 읽기 <span aria-hidden="true">↗</span></a
+					href={`/articles/${selected.articleSlug}/`}>관련 이야기 읽기</a
 				>{/if}
 		</div>
 	</section>
@@ -346,9 +343,7 @@
 						><span class="object-number">{objectLength(object)}</span></button
 					>{/each}
 			</div>
-			<a class="all-data-link" href="#data-title"
-				>모든 수치와 출처 확인 <span aria-hidden="true">↓</span></a
-			>
+			<a class="all-data-link" href="#data-title">모든 수치와 출처 확인</a>
 			<p class="list-note">그림에서는 크기를 비교해요. 행성 사이의 간격은 실제 거리와 달라요.</p>
 		</aside>{/if}
 </div>
@@ -632,17 +627,14 @@
 		color: var(--on-deep-muted);
 	}
 	.source-link {
-		display: block;
+		display: flex;
+		align-items: center;
+		max-width: 100%;
 		min-height: 44px;
 		margin-top: 18px;
-		padding-top: 16px;
+		padding-top: 8px;
 		border-top: 1px solid #42606a;
-		color: var(--on-deep-muted);
 		font-size: 13px;
-		text-underline-offset: 4px;
-	}
-	.source-link:focus-visible {
-		color: white;
 	}
 	.object-panel {
 		padding-top: 0;
@@ -713,12 +705,12 @@
 	}
 	.all-data-link {
 		display: flex;
+		align-items: center;
 		justify-content: space-between;
+		gap: 10px;
 		padding: 20px 0;
 		min-height: 44px;
-		color: var(--teal);
 		font-size: 14px;
-		text-decoration: none;
 	}
 	.list-note {
 		font-size: 13px;
@@ -734,9 +726,6 @@
 		}
 		.object-stepper button:active:not(:disabled) {
 			background: #42656c;
-		}
-		.source-link:hover {
-			color: white;
 		}
 		.object-list button:hover {
 			background: var(--soft-teal);

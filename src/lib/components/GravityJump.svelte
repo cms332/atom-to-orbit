@@ -172,7 +172,7 @@
 		<p>
 			t초 뒤 높이는 vt − gt²/2, 최고 높이는 v²/(2g), 착지까지 걸리는 시간은 2v/g예요. 천천히
 			보기에서는 점프의 1초를 화면에서 4초에 걸쳐 보여줘요. 어느 쪽으로 보아도 표의 높이와 시간은
-			같아요. 숫자는 보여줄 때만 반올림해요. <a href="#source-jump-physics">계산의 근거 ↗</a>
+			같아요. 숫자는 보여줄 때만 반올림해요. <a href="#source-jump-physics">계산의 근거</a>
 		</p>
 	</details>
 </figure>
@@ -245,12 +245,8 @@
 		font-size: 12px;
 		color: #cadada;
 	}
-	.scene-link button {
-		padding: 0;
-		color: #d0e7e5;
-		border: 0;
-		text-decoration: underline;
-		text-underline-offset: 4px;
+	.scene-link {
+		margin-top: 8px;
 	}
 	.jump-lab .observation {
 		color: #f4d7ae;
@@ -295,8 +291,5 @@
 		min-height: 44px;
 		padding: 10px 0;
 		font-size: 14px;
-	}
-	.jump-lab details a {
-		color: #d1e8e6;
 	}
 </style>

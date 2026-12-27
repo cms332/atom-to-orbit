@@ -154,7 +154,7 @@
 		<p>
 			거리 눈금의 간격은 일정해요. 지구와 달, 자동차 그림은 알아보기 쉽게 키웠어요. 달의 움직임과
 			중력, 차가 속도를 내거나 쉬는 시간은 생략했어요. <a href="#source-moon-ld"
-				>달 거리의 기준 보기 ↗</a
+				>달 거리의 기준 보기</a
 			>
 		</p>
 	</details>
@@ -250,7 +250,6 @@
 	.model-notes summary {
 		padding: 8px 0;
 	}
-	.model-notes a,
 	.model-notes p {
 		color: inherit;
 	}

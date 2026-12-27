@@ -83,7 +83,7 @@
 		<p>
 			컵은 바깥 공기에 열려 있고 빨대의 아래쪽 끝은 잠겨 있어요. 넓은 컵에서 물이 조금 줄어드는
 			효과는 생략했어요. 빨대의 좁은 틈에서 표면장력이 물 높이에 주는 영향도 생략했어요. <a
-				href="#source-straw-height">물기둥 계산의 근거 ↗</a
+				href="#source-straw-height">물기둥 계산의 근거</a
 			>
 		</p>
 	</details>
@@ -165,8 +165,5 @@
 		padding-block: 8px;
 		align-content: center;
 		cursor: pointer;
-	}
-	a {
-		color: #c6eeed;
 	}
 </style>

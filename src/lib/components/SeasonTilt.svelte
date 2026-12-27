@@ -140,7 +140,7 @@
 			지구의 자전축은 공전하는 평면에 수직인 방향에서 약 23.4° 기울어져 있어요. 두 지구의 자전축은
 			같은 방향을 가리켜요. 북극 쪽이 태양을 향해 기울면 우리나라의 여름, 반대쪽으로 기울면
 			겨울이에요. 지구와 태양의 크기와 거리는 보기 쉽게 조절했어요. <a href="#source-winter-axis"
-				>설명의 근거 ↗</a
+				>설명의 근거</a
 			>
 		</p>
 	</details>
@@ -203,9 +203,6 @@
 		min-height: 44px;
 		padding: 10px 0;
 		cursor: pointer;
-	}
-	a {
-		color: inherit;
 	}
 	@media (max-width: 600px) {
 		.season-tilt {

@@ -33,10 +33,9 @@
 	summary:focus-visible {
 		outline-offset: 1px;
 	}
-	@media (hover: hover) {
+	@media (hover: hover) and (pointer: fine) {
 		summary:hover {
-			text-decoration: underline;
-			text-underline-offset: 4px;
+			color: var(--link-emphasis);
 		}
 	}
 	.disclosure-content {
@@ -50,10 +49,5 @@
 		margin: 8px 0 0;
 		font-size: inherit;
 		line-height: inherit;
-	}
-	.disclosure-content :global(a) {
-		display: inline-block;
-		min-height: 44px;
-		padding-block: 8px;
 	}
 </style>

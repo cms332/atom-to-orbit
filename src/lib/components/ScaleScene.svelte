@@ -273,7 +273,6 @@
 		margin-block: -12px;
 		justify-content: center;
 		align-items: center;
-		text-underline-offset: 3px;
 	}
 	.diameter text {
 		font: 700 15px var(--font-sans);

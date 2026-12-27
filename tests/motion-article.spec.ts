@@ -90,7 +90,7 @@ test('motion article is discoverable, sourced and has valid article metadata', a
 	await expect(page.locator('.sources-disclosure')).toHaveAttribute('open');
 	await expect(page.locator('#source-motion-rotation')).toBeInViewport();
 	await expect(
-		page.getByRole('link', { name: '궤도 탐험에서 직접 보기 ↗', exact: true })
+		page.getByRole('link', { name: '궤도 탐험에서 직접 보기', exact: true })
 	).toHaveAttribute('href', '/orbit/');
 	expect(await (await request.get('/sitemap.xml')).text()).toContain(`https://a2o.kr${route}`);
 	await page.goto('/articles/?topic=cosmos');
@@ -111,7 +111,7 @@ test('reference-frame toggle keeps time and relative geometry, supports keyboard
 	const slider = figure.getByRole('slider');
 	const notes = figure.locator('.model-notes');
 	const explanation = notes.locator('summary');
-	const calculationSource = notes.getByRole('link', { name: '계산의 출처 ↗', exact: true });
+	const calculationSource = notes.getByRole('link', { name: '계산의 출처', exact: true });
 	await expect(notes).not.toHaveAttribute('open');
 	await expect(calculationSource).not.toBeVisible();
 	const initialDrawing = (await figure.locator('.drawing').boundingBox())!;
@@ -298,7 +298,7 @@ test('article and both frame diagrams remain available without JavaScript', asyn
 	const notes = page.getByTestId('motion-frame-comparison').locator('.model-notes');
 	await expect(notes).not.toHaveAttribute('open');
 	await notes.locator('summary').click();
-	await expect(notes.getByRole('link', { name: '계산의 출처 ↗', exact: true })).toBeVisible();
+	await expect(notes.getByRole('link', { name: '계산의 출처', exact: true })).toBeVisible();
 	await expect(page.locator('.sources-disclosure > summary')).toHaveText('자료 및 출처');
 	await context.close();
 });

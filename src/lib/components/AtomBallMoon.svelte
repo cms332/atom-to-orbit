@@ -97,9 +97,9 @@
 				본문에서는 약 3,800km로 반올림합니다. 달의 체적 평균 반지름 1,737.4km를 두 배 하면 지름
 				3,474.8km입니다. 두 원의 크기 비율에는 반올림 전 값을 사용합니다.
 			</p>
-			<a href="#source-nist">NIST · 보어 반지름 ↗</a>
-			<a href="#source-ittf">ITTF · 탁구공 지름 ↗</a>
-			<a href="#source-moon">NASA · 달의 크기 ↗</a>
+			<a href="#source-nist">NIST · 보어 반지름</a>
+			<a href="#source-ittf">ITTF · 탁구공 지름</a>
+			<a href="#source-moon">NASA · 달의 크기</a>
 		</ArticleDisclosure>
 	</figcaption>
 </figure>

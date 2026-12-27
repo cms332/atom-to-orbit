@@ -98,9 +98,11 @@
 			</svg>
 		</a>
 		<div class="footer-bottom">
-			<nav aria-label="하단 탐색">
+			<nav class="link-nav" aria-label="하단 탐색">
 				{#each mainLinks as [href, , label] (href)}
-					<a {href}><NavMark {href} />{label}</a>
+					<a {href} aria-current={page.url.pathname.startsWith(href) ? 'page' : undefined}
+						><NavMark {href} />{label}</a
+					>
 				{/each}
 			</nav>
 			<span>© 2026 A2O — Atom to Orbit</span>
@@ -124,7 +126,6 @@
 		display: inline-flex;
 		align-items: center;
 		min-height: 44px;
-		text-decoration: none;
 	}
 	.footer-logo img {
 		display: block;
@@ -158,7 +159,6 @@
 		border: 1px solid #6b878e;
 		border-radius: 50%;
 		color: var(--on-deep);
-		text-decoration: none;
 		margin: 24px 0 0 auto;
 	}
 	.back-to-top[hidden] {
@@ -202,20 +202,17 @@
 	nav {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 clamp(12px, 3vw, 32px);
+		gap: 4px clamp(4px, 1.5vw, 16px);
+		margin-inline-start: -8px;
 	}
 	nav a {
 		display: inline-flex;
 		align-items: center;
 		min-height: var(--control-height);
 		gap: 7px;
+		padding-inline: 8px;
 		font: 600 0.875rem/1.5 var(--font-sans);
 		color: var(--on-deep);
-		text-decoration: none;
-	}
-	nav a:hover,
-	nav a:focus-visible {
-		color: var(--instrument-accent);
 	}
 	footer a:focus-visible {
 		outline-color: var(--instrument-focus);
@@ -241,8 +238,10 @@
 		}
 		nav {
 			justify-content: space-between;
+			margin-inline: -4px;
 		}
 		nav a {
+			padding-inline: 4px;
 			gap: 5px;
 			font-size: 0.8125rem;
 		}

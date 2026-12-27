@@ -17,7 +17,7 @@
 				아닙니다. 원자를 알아보기 쉽게 그린 상징적 그림이며 전자가 정해진 원을 따라 돈다는 뜻은
 				아닙니다.
 			</p>
-			<a href="#source-nist">NIST · 원자의 기준 길이 ↗</a>
+			<a href="#source-nist">NIST · 원자의 기준 길이</a>
 		</ArticleDisclosure>
 	</figcaption>
 </figure>

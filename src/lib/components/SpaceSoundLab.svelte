@@ -224,7 +224,7 @@
 		<p>
 			재생 시간은 관찰을 위해 정했어요. 실제 거리와 도착 시간, 소리의 크기와 울림은 계산하지 않아요.
 			들리는 종소리는 감지기의 반응을 들려주는 예시예요. <a href="#source-sound-air"
-				>공기의 떨림 살펴보기 ↗</a
+				>공기의 떨림 살펴보기</a
 			>
 		</p>
 	</details>
@@ -288,8 +288,7 @@
 		padding: 8px 0;
 		align-content: center;
 	}
-	details p,
-	a {
+	details p {
 		color: inherit;
 	}
 	@media (max-width: 600px) {

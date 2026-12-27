@@ -108,18 +108,7 @@
 		margin-top: 5px;
 	}
 	.source-ref {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		min-width: 44px;
-		min-height: 44px;
 		flex-shrink: 0;
-		font: 12px var(--font-mono);
-		text-decoration: none;
-	}
-	.source-ref:hover,
-	.source-ref:focus-visible {
-		text-decoration: underline;
 	}
 	.motion-speeds p {
 		margin: 22px 0 0;

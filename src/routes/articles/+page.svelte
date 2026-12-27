@@ -81,7 +81,7 @@
 		</div>
 	</div>
 	<div class="browse">
-		<nav class="filters" aria-label="이야기 주제 필터">
+		<nav class="filters link-nav" aria-label="이야기 주제 필터">
 			{#each articleTopics as item (item.id)}<a
 					href={item.id === 'all' ? '/articles/' : `/articles/?topic=${item.id}`}
 					aria-current={topic.id === item.id ? 'page' : undefined}
@@ -164,7 +164,7 @@
 			{#if matches.length}
 				<h2>다른 주제에 이야기가 있어요.</h2>
 				<a class="text-link" href="/articles/" data-sveltekit-noscroll
-					>전체에서 {matches.length}편 보기 →</a
+					>전체에서 {matches.length}편 보기</a
 				>
 			{:else}
 				<h2>일치하는 이야기가 없어요.</h2>
@@ -249,6 +249,7 @@
 	.browse {
 		align-items: center;
 		margin: 28px 0 28px;
+		padding-bottom: 12px;
 		border-bottom: 1px solid #bfd0ce;
 		flex-wrap: wrap;
 		gap: 10px 16px;
@@ -256,26 +257,20 @@
 	.filters {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 2px 26px;
+		gap: 6px;
 	}
 	.filters a {
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		text-decoration: none;
-		min-height: 48px;
+		min-height: var(--control-height);
 		min-width: 44px;
-		padding: 8px 1px 12px;
+		padding: 8px 11px;
 		font-size: 1rem;
 		font-weight: 600;
-		color: var(--muted);
+		color: var(--reading-ink);
 		line-height: 1.45;
 		word-break: keep-all;
-	}
-	.filters a[aria-current='page'] {
-		color: var(--teal);
-		font-weight: 780;
-		box-shadow: inset 0 -3px var(--teal);
 	}
 	.results-bar {
 		display: flex;
@@ -351,10 +346,6 @@
 		.view-toggle button:hover {
 			color: var(--ink);
 		}
-		.filters a:hover {
-			color: var(--teal);
-			text-decoration: underline;
-		}
 	}
 	@media (max-width: 1040px) {
 		.articles {
@@ -364,12 +355,13 @@
 		.browse {
 			border: none;
 			display: block;
+			padding-bottom: 0;
 		}
 		.results-bar {
 			margin: 12px 0 0;
 		}
 		.filters {
-			gap: 3px 20px;
+			padding-bottom: 10px;
 			border-bottom: 1px solid var(--line);
 		}
 		.search {
@@ -392,18 +384,17 @@
 		.filters {
 			display: grid;
 			grid-template-columns: repeat(12, minmax(0, 1fr));
+			padding-bottom: 0;
 			border: none;
 			gap: 6px;
 		}
 		.filters a {
 			font-size: 0.875rem;
-			background: var(--soft-teal);
-			transition: none;
 			padding: 7px 3px;
 			min-height: 44px;
 			color: var(--reading-ink);
 			grid-column: span 3;
-			border-radius: var(--action-radius);
+			box-shadow: inset 0 0 0 1px var(--line);
 			overflow-wrap: anywhere;
 			min-width: 0;
 		}
@@ -411,8 +402,6 @@
 			grid-column: span 4;
 		}
 		.filters a[aria-current='page'] {
-			color: var(--surface);
-			background: var(--teal);
 			box-shadow: none;
 		}
 		.results-bar {

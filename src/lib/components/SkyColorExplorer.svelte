@@ -176,12 +176,12 @@
 				태양의 높이 h는 겉보기 높이입니다. 상대 공기량 m = 1 ÷ [sin(h) + 0.50572 × (h +
 				6.07995)⁻¹·⁶³⁶⁴]. 각도는 도 단위이며, sin 계산 때 라디안으로 바꿉니다. 현재 m은 약 {sample.airmass.toFixed(
 					2
-				)}입니다. <a href="#source-sky-airmass">공기량 식의 출처 ↗</a>
+				)}입니다. <a href="#source-sky-airmass">공기량 식의 출처</a>
 			</p>
 			<p>
 				레이리 산란 계수를 (550nm ÷ 파장)⁴로 비교하고, 통과 비율 T = exp(−0.1 × 계수 × m)로
 				계산합니다. 550nm에서의 광학 깊이 0.1은 차이를 보여주기 위해 고른 설정값이지, 어디서나 같은
-				공기의 상수가 아닙니다. <a href="#source-sky-rayleigh">산란의 파장 의존성 ↗</a>
+				공기의 상수가 아닙니다. <a href="#source-sky-rayleigh">산란의 파장 의존성</a>
 			</p>
 			<table class="transmission-table">
 				<caption>각 파장의 처음 빛을 각각 100%로 놓았을 때, 곧장 통과한 비율</caption><thead

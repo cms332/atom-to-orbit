@@ -392,7 +392,7 @@
 					onchange={(e) => setMute(e.currentTarget.checked)}
 				/>소리 없이 그림으로 보기</label
 			>
-			<a href="#question-1">설명 읽기 ↓</a>
+			<a class="text-link" href="#question-1">설명 읽기</a>
 		</div>
 	{/if}
 	<details class="model-notes">
@@ -457,10 +457,6 @@
 		font-size: 14px;
 		color: #bfd8d8;
 	}
-	.sound-lab a {
-		color: #a6e7de;
-		text-underline-offset: 4px;
-	}
 	.stages {
 		display: grid;
 		grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -506,10 +502,6 @@
 		font-size: 14px;
 		min-height: 44px;
 		cursor: pointer;
-	}
-	.extras a {
-		display: inline-flex;
-		align-items: center;
 	}
 	.range {
 		gap: 14px;

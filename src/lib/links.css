@@ -1,0 +1,185 @@
+/* One direction per destination. Icons are decorative and never part of the link name. */
+:root {
+	--link-icon: url('./icons/forward.svg');
+	--link-color: var(--teal);
+	--link-emphasis: var(--ink);
+	--link-fill: var(--soft-teal);
+}
+
+:where(.experiment:not(.experiment-paper), .explorer .instrument, .orbit-stage, footer) {
+	--link-color: var(--control-selected);
+	--link-emphasis: var(--on-deep);
+	--link-fill: var(--instrument-raised);
+	--current-link: var(--current-link-dark);
+}
+
+/* Menus, breadcrumbs and footnotes have their own cues. Cards use a separate
+   marker so the stretched link can keep its full-size ::after hit area. */
+:where(
+	main
+		a:not(
+			nav a,
+			.article-header .text-link,
+			.article-category,
+			.linked-card a,
+			.story-index a,
+			.source-ref
+		),
+	.shelf-title,
+	.source-reserve
+)::after,
+.link-arrow {
+	content: '';
+	display: inline-block;
+	flex: none;
+	width: var(--arrow-size, 1.1em);
+	height: var(--arrow-size, 1.1em);
+	margin-inline-start: var(--arrow-gap, 0.25em);
+	vertical-align: -0.18em;
+	background-color: currentColor;
+	mask: var(--link-icon) center / contain no-repeat;
+	transform: rotate(var(--arrow-angle, 0deg));
+}
+
+a[href^='#'] {
+	--arrow-angle: 90deg;
+}
+a[href^='http'],
+.source-reserve {
+	--link-icon: url('./icons/external.svg');
+}
+.primary,
+.text-link,
+.all-data-link,
+.shelf-title,
+.link-arrow {
+	--arrow-gap: 0px;
+}
+.link-arrow,
+.shelf-title::after {
+	--arrow-size: 20px;
+	color: var(--teal);
+}
+.link-arrow {
+	align-self: center;
+}
+
+/* A current destination stays highlighted even when focus moves away. */
+.link-nav a {
+	border-radius: var(--action-radius);
+}
+.link-nav a:focus-visible,
+.source-ref:focus-visible,
+.next .text-link:focus-visible {
+	outline-offset: -3px;
+}
+main p a:focus-visible,
+.article-sources li > a:focus-visible {
+	outline-offset: 1px;
+}
+nav.link-nav a[aria-current] {
+	background: var(--current-link);
+	color: var(--link-emphasis);
+	font-weight: 780;
+}
+.link-nav a:not([aria-current]):is(:focus-visible, :active),
+.source-ref:is(:focus-visible, :active) {
+	color: var(--link-emphasis);
+	background: var(--link-fill);
+}
+
+/* The number is the visible cue for a citation. Preserve a full touch target. */
+.source-ref {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: var(--control-height);
+	min-height: var(--control-height);
+	border-radius: var(--action-radius);
+	font-size: 0.875rem;
+	font-weight: 700;
+	line-height: 1;
+}
+
+/* Keep the marker attached to its label, even on a narrow screen. */
+main :is(p, .model-notes, td, .sources) a:not(.source-ref) {
+	display: inline-flex;
+	align-items: center;
+	max-width: 100%;
+	overflow-wrap: anywhere;
+}
+main :is(.model-notes, .article-disclosure, td, .sources) a {
+	min-height: var(--control-height);
+}
+main :is(p, .model-notes, td, .experiment) a:not(.text-link),
+main :is(a[href^='http'], a[href^='#source-'], .source-link, .all-data-link) {
+	color: var(--link-color);
+	font-weight: 680;
+	overflow-wrap: anywhere;
+}
+
+/* A linked phrase in running text needs a cue before hover or focus. */
+main p:not(.model-notes p, .article-disclosure p) a:not(.source-ref, .text-link) {
+	background: var(--link-fill);
+	border-radius: 4px;
+	padding: 0 0.28em;
+	font-weight: 700;
+}
+.experiment-paper {
+	--link-fill: var(--current-link);
+}
+
+.linked-card a:is(:focus-visible, :active),
+.story-index a:is(:focus-visible, :active) {
+	color: var(--teal);
+}
+main a:is(:focus-visible, :active) {
+	--link-color: var(--link-emphasis);
+}
+@media (hover: hover) and (pointer: fine) {
+	.link-nav a:not([aria-current]):hover,
+	.source-ref:hover {
+		color: var(--link-emphasis);
+		background: var(--link-fill);
+	}
+	.linked-card a:hover,
+	.story-index a:hover {
+		color: var(--teal);
+	}
+	main a:hover {
+		--link-color: var(--link-emphasis);
+	}
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+	main a:not(.linked-card a)::after,
+	.link-arrow,
+	.shelf-title::after {
+		transition: transform var(--motion-fast);
+	}
+	main a:not(.linked-card a):hover::after,
+	.linked-card:hover .link-arrow,
+	.story-index a:hover .shelf-title::after {
+		transform: rotate(var(--arrow-angle, 0deg)) translateX(2px);
+	}
+	main a[href^='http']:hover::after {
+		transform: translate(1px, -1px);
+	}
+}
+
+@media (forced-colors: active) {
+	nav.link-nav a[aria-current] {
+		outline: 2px solid LinkText;
+		outline-offset: -2px;
+	}
+	nav.link-nav a:focus-visible,
+	a:focus-visible {
+		outline: 3px solid Highlight;
+	}
+	.link-arrow,
+	main a:not(.linked-card a)::after,
+	.shelf-title::after {
+		forced-color-adjust: none;
+		background-color: LinkText;
+	}
+}

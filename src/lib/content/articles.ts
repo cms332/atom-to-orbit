@@ -133,6 +133,10 @@ export const articles: Article[] = [
 	atomicScaleArticle
 ];
 
+// Curated independently of the catalogue's publication order.
+export const homeExperiments: Article[] = [sirenArticle, gravityJumpArticle, coasterArticle];
+export const otherStories = articles.filter((article) => !homeExperiments.includes(article));
+
 // Intentional reading paths. The catalogue remains the full, chronological list.
 export const nextStories: Record<Article['diagram'], [Article, Article, Article]> = {
 	'motion-graphs': [trainJumpArticle, coasterArticle, motionArticle],

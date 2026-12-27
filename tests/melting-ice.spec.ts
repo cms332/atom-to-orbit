@@ -44,6 +44,11 @@ test('prediction, measured ice geometry and linked bar at five stages', async ({
 			await expect(cube).toHaveCount(0);
 			expect(await outline.evaluate(bounds)).toEqual(startingBounds);
 			await expect(cup.getByRole('status')).toContainText('물높이는 처음과 같아요');
+			const follow = cup.getByRole('link', { name: '물속에서 얼음이 차지하던 자리 살펴보기' });
+			await expect(follow).toHaveAttribute('href', '#ice-volume');
+			expect((await follow.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+			await follow.click();
+			await expect(bar).toBeInViewport();
 		}
 	}
 	await cup.getByRole('button', { name: '처음으로' }).click();

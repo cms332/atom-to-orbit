@@ -199,18 +199,6 @@
 				<a class="try-link" href="#try-it">
 					<span class="experiment-art"><ExperimentSketch diagram={article.diagram} /></span>
 					<span>{activity.label}</span>
-					<svg
-						class="jump-arrow"
-						width="24"
-						height="24"
-						viewBox="0 0 24 24"
-						stroke="currentColor"
-						fill="none"
-						stroke-width="1.8"
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						aria-hidden="true"><path d="M12 4v15m-6-6 6 6 6-6" /></svg
-					>
 				</a>
 			{/if}
 		</header>
@@ -228,7 +216,7 @@
 			{#if iceExperiment}<IceMeltCup experiment={iceExperiment} />{/if}
 			{#if article.diagram === 'motion'}<MotionSpeeds sourceIds={article.sourceIds} />{/if}
 			<div class="contents-rail">
-				<nav class="article-nav" aria-label="이 글의 순서">
+				<nav class="article-nav link-nav" aria-label="이 글의 순서">
 					<span class="contents-label">이 글의 순서</span>
 					<ol>
 						{#each article.sections as section, i (section.title)}<li>
@@ -276,7 +264,9 @@
 							role="group"
 							aria-label="이 내용의 근거"
 						>
+							<span aria-hidden="true">출처</span>
 							{#each section.sourceIds ?? [] as id (id)}<a
+									class="source-ref"
 									href={`#source-${id}`}
 									aria-label={`출처 ${article.sourceIds.indexOf(id) + 1}: ${sourceById(id).label}`}
 									>[{article.sourceIds.indexOf(id) + 1}]</a
@@ -318,7 +308,7 @@
 							{#if section.visual === 'ball-orbit'}<BallOrbitLab />{/if}
 							{#if article.diagram === 'gravity-jump' && section.sourceIds?.includes('jump-apollo')}<a
 									class="text-link"
-									href={sourceById('jump-apollo').url}>NASA 영상에서 존 영의 점프 보기 ↗</a
+									href={sourceById('jump-apollo').url}>NASA 영상에서 존 영의 점프 보기</a
 								>{/if}
 							{#if section.visual === 'ice-volume' && iceExperiment}<IceVolumeBar
 									experiment={iceExperiment}
@@ -379,6 +369,7 @@
 				<p class="note">
 					관찰할 때는 태양 자체를 보지 말고 주변 하늘과 구름을 살펴보세요. 해 질 무렵에도 태양을
 					직접 바라보지 않습니다. <a
+						class="source-ref"
 						href="#source-sky-safety"
 						aria-label="[5] 태양 관찰 주의사항의 출처">[5]</a
 					>
@@ -387,7 +378,7 @@
 					<p>
 						보랏빛은 파란빛보다 파장이 짧아 더 잘 흩어집니다. 하지만 하늘색은 산란만으로 정해지지
 						않아요. 햇빛에 들어 있는 색의 양과 우리 눈이 색을 느끼는 방식도 함께 영향을 줍니다. 그
-						결과 보통 파란색으로 보입니다. <a href="#source-sky-metoffice">설명의 근거 ↗</a>
+						결과 보통 파란색으로 보입니다. <a href="#source-sky-metoffice">설명의 근거</a>
 					</p>
 				</ArticleDisclosure>
 				<SkyQuiz />
@@ -405,7 +396,7 @@
 						우주정거장처럼 물체가 거의 무게를 느끼지 않는 환경을 이렇게 불러요. 그 높이에서도 지구의
 						중력은 강하게 작용해요. 실제 정거장에는 공기 흐름, 장비의 진동, 사람의 움직임도 있어
 						물건이 언제나 제자리에 머물지는 않아요. <a href="#source-float-environment"
-							>설명의 근거 ↗</a
+							>설명의 근거</a
 						>
 					</p></ArticleDisclosure
 				>
@@ -419,7 +410,7 @@
 					</p>
 					<p>
 						지구와 태양 사이의 거리는 조금씩 달라지지만, 우리나라의 여름과 겨울을 만드는 주된 이유는
-						이 기울기예요. <a href="#source-winter-seasons">설명의 근거 ↗</a>
+						이 기울기예요. <a href="#source-winter-seasons">설명의 근거</a>
 					</p>
 				</ArticleDisclosure>
 				<ArticleDisclosure label="동지에 해가 가장 일찍 지나요?">
@@ -430,7 +421,7 @@
 					</p>
 					<p>
 						그래서 ‘낮이 가장 짧은 날’과 ‘해가 가장 일찍 지는 날’은 구별해서 말해요. <a
-							href="#source-winter-daylight">설명의 근거 ↗</a
+							href="#source-winter-daylight">설명의 근거</a
 						>
 					</p>
 				</ArticleDisclosure>
@@ -443,32 +434,30 @@
 						비교해 보세요.
 					</p>
 					<a class="primary" href="/articles/how-long-to-drive-to-the-moon/"
-						>달까지 자동차로 가 보기 ↗</a
+						>달까지 자동차로 가 보기</a
 					>
 				{:else if article.diagram === 'loudness'}
 					<p>
 						구급차가 내 옆을 지나갈 때 사이렌의 음이 갑자기 낮아지는 것처럼 들려요. 운전석에서
 						조절기를 바꾼 걸까요?
 					</p>
-					<a class="primary" href="/articles/why-sirens-change-pitch/"
-						>지나가는 사이렌 들어 보기 ↗</a
-					>
+					<a class="primary" href="/articles/why-sirens-change-pitch/">지나가는 사이렌 들어 보기</a>
 				{:else if article.diagram === 'coaster'}
 					<p>
 						이번에는 땅을 똑같은 빠르기로 박차고 뛰어 보세요. 지구와 달에서 올라가는 높이가
 						같을까요?
 					</p>
 					<a class="primary" href="/articles/how-high-can-you-jump-on-the-moon/"
-						>달에서 점프해 보기 ↗</a
+						>달에서 점프해 보기</a
 					>
 				{:else if article.diagram === 'raindrop'}
 					<p>공기는 컵 속의 물도 밀어요. 빨대 위쪽의 공기를 바꾸면 물이 어디까지 올라올까요?</p>
 					<a class="primary" href="/articles/how-do-drinking-straws-work/"
-						>빨대 속 물 높이 바꿔 보기 ↗</a
+						>빨대 속 물 높이 바꿔 보기</a
 					>
 				{:else if article.diagram === 'moon-drive'}
 					<p>이번에는 지구를 농구공만큼 줄여 보세요. 달은 얼마나 먼 곳에 놓아야 할까요?</p>
-					<a class="primary" href="/articles/earth-moon/">지구와 달은 얼마나 떨어져 있을까? ↗</a>
+					<a class="primary" href="/articles/earth-moon/">지구와 달은 얼마나 떨어져 있을까?</a>
 					<p>
 						달에 도착한 뒤의 이야기도 있어요. <a href="/articles/how-high-can-you-jump-on-the-moon/"
 							>달에서는 얼마나 높이 점프할 수 있을까?</a
@@ -479,9 +468,7 @@
 						차와 귀 사이에 공기가 없다면 어떻게 될까요? 공기가 있는 곳과 진공에서 같은 종을 울려
 						보세요.
 					</p>
-					<a class="primary" href="/articles/can-you-hear-sound-in-space/"
-						>우주에서 종 울려 보기 ↗</a
-					>
+					<a class="primary" href="/articles/can-you-hear-sound-in-space/">우주에서 종 울려 보기</a>
 					<p>
 						멀리서 오는 소리를 기다려 보는 <a href="/articles/why-thunder-comes-after-lightning/"
 							>번개와 천둥 이야기</a
@@ -493,7 +480,7 @@
 						기다려 보세요.
 					</p>
 					<a class="primary" href="/articles/why-thunder-comes-after-lightning/"
-						>번개와 천둥 이야기로 ↗</a
+						>번개와 천둥 이야기로</a
 					>
 					<p>
 						다음 이야기에서는 <a href="/articles/why-sirens-change-pitch/"
@@ -506,12 +493,11 @@
 						떠오를까요?
 					</p>
 					<a class="primary" href="/articles/how-submarines-dive-and-surface/"
-						>잠수함의 물탱크 조절해 보기 ↗</a
+						>잠수함의 물탱크 조절해 보기</a
 					>
 				{:else if article.diagram === 'ball-orbit'}
 					<p>지구 둘레를 도는 우주정거장 안에서 공을 살며시 놓으면 어떻게 될까요?</p>
-					<a class="primary" href="/articles/why-astronauts-float/"
-						>우주정거장에서 공을 놓아 보기 ↗</a
+					<a class="primary" href="/articles/why-astronauts-float/">우주정거장에서 공을 놓아 보기</a
 					>
 					<p>
 						<a href="/orbit/">궤도 탐험기</a>에서는 태양과 행성들이 함께 움직이는 모습도 볼 수
@@ -522,7 +508,7 @@
 						기차와 함께 움직일 때처럼, 우리는 지구와도 함께 움직여요. 그런데 왜 지구가 움직이는 건
 						느끼기 어려울까요?
 					</p>
-					<a class="primary" href="/articles/why-earth-feels-still/">움직이는 지구 이야기 읽기 ↗</a>
+					<a class="primary" href="/articles/why-earth-feels-still/">움직이는 지구 이야기 읽기</a>
 					<p>
 						기차의 빠르기 대신 중력이 달라지면 어떨까요? <a
 							href="/articles/how-high-can-you-jump-on-the-moon/"
@@ -533,72 +519,82 @@
 					<p>
 						물은 잠수함도, 컵에 띄운 얼음도 떠받쳐요. 그 얼음이 다 녹으면 물높이는 어떻게 될까요?
 					</p>
-					<a class="primary" href="/articles/will-melting-ice-overflow/">컵 속 얼음 녹여 보기 ↗</a>
+					<a class="primary" href="/articles/will-melting-ice-overflow/">컵 속 얼음 녹여 보기</a>
 				{:else if article.diagram === 'gravity-jump'}
 					<p>
 						달에선 폴짝 뛰어도 다시 바닥에 닿아요. 우주정거장 안에서는 왜 두 발이 바닥에서 둥둥
 						뜰까요?
 					</p>
-					<a class="primary" href="/articles/why-astronauts-float/">우주정거장에서 떠 보기 ↗</a>
+					<a class="primary" href="/articles/why-astronauts-float/">우주정거장에서 떠 보기</a>
 				{:else if article.diagram === 'melting-ice'}
 					<p>
 						컵에서는 물이 얼음을 받쳐 줘요. 그럼 우주정거장에서 우주인이 둥둥 뜨는 까닭은
 						무엇일까요?
 					</p>
-					<a class="primary" href="/articles/why-astronauts-float/">우주정거장에서 떠 보기 ↗</a>
+					<a class="primary" href="/articles/why-astronauts-float/">우주정거장에서 떠 보기</a>
 				{:else if article.diagram === 'thunder'}
 					<p>
 						번개가 친 곳에서 오는 빛은 눈 깜짝할 사이에 도착해요. 멀리 있는 별에서 오는 빛은 얼마나
 						걸릴까요?
 					</p>
-					<a class="primary" href="/articles/how-old-is-starlight/">별빛의 여행 따라가기 ↗</a>
+					<a class="primary" href="/articles/how-old-is-starlight/">별빛의 여행 따라가기</a>
 					<p>
-						<a href="/articles/why-sky-blue-sunset-red/">하늘은 왜 파랗고, 노을은 왜 붉을까?</a>
+						<a class="text-link" href="/articles/why-sky-blue-sunset-red/"
+							>하늘은 왜 파랗고, 노을은 왜 붉을까?</a
+						>
 					</p>
 				{:else if article.diagram === 'winter-days'}
 					<p>
 						해가 질 무렵에는 하늘빛도 달라져요. 낮의 파란 하늘과 붉은 노을에는 어떤 비밀이 있을까요?
 					</p>
 					<a class="primary" href="/articles/why-sky-blue-sunset-red/"
-						>하늘과 노을 이야기 이어보기 ↗</a
+						>하늘과 노을 이야기 이어보기</a
 					>
 					<p>
-						<a href="/articles/why-earth-feels-still/"
+						<a class="text-link" href="/articles/why-earth-feels-still/"
 							>태양은 움직이는데, 왜 우리는 제자리에 있다고 느낄까?</a
 						>
 					</p>
 				{:else if article.diagram === 'floating'}<p>
 						태양과 행성들이 그리는 길도 궤도 탐험기에서 살펴보세요.
 					</p>
-					<a class="primary" href="/orbit/">궤도 탐험하기 ↗</a>
+					<a class="primary" href="/orbit/">궤도 탐험하기</a>
 					<p>
-						<a href="/articles/why-earth-feels-still/"
+						<a class="text-link" href="/articles/why-earth-feels-still/"
 							>태양은 움직이는데, 왜 우리는 제자리에 있다고 느낄까?</a
 						>
 					</p>
-					<p><a href="/articles/why-moon-shows-same-face/">달은 왜 늘 같은 얼굴을 보여줄까?</a></p>
+					<p>
+						<a class="text-link" href="/articles/why-moon-shows-same-face/"
+							>달은 왜 늘 같은 얼굴을 보여줄까?</a
+						>
+					</p>
 				{:else if article.diagram === 'moon-face'}<p>
 						달이 한 바퀴 도는 길은 얼마나 클까요? 지구와 달 사이의 거리를 같은 눈금으로 살펴보세요.
 					</p>
-					<a class="primary" href="/articles/earth-moon/">지구와 달 사이 거리 보기 ↗</a>
-					<p><a href="/articles/how-old-is-starlight/">달빛이 지구에 오는 시간도 알아보세요.</a></p>
+					<a class="primary" href="/articles/earth-moon/">지구와 달 사이 거리 보기</a>
+					<p>
+						<a class="text-link" href="/articles/how-old-is-starlight/"
+							>달빛이 지구에 오는 시간도 알아보세요.</a
+						>
+					</p>
 				{:else if article.diagram === 'sky-colors'}
 					<p>
 						지구의 공기를 만나기 전, 빛은 얼마나 긴 여행을 했을까요? 달빛부터 멀리 있는 은하의
 						빛까지 따라가 보세요.
 					</p>
 					<a href="/articles/how-old-is-starlight/#question-3" class="primary"
-						>별빛의 여행 이어보기 ↗</a
+						>별빛의 여행 이어보기</a
 					>
 				{:else if article.diagram === 'starlight'}
 					<p>달빛이 건너온 길은 얼마나 멀까요? 지구와 달을 같은 눈금 위에 놓고 비교해 보세요.</p>
-					<a href="/scale/?object=earth" class="primary">크기 탐험으로 ↗</a>
+					<a href="/scale/?object=earth" class="primary">크기 탐험으로</a>
 				{:else if article.diagram === 'motion'}
 					<p>
 						태양과 여덟 행성의 움직임을 궤도 탐험기에서 이어 보세요. ‘태양계’와 ‘은하 궤적’을 오가며
 						같은 운동의 다른 모습을 만날 수 있습니다.
 					</p>
-					<a href="/orbit/" class="primary">궤도 탐험에서 직접 보기 ↗</a>
+					<a href="/orbit/" class="primary">궤도 탐험에서 직접 보기</a>
 				{:else}
 					{#if article.diagram === 'atomic-space'}
 						<p>
@@ -619,7 +615,7 @@
 					{/if}
 					<a
 						href={`/scale/?object=${article.diagram === 'moon' ? 'earth' : 'atom'}`}
-						class="primary">크기 탐험으로 ↗</a
+						class="primary">크기 탐험으로</a
 					>
 				{/if}
 			</aside>
@@ -638,7 +634,7 @@
 					<ol>
 						{#each article.sourceIds as id (id)}{@const source = sourceById(id)}
 							<li id={`source-${id}`} tabindex="-1">
-								<a href={source.url}>{source.label} ↗</a>
+								<a href={source.url}>{source.label}</a>
 								<p>{source.basis}</p>
 								<small>확인일: {source.accessedAt}</small>
 							</li>{/each}
@@ -651,9 +647,8 @@
 						class="text-link"
 						href={`/articles/${other.slug}/`}
 						><TopicSymbol topic={other.categoryId} /><span>{other.title}</span>
-						<span aria-hidden="true">→</span></a
-					>{/each}
-				<a class="all-stories" href="/articles/">과학 이야기 전체 보기 →</a>
+					</a>{/each}
+				<a class="all-stories" href="/articles/">과학 이야기 전체 보기</a>
 			</div>
 		</div>
 	</article>
@@ -701,17 +696,12 @@
 	}
 	.section-references {
 		display: flex;
-		gap: 4px;
-		margin-top: -8px;
-	}
-	.section-references a {
-		display: inline-flex;
+		flex-wrap: wrap;
 		align-items: center;
-		justify-content: center;
-		min-width: 44px;
-		min-height: 44px;
-		font-size: 12px;
-		text-decoration: none;
+		gap: 2px;
+		margin-top: -8px;
+		color: var(--muted);
+		font-size: 0.8125rem;
 	}
 	.reading .key-point {
 		color: var(--ink);
@@ -753,7 +743,8 @@
 		margin-top: 32px;
 	}
 	.article-nav {
-		padding: 22px 24px;
+		--link-fill: var(--surface);
+		padding: 22px 16px;
 		background: var(--soft-teal);
 		border-radius: 10px;
 	}
@@ -769,7 +760,7 @@
 		padding: 0;
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 2px 24px;
+		gap: 2px 12px;
 	}
 	.article-nav li {
 		margin: 0;
@@ -783,8 +774,7 @@
 		align-items: baseline;
 		gap: 10px;
 		min-height: 44px;
-		padding-block: 10px;
-		text-decoration: none;
+		padding: 10px 8px;
 		color: var(--reading-ink);
 		font-weight: 570;
 	}
@@ -794,26 +784,10 @@
 		font: 600 0.875rem var(--font-mono);
 		color: var(--teal);
 	}
-	.article-nav a[aria-current='location'] {
-		color: var(--teal);
-		font-weight: 750;
-	}
-	.article-nav a:focus-visible,
-	.article-category:focus-visible {
-		text-decoration: underline;
-	}
-	@media (hover: hover) {
-		.article-nav a:hover,
-		.article-category:hover {
-			color: var(--teal);
-			text-decoration: underline;
-		}
+	@media (hover: hover) and (pointer: fine) {
 		.reading .try-link:hover {
-			background: #d9eae7;
+			background: var(--current-link);
 			color: var(--ink);
-		}
-		.reading .try-link:hover .jump-arrow {
-			transform: translateY(3px);
 		}
 	}
 	h2[id] {
@@ -832,16 +806,11 @@
 		gap: 7px;
 		align-items: center;
 		min-height: 44px;
-		text-decoration: none;
 		font-size: 0.9375rem;
-		color: var(--teal);
-		border: 0;
+		color: var(--link-color);
 	}
 	.separator {
-		color: var(--link-rule);
-	}
-	.article-header .text-link {
-		color: var(--reading-ink);
+		color: var(--muted-mark);
 	}
 	.article-header.experiment-first {
 		padding-top: 18px;
@@ -866,6 +835,8 @@
 		color: var(--reading-ink);
 	}
 	.reading .try-link {
+		--arrow-size: 24px;
+		--arrow-gap: 0px;
 		display: grid;
 		grid-template-columns: clamp(88px, 20vw, 152px) minmax(0, 1fr) auto;
 		width: 100%;
@@ -876,7 +847,6 @@
 		font-size: clamp(1rem, 1.4vw, 1.1875rem);
 		line-height: 1.5;
 		font-weight: 750;
-		text-decoration: none;
 		background: var(--soft-teal);
 		border-radius: var(--figure-radius);
 		margin: 24px 0 8px;
@@ -896,9 +866,6 @@
 	.try-link > span:nth-child(2) {
 		padding-block: 12px;
 	}
-	.jump-arrow {
-		transition: transform var(--motion-fast);
-	}
 	.try-link:active {
 		background: #d3e5e3;
 	}
@@ -907,11 +874,6 @@
 			grid-template-columns: 26% minmax(0, 1fr) auto;
 			padding-right: 10px;
 			gap: 10px;
-		}
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.reading .try-link:hover .jump-arrow {
-			transform: none;
 		}
 	}
 	@media (min-width: 1140px) {
@@ -929,6 +891,7 @@
 			margin: 0;
 		}
 		.article-nav {
+			--link-fill: var(--soft-teal);
 			position: sticky;
 			top: 30px;
 			padding: 8px;
@@ -949,19 +912,13 @@
 		.article-nav a {
 			padding: 12px 8px 12px 16px;
 		}
-		.article-nav a[aria-current='location'] {
-			background: var(--soft-teal);
-			color: var(--teal);
-			font-weight: 720;
-			box-shadow: -3px 0 var(--teal);
-		}
 	}
 	@media (max-width: 600px) {
 		.article-nav ol {
 			grid-template-columns: minmax(0, 1fr);
 		}
 		.article-nav {
-			padding: 18px;
+			padding: 16px 10px;
 		}
 		.article-nav li {
 			font-size: 0.9375rem;
@@ -972,9 +929,39 @@
 		padding-top: 12px;
 		border-top: 1px solid var(--line);
 	}
+	.article-sources ol {
+		--source-indent: 2.2em;
+		padding-inline-start: var(--source-indent);
+	}
 	.article-sources li {
-		font-size: 15px;
+		font-size: 0.9375rem;
+		padding-inline-start: 0.45em;
 		margin-block: 23px;
+	}
+	.article-sources li > a {
+		display: flex;
+		align-items: baseline;
+		width: fit-content;
+		max-width: 100%;
+		padding-block: 7px;
+	}
+	.article-sources li > a::after {
+		align-self: flex-start;
+		margin-top: 0.4em;
+	}
+	.article-sources li:target {
+		position: relative;
+		isolation: isolate;
+	}
+	/* Highlight the title and its native list number together. */
+	.article-sources li:target::before {
+		content: '';
+		position: absolute;
+		inset: -6px -6px -6px calc(-1 * var(--source-indent));
+		z-index: -1;
+		pointer-events: none;
+		border-radius: var(--action-radius);
+		background: var(--soft-teal);
 	}
 	.article-sources li p {
 		font-size: 14px;
@@ -998,28 +985,36 @@
 		align-items: center;
 		gap: 14px;
 		color: var(--reading-ink);
-		padding-block: 16px;
-		border-color: #bfcecb;
+		padding: 16px 10px;
 		font-size: 1.0625rem;
 		line-height: 1.65;
 		word-break: keep-all;
 		overflow-wrap: anywhere;
 	}
+	.next > .text-link + .text-link {
+		border-top: 1px solid var(--line);
+	}
 	.next > .text-link :global(svg),
-	.next > .text-link span:last-child {
+	.next > .text-link::after {
 		color: var(--teal);
 	}
-	.next a:is(:focus-visible, :hover) {
-		color: var(--teal);
-		text-decoration: underline;
+	.next > .text-link:is(:focus-visible, :active) {
+		background: var(--link-fill);
+	}
+	@media (hover: hover) and (pointer: fine) {
+		.next > .text-link:hover {
+			background: var(--link-fill);
+		}
 	}
 	.next .all-stories {
-		display: inline-block;
+		display: inline-flex;
+		align-items: center;
 		margin-top: 20px;
 		min-height: 44px;
 		padding: 12px 0;
 		font-size: 1rem;
-		color: var(--teal);
+		font-weight: 700;
+		color: var(--link-color);
 	}
 	@media (max-width: 767px) {
 		.article-header,

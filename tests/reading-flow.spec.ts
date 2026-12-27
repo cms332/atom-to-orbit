@@ -100,6 +100,10 @@ test('orbit names and data fit with enlarged text on a narrow screen', async ({ 
 	await page.setViewportSize({ width: 320, height: 844 });
 	await page.goto('/orbit/');
 	await expect(page.getByTestId('orbit-explorer')).toHaveAttribute('data-status', 'ready');
+	await page.getByRole('button', { name: '설정', exact: true }).click();
+	await page.getByRole('checkbox', { name: '이름', exact: true }).check();
+	await page.getByRole('button', { name: '설정 닫기' }).click();
+	await expect(page.locator('.orbit-labels')).toBeVisible();
 	await page.addStyleTag({
 		content: `
 		.orbit-labels button, .stage-heading .eyebrow, .model-notes .data-scroll,
@@ -151,6 +155,30 @@ test('pre-rendered activity links lead to just one non-empty target without any 
 		expect((html.match(/href="#try-it"/g) ?? []).length, article.slug).toBe(count);
 		expect((html.match(/id="try-it"/g) ?? []).length, article.slug).toBe(count);
 		if (count) expect(html).toMatch(/id="try-it"[^>]*>\s*(?:<!--[^>]*-->\s*)*<[a-z]/);
+	}
+});
+
+test('featured, scrolling and list cards share the same link feedback', async ({
+	page,
+	isMobile
+}) => {
+	await page.emulateMedia({ reducedMotion: 'reduce' });
+	for (const path of ['/', '/articles/']) {
+		await page.goto(path);
+		for (const selector of path === '/'
+			? ['.article-grid a', '.story-index a']
+			: ['.articles .article-card a']) {
+			const link = page.locator(selector).first();
+			await expect(link).toHaveCSS('text-decoration-line', 'none');
+			const initial = await link.evaluate((a) => getComputedStyle(a).color);
+			if (!isMobile) {
+				await link.hover();
+				await expect(link).not.toHaveCSS('color', initial);
+				await expect(link).toHaveCSS('text-decoration-line', 'none');
+			}
+			await link.focus();
+			await expect(link).toHaveCSS('text-decoration-line', 'none');
+		}
 	}
 });
 
